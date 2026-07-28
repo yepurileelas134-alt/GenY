@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY — Market Desk</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=4">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .market-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .chart-section {
+            grid-column: span 8;
+        }
+        .screener-section {
+            grid-column: span 4;
+        }
+        .stocks-table-section {
+            grid-column: span 12;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .chart-tabs button {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            color: var(--text-secondary);
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .chart-tabs button.active {
+            background: var(--color-accent-glow);
+            color: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+        .risk-warning-box {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--color-down);
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .risk-ok-box {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--color-up);
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div style="display: flex; flex-direction: column; line-height: 1.1;">
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">EQUITY</span>
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">TERMINAL</span>
+                    </div>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase;">Terminal V4</div>
+                <div style="font-size: 9px; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;">Institutional Access</div>
+
+                <div class="sb-user-card" style="display:none !important;">
+                    <div class="sb-user-top">
+                        <div class="avatar" id="sb-avatar-old">U</div>
+                        <div class="sb-user-info">
+                            <h4 id="sb-name-old" style="margin-bottom:0;">Loading…</h4>
+                        </div>
+                    </div>
+                    <div class="sb-wallet">
+                        <span class="sb-wallet-label">Virtual Cash</span>
+                        <span class="sb-wallet-val" id="sb-cash">₹1,00,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Order button -->
+            <button class="new-order-btn" onclick="window.location.href='dashboard.html'">
+                <i class="fa-solid fa-plus"></i> New Order
+            </button>
+
+            <nav class="nav-section">
+                <p class="nav-label">Core Systems</p>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i>Dashboard</a></li>
+                    <li class="active"><a href="market.html"><i class="fa-solid fa-chart-bar"></i>Market Tracking</a></li>
+                    <li><a href="portfolio.html"><i class="fa-solid fa-briefcase"></i>Portfolio Manager</a></li>
+                    <li><a href="watchlist.html"><i class="fa-solid fa-star"></i>Watchlist &amp; Alerts</a></li>
+                </ul>
+
+                <p class="nav-label">Tools</p>
+                <ul class="nav-links">
+                    <li><a href="ai-assistant.html"><i class="fa-solid fa-robot"></i>AI Assistant <span class="nav-badge" style="margin-left: auto; background: var(--color-down, #ef4444); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;">AI</span></a></li>
+                    <li><a href="learning.html"><i class="fa-solid fa-graduation-cap"></i>Learning Center</a></li>
+                    <li><a href="research.html"><i class="fa-solid fa-magnifying-glass-chart"></i>News &amp; Research</a></li>
+                    <li><a href="social.html"><i class="fa-solid fa-users"></i>Social Feed</a></li>
+                    <li><a href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a></li>
+                </ul>
+            </nav>
+
+            <div class="sb-footer">
+                <div class="sb-user-profile" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 0 4px;">
+                    <div class="avatar" id="sb-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0;">Y</div>
+                    <div style="min-width: 0; flex-grow: 1;">
+                        <h4 id="sb-name" style="font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; text-align: left;">Yepuri</h4>
+                        <p id="sb-email" style="font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; text-align: left;">user@geny.com</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="GenYState.logoutUser()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header-container">
+                <div class="page-title">
+                    <h1>Market Trading Desk</h1>
+                    <p>Track real-time stocks, filter tickers, and simulate paper trading under the 5% Risk Engine guidelines.</p>
+                </div>
+                <div class="notification-bell" onclick="window.location.href='dashboard.html'">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="market-layout">
+                <!-- Stock Chart Workspace -->
+                <div class="glass-card chart-section">
+                    <div class="card-header">
+                        <div>
+                            <h3 id="chart-title" style="font-size:15px; font-weight:700;">Select Ticker to View Chart</h3>
+                            <p id="chart-sub" style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Line & Candlestick Analysis</p>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <div class="chart-tabs">
+                                <button class="active" id="chart-type-line" onclick="setChartType('line')">Line</button>
+                                <button id="chart-type-candle" onclick="setChartType('candle')">Candlestick</button>
+                            </div>
+                            <select id="chart-period" style="padding:6px 12px; font-size:12px; width:auto; margin:0;" onchange="loadHistoricalChart()">
+                                <option value="1D">1D</option>
+                                <option value="1W">1W</option>
+                                <option value="1M">1M</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="height: 320px;">
+                        <canvas id="stock-chart" style="width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right Column: Sidebar Stack -->
+                <div style="grid-column: span 4; display: flex; flex-direction: column; gap: 24px;">
+                    <!-- Selected Stock Details Card -->
+                    <div class="glass-card" id="details-card">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                            <div>
+                                <h3 id="details-symbol" style="font-size:22px; font-weight:800; color:var(--color-accent); margin-bottom:2px;">RELIANCE</h3>
+                                <p id="details-name" style="font-size:12px; color:var(--text-secondary);">Reliance Industries Ltd.</p>
+                            </div>
+                            <button id="details-fav-btn" onclick="toggleWatch(selectedSymbol)" style="background:transparent; border:none; cursor:pointer; font-size:18px; color:var(--text-muted); padding:4px;">
+                                <i class="fa-regular fa-star"></i>
+                            </button>
+                        </div>
+                        
+                        <p id="details-desc" style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:16px;">
+                            Loading description...
+                        </p>
+                        
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px; font-size:12.5px;">
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Sector / Industry</span>
+                                <strong id="details-sector">-</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Live Valuation</span>
+                                <strong id="details-mcap">-</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">52W High / Low</span>
+                                <strong id="details-range">-</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">P/E Ratio</span>
+                                <strong id="details-pe">-</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">EPS (Earnings/Share)</span>
+                                <strong id="details-eps">-</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding-bottom:4px;">
+                                <span style="color:var(--text-muted);">Div Yield</span>
+                                <strong id="details-div">-</strong>
+                            </div>
+                        </div>
+                        
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn btn-success" style="flex:1; padding:10px; font-size:12.5px;" onclick="openTradeModal(selectedSymbol, 'BUY')">BUY</button>
+                            <button class="btn btn-danger" style="flex:1; padding:10px; font-size:12.5px;" onclick="openTradeModal(selectedSymbol, 'SELL')">SELL</button>
+                        </div>
+                    </div>
+
+                    <!-- Stock Screener Panel -->
+                    <div class="glass-card">
+                        <div class="card-header" style="margin-bottom: 4px;">
+                            <h3 style="font-size:15px; font-weight:700;">Stock Screener</h3>
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Filter market stocks</p>
+                        
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="filter-sector" style="margin-bottom:6px;">Sector</label>
+                            <select id="filter-sector" onchange="applyScreenerFilters()">
+                                <option value="all">All Sectors</option>
+                                <option value="IT Services">IT Services</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Energy">Energy</option>
+                                <option value="Financials">Financials</option>
+                                <option value="Automotive">Automotive</option>
+                                <option value="Cryptocurrency">Cryptocurrency</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="filter-price" style="margin-bottom:6px;">Price Bracket</label>
+                            <select id="filter-price" onchange="applyScreenerFilters()">
+                                <option value="all">All Prices</option>
+                                <option value="low">Under ₹200</option>
+                                <option value="mid">₹200 - ₹2000</option>
+                                <option value="high">Over ₹2000</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="filter-trend" style="margin-bottom:6px;">Daily Trend</label>
+                            <select id="filter-trend" onchange="applyScreenerFilters()">
+                                <option value="all">All</option>
+                                <option value="gainers">Gainers (Positive %)</option>
+                                <option value="losers">Losers (Negative %)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Global Market Heatmap -->
+                <div class="glass-card grid-span-12">
+                    <div class="card-header" style="margin-bottom: 4px;">
+                        <h3 style="font-size:15px; font-weight:700;">Global Market Heatmap</h3>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted);">24h price trend breakdown</p>
+                    <div class="heatmap-grid" id="heatmap-container">
+                        <!-- Heatmap cells load dynamically -->
+                    </div>
+                </div>
+
+                <!-- Stock Listings Table -->
+                <div class="glass-card stocks-table-section">
+                    <div class="card-header" style="margin-bottom: 20px;">
+                        <h3 style="font-size:15px; font-weight:700;">Live Ticker Directory</h3>
+                        <div style="width: 250px; position:relative;">
+                            <input type="text" id="search-ticker" placeholder="Search symbol/name..." onkeyup="applyScreenerFilters()" style="padding-left:36px; padding-top:8px; padding-bottom:8px;">
+                            <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:12px; top:12px; color:var(--text-muted);"></i>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Watch</th>
+                                    <th>Symbol</th>
+                                    <th>Company Name</th>
+                                    <th>Sector</th>
+                                    <th>Live Price</th>
+                                    <th>24h Change</th>
+                                    <th>24h High</th>
+                                    <th>24h Low</th>
+                                    <th>P/E</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="market-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Paper Trading Modal Dialog -->
+    <div class="modal-overlay" id="trade-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="trade-modal-title">Trade Execution</h3>
+                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTradeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleFormSubmit(event)">
+                <div class="modal-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <div>
+                            <h2 id="trade-stock-symbol">STOCK</h2>
+                            <p id="trade-stock-name" style="color:var(--text-secondary); font-size:12px;">Company Name</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <h2 id="trade-stock-price">₹0.00</h2>
+                            <span id="trade-stock-change" class="txt-up">0.00%</span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 1: SETUP VIEW -->
+                    <div id="trade-setup-view">
+                        <!-- Risk Alert Panel -->
+                        <div class="risk-warning-box" id="trade-risk-warning">
+                            <!-- Filled by 5% Risk Engine check -->
+                        </div>
+                        <div class="risk-ok-box" id="trade-risk-ok">
+                            <!-- Filled on trade validation pass -->
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label>Action</label>
+                            <div style="display:flex; gap:12px;">
+                                <button type="button" class="btn btn-success" id="btn-action-buy" style="flex:1;" onclick="setTradeAction('BUY')">BUY</button>
+                                <button type="button" class="btn btn-secondary" id="btn-action-sell" style="flex:1;" onclick="setTradeAction('SELL')">SELL</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="trade-quantity">Quantity</label>
+                            <input type="number" id="trade-quantity" min="1" step="1" required placeholder="Enter shares quantity" oninput="validateTradeRisk()">
+                        </div>
+
+                        <div class="stat-group" style="margin-top:20px;">
+                            <div class="stat-box" style="background:rgba(11, 25, 46, 0.02)">
+                                <label>Estimated Total</label>
+                                <div class="value" id="trade-estimated-total">₹0.00</div>
+                            </div>
+                            <div class="stat-box" style="background:rgba(11, 25, 46, 0.02)">
+                                <label>Max Single Trade Limit (5%)</label>
+                                <div class="value" id="trade-max-limit" style="font-size: 15px;">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: CONFIRMATION RECEIPT VIEW -->
+                    <div id="trade-confirm-view" style="display:none; flex-direction:column; gap:16px;">
+                        <div style="background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.18); border-radius:12px; padding:16px; text-align:center;">
+                            <div style="font-size:11px; text-transform:uppercase; color:var(--text-secondary); font-weight:600; letter-spacing:0.5px; margin-bottom:4px;">Order Summary</div>
+                            <h2 style="font-size:22px; font-weight:800; color:var(--color-accent);" id="conf-order-type">BUY 50 RELIANCE</h2>
+                            <p style="font-size:13px; color:var(--text-muted); margin-top:4px;" id="conf-order-desc">Estimated Value: ₹1,42,350.00</p>
+                        </div>
+                        
+                        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Execution Price</span>
+                                <strong id="conf-price">₹0.00</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Quantity</span>
+                                <strong id="conf-qty">0 shares</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Estimated Total Value</span>
+                                <strong id="conf-total">₹0.00</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;" id="conf-row-pnl">
+                                <span style="color:var(--text-muted);">Est. Profit / Loss</span>
+                                <strong id="conf-pnl" class="txt-up">+₹0.00</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding-bottom:4px;">
+                                <span style="color:var(--text-muted);">Risk Engine Impact</span>
+                                <strong id="conf-risk">0.00% of Portfolio</strong>
+                            </div>
+                            <div id="conf-projected-metrics-container" style="display:none; flex-direction:column; gap:8px; margin-top:12px; padding:12px; border-radius:8px; background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.15);">
+                                <div style="font-weight:700; font-size:11px; text-transform:uppercase; color:var(--color-accent); letter-spacing:0.5px; margin-bottom:4px;">Projected Portfolio Risk Metrics</div>
+                                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                    <span style="color:var(--text-secondary);">Projected Volatility:</span>
+                                    <strong id="conf-proj-vol" style="color:var(--text-primary);">Low</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                    <span style="color:var(--text-secondary);">Diversification Impact:</span>
+                                    <strong id="conf-proj-div" style="color:var(--text-primary);">100/100 ➔ 100/100</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                    <span style="color:var(--text-secondary);">Sector Exposure Impact:</span>
+                                    <strong id="conf-proj-sector" style="color:var(--text-primary);">N/A</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p style="font-size:12px; color:var(--text-muted); text-align:center; line-height:1.4;">
+                            Please review the parameters above. Clicking "Confirm Trade" will process this virtual transaction.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="trade-cancel-btn" onclick="closeTradeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="trade-submit-btn">Review Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/simulator.js"></script>
+    <script src="../assets/js/risk-engine.js"></script>
+
+    <!-- Local Controller Script -->
+    <script>
+        let selectedSymbol = '';
+        let activeChartType = 'line';
+        let currentTradeAction = 'BUY'; // default
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+            loadMarketData();
+            
+            // Check for initial URL query stock symbol
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialSymbol = urlParams.get('symbol');
+            if (initialSymbol) {
+                selectTicker(initialSymbol);
+            } else {
+                selectTicker('RELIANCE');
+            }
+
+            // Listen for simulated tick updates
+            window.addEventListener('geny_prices_updated', (e) => {
+                updateWalletDisplay();
+                applyScreenerFilters(e.detail.updatedSymbols);
+                updateLiveChart(e.detail.currentPrices);
+                
+                if (selectedSymbol) {
+                    updateDetailsCard(selectedSymbol);
+                }
+                
+                // If trade modal is active, re-validate risk based on shifting price ticks
+                const tradeModal = document.getElementById('trade-modal');
+                if (tradeModal.classList.contains('active')) {
+                    const price = e.detail.currentPrices[selectedSymbol].price;
+                    document.getElementById('trade-stock-price').textContent = `₹${price.toFixed(2)}`;
+                    validateTradeRisk();
+                }
+            });
+        });
+
+        function loadUserProfile() {
+            const user = GenYState.getUser();
+            if (user) {
+                document.getElementById('sb-name').textContent = user.name;
+                document.getElementById('sb-email').textContent = user.email;
+                document.getElementById('sb-avatar').textContent = user.name.charAt(0).toUpperCase();
+                updateWalletDisplay();
+            }
+        }
+
+        function updateWalletDisplay() {
+            const livePrices = GenYSimulator.getPrices();
+            const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+            document.getElementById('sb-cash').textContent = `₹${stats.wallet.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+        }
+
+        function loadMarketData() {
+            applyScreenerFilters([]);
+        }
+
+        function applyScreenerFilters(updatedSymbols = []) {
+            const prices = GenYSimulator.getPrices();
+            const searchVal = document.getElementById('search-ticker').value.toLowerCase().trim();
+            const sectorVal = document.getElementById('filter-sector').value;
+            const priceVal = document.getElementById('filter-price').value;
+            const trendVal = document.getElementById('filter-trend').value;
+            
+            const tbody = document.getElementById('market-tbody');
+            tbody.innerHTML = '';
+            
+            const heatmapContainer = document.getElementById('heatmap-container');
+            heatmapContainer.innerHTML = '';
+
+            for (const [symbol, stock] of Object.entries(prices)) {
+                // Filters
+                const matchSearch = symbol.toLowerCase().includes(searchVal) || stock.name.toLowerCase().includes(searchVal);
+                const matchSector = sectorVal === 'all' || stock.sector === sectorVal;
+                
+                let matchPrice = true;
+                if (priceVal === 'low') matchPrice = stock.price < 200;
+                else if (priceVal === 'mid') matchPrice = stock.price >= 200 && stock.price <= 2000;
+                else if (priceVal === 'high') matchPrice = stock.price > 2000;
+
+                let matchTrend = true;
+                if (trendVal === 'gainers') matchTrend = stock.change >= 0;
+                else if (trendVal === 'losers') matchTrend = stock.change < 0;
+
+                if (matchSearch && matchSector && matchPrice && matchTrend) {
+                    // Populate Heatmap Card
+                    const heatCell = document.createElement('div');
+                    heatCell.className = 'heatmap-cell';
+                    
+                    // Heatmap color logic
+                    let bgCol = 'rgba(255,255,255,0.05)';
+                    if (stock.change >= 3.0) bgCol = '#065f46';
+                    else if (stock.change >= 0) bgCol = '#047857';
+                    else if (stock.change >= -3.0) bgCol = '#b91c1c';
+                    else bgCol = '#991b1b';
+
+                    heatCell.style.backgroundColor = bgCol;
+                    heatCell.innerHTML = `${symbol} <span>${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)}%</span>`;
+                    heatCell.onclick = () => selectTicker(symbol);
+                    heatmapContainer.appendChild(heatCell);
+
+                    // Populate Listings Table Row
+                    const tr = document.createElement('tr');
+                    tr.style.cursor = 'pointer';
+                    
+                    if (updatedSymbols.includes(symbol)) {
+                        tr.className = stock.tickDirection === 'up' ? 'tick-up' : 'tick-down';
+                    }
+
+                    tr.onclick = (e) => {
+                        // Prevent click trigger when clicking interactive elements
+                        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'I') return;
+                        selectTicker(symbol);
+                    };
+
+                    const inWatch = GenYState.inWatchlist(symbol);
+                    const starIcon = inWatch ? 'fa-solid fa-star' : 'fa-regular fa-star';
+                    const starColor = inWatch ? 'color: #fbbf24;' : '';
+
+                    const changeClass = stock.change >= 0 ? 'txt-up' : 'txt-down';
+                    const changePrefix = stock.change >= 0 ? '+' : '';
+
+                    tr.innerHTML = `
+                        <td><button style="background:transparent; border:none; cursor:pointer; font-size:15px; ${starColor}" onclick="toggleWatch('${symbol}')"><i class="${starIcon}"></i></button></td>
+                        <td style="font-weight:600; color:var(--color-accent);">${symbol}</td>
+                        <td>${stock.name}</td>
+                        <td><span style="font-size:11px; padding:3px 6px; border-radius:4px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);">${stock.sector}</span></td>
+                        <td>₹${stock.price.toFixed(2)}</td>
+                        <td class="${changeClass}">${changePrefix}${stock.change.toFixed(2)}%</td>
+                        <td>₹${stock.high.toFixed(2)}</td>
+                        <td>₹${stock.low.toFixed(2)}</td>
+                        <td style="color:var(--text-secondary);">${stock.pe || '-'}</td>
+                        <td>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn btn-success" style="padding:6px 12px; font-size:11px;" onclick="openTradeModal('${symbol}', 'BUY')">BUY</button>
+                                <button class="btn btn-danger" style="padding:6px 12px; font-size:11px;" onclick="openTradeModal('${symbol}', 'SELL')">SELL</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            }
+        }
+
+        function toggleWatch(symbol) {
+            GenYState.toggleWatchlist(symbol);
+            applyScreenerFilters();
+            if (symbol === selectedSymbol) {
+                updateDetailsCard(selectedSymbol);
+            }
+        }
+
+        let isConfirming = false;
+
+        // Trading Operations Modal Logic
+        function openTradeModal(symbol, action) {
+            selectedSymbol = symbol;
+            const prices = GenYSimulator.getPrices();
+            const stock = prices[symbol];
+            if (!stock) return;
+
+            document.getElementById('trade-stock-symbol').textContent = symbol;
+            document.getElementById('trade-stock-name').textContent = stock.name;
+            document.getElementById('trade-stock-price').textContent = `₹${stock.price.toFixed(2)}`;
+            
+            const changeEl = document.getElementById('trade-stock-change');
+            changeEl.className = stock.change >= 0 ? 'txt-up' : 'txt-down';
+            changeEl.textContent = `${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)}%`;
+
+            // Reset quantity field
+            document.getElementById('trade-quantity').value = '';
+            document.getElementById('trade-estimated-total').textContent = '₹0.00';
+
+            // Show current maximum single trade rule limit
+            const stats = GenYState.calculateTotalPortfolioValue(prices);
+            const maxLimit = stats.totalValue * 0.05;
+            document.getElementById('trade-max-limit').textContent = `₹${maxLimit.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+            setTradeAction(action);
+            showOrderSetup();
+            
+            document.getElementById('trade-modal').classList.add('active');
+        }
+
+        function setTradeAction(action) {
+            currentTradeAction = action;
+            const buyBtn = document.getElementById('btn-action-buy');
+            const sellBtn = document.getElementById('btn-action-sell');
+
+            if (action === 'BUY') {
+                buyBtn.className = 'btn btn-success';
+                sellBtn.className = 'btn btn-secondary';
+            } else {
+                buyBtn.className = 'btn btn-secondary';
+                sellBtn.className = 'btn btn-danger';
+            }
+            validateTradeRisk();
+        }
+
+        function closeTradeModal() {
+            document.getElementById('trade-modal').classList.remove('active');
+        }
+
+        function showOrderSetup() {
+            isConfirming = false;
+            document.getElementById('trade-setup-view').style.display = 'block';
+            document.getElementById('trade-confirm-view').style.display = 'none';
+            
+            const cancelBtn = document.getElementById('trade-cancel-btn');
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.onclick = closeTradeModal;
+            
+            document.getElementById('trade-submit-btn').textContent = 'Review Order';
+            validateTradeRisk();
+        }
+
+        function showOrderConfirmation() {
+            const quantity = parseInt(document.getElementById('trade-quantity').value) || 0;
+            if (quantity <= 0) return;
+            
+            const prices = GenYSimulator.getPrices();
+            const stock = prices[selectedSymbol];
+            if (!stock) return;
+            const currentPrice = stock.price;
+            const estTotal = quantity * currentPrice;
+            
+            const stats = GenYState.calculateTotalPortfolioValue(prices);
+            
+            if (currentTradeAction === 'BUY') {
+                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, currentPrice);
+                if (!riskCheck.allowed) return;
+                
+                const walletCash = GenYState.getWallet();
+                if (estTotal > walletCash) return;
+                
+                document.getElementById('conf-order-type').textContent = `BUY ${quantity} ${selectedSymbol}`;
+                document.getElementById('conf-order-desc').textContent = `Est. Value: ₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+                document.getElementById('conf-row-pnl').style.display = 'none';
+                
+                const riskPct = (estTotal / stats.totalValue) * 100;
+                document.getElementById('conf-risk').textContent = `${riskPct.toFixed(2)}% of Portfolio`;
+            } else {
+                const holdings = GenYState.getHoldings();
+                const heldStock = holdings[selectedSymbol];
+                if (!heldStock || heldStock.quantity < quantity) return;
+                
+                document.getElementById('conf-order-type').textContent = `SELL ${quantity} ${selectedSymbol}`;
+                document.getElementById('conf-order-desc').textContent = `Est. Value: ₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+                
+                // Calculate P&L
+                const buyValue = quantity * heldStock.avgBuyPrice;
+                const sellValue = estTotal;
+                const pnl = sellValue - buyValue;
+                const pnlPct = buyValue > 0 ? (pnl / buyValue) * 100 : 0;
+                
+                const pnlEl = document.getElementById('conf-pnl');
+                document.getElementById('conf-row-pnl').style.display = 'flex';
+                if (pnl >= 0) {
+                    pnlEl.className = 'txt-up';
+                    pnlEl.textContent = `+₹${pnl.toLocaleString('en-IN', {minimumFractionDigits: 2})} (+${pnlPct.toFixed(2)}%)`;
+                } else {
+                    pnlEl.className = 'txt-down';
+                    pnlEl.textContent = `-₹${Math.abs(pnl).toLocaleString('en-IN', {minimumFractionDigits: 2})} (${pnlPct.toFixed(2)}%)`;
+                }
+                
+                document.getElementById('conf-risk').textContent = 'N/A (Liquidating asset)';
+            }
+            
+            document.getElementById('conf-price').textContent = `₹${currentPrice.toFixed(2)}`;
+            document.getElementById('conf-qty').textContent = `${quantity} shares`;
+            document.getElementById('conf-total').textContent = `₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            
+            // Compute projected risk metrics
+            const currentMetrics = GenYRiskEngine.calculatePortfolioRiskMetrics();
+            const projectedMetrics = GenYRiskEngine.calculateProjectedRiskMetrics(selectedSymbol, quantity, currentPrice, currentTradeAction);
+            
+            document.getElementById('conf-proj-vol').textContent = `${projectedMetrics.volatilityScore}`;
+            document.getElementById('conf-proj-div').textContent = `${currentMetrics.diversificationScore}/100 ➔ ${projectedMetrics.diversificationScore}/100`;
+            
+            const sector = stock.sector || 'Other';
+            const curSectorPct = currentMetrics.sectorAllocation[sector] || 0;
+            const projSectorPct = projectedMetrics.sectorAllocation[sector] || 0;
+            document.getElementById('conf-proj-sector').textContent = `${sector} (${curSectorPct.toFixed(1)}% ➔ ${projSectorPct.toFixed(1)}%)`;
+            
+            document.getElementById('conf-projected-metrics-container').style.display = 'flex';
+            
+            isConfirming = true;
+            document.getElementById('trade-setup-view').style.display = 'none';
+            document.getElementById('trade-confirm-view').style.display = 'flex';
+            
+            const cancelBtn = document.getElementById('trade-cancel-btn');
+            cancelBtn.textContent = 'Back';
+            cancelBtn.onclick = showOrderSetup;
+            
+            document.getElementById('trade-submit-btn').textContent = 'Confirm Trade';
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!isConfirming) {
+                showOrderConfirmation();
+            } else {
+                executeTrade();
+            }
+        }
+
+        // 5% Risk Engine validation integration
+        function validateTradeRisk() {
+            const quantity = parseInt(document.getElementById('trade-quantity').value) || 0;
+            const warningBox = document.getElementById('trade-risk-warning');
+            const okBox = document.getElementById('trade-risk-ok');
+            const submitBtn = document.getElementById('trade-submit-btn');
+
+            warningBox.style.display = 'none';
+            okBox.style.display = 'none';
+            submitBtn.disabled = false;
+
+            if (quantity <= 0) {
+                document.getElementById('trade-estimated-total').textContent = '₹0.00';
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const prices = GenYSimulator.getPrices();
+            const stock = prices[selectedSymbol];
+            const currentPrice = stock.price;
+            
+            const estTotal = quantity * currentPrice;
+            document.getElementById('trade-estimated-total').textContent = `₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+            if (currentTradeAction === 'BUY') {
+                // Check 5% Risk Engine Rule
+                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, currentPrice);
+                
+                if (!riskCheck.allowed) {
+                    const suggestedTradeVal = riskCheck.maxAllowedQty * currentPrice;
+                    warningBox.innerHTML = `
+                        <strong>🚫 Trade Blocked (5% Risk Engine Limit Exceeded)</strong><br>
+                        ${riskCheck.reason}<br><br>
+                        <strong>Risk Breakdown:</strong><br>
+                        • Risk % of Portfolio: <strong>${riskCheck.riskPercentage.toFixed(2)}%</strong> (Threshold: 5.00%)<br>
+                        • Max Safe Quantity: <strong>${riskCheck.maxAllowedQty} shares</strong><br>
+                        • Suggested Trade Size: <strong>₹${suggestedTradeVal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong><br>
+                        
+                        <div style="margin-top: 14px; display: flex; gap: 8px;">
+                            <button type="button" style="font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: none; background: var(--color-accent); color: white; transition: background 0.2s;" onclick="adjustToSafeQty(${riskCheck.maxAllowedQty})">Adjust to Safe Qty</button>
+                            <button type="button" style="font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid rgba(239, 68, 68, 0.3); background: transparent; color: var(--color-down); transition: all 0.2s;" onclick="closeTradeModal()">Cancel Trade</button>
+                        </div>
+                    `;
+                    warningBox.style.display = 'block';
+                    submitBtn.disabled = true;
+                } else {
+                    // Check balance availability
+                    const walletCash = GenYState.getWallet();
+                    if (estTotal > walletCash) {
+                        warningBox.innerHTML = `
+                            <strong>🚫 Insufficient Funds</strong><br>
+                            You need ₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})} but only have ₹${walletCash.toLocaleString('en-IN', {minimumFractionDigits: 2})} virtual cash available.
+                        `;
+                        warningBox.style.display = 'block';
+                        submitBtn.disabled = true;
+                    } else {
+                        okBox.innerHTML = `
+                            <strong>✅ Risk Engine Cleared</strong><br>
+                            This order risks ${riskCheck.riskPercentage.toFixed(2)}% of portfolio value. (Safe limit is 5.00%).
+                        `;
+                        okBox.style.display = 'block';
+                    }
+                }
+            } else {
+                // SELL checks
+                const holdings = GenYState.getHoldings();
+                const heldStock = holdings[selectedSymbol];
+                
+                if (!heldStock || heldStock.quantity < quantity) {
+                    const maxQty = heldStock ? heldStock.quantity : 0;
+                    warningBox.innerHTML = `
+                        <strong>🚫 Invalid Sell Order</strong><br>
+                        You do not own enough shares. (Owned: ${maxQty}, Requesting: ${quantity}).
+                    `;
+                    warningBox.style.display = 'block';
+                    submitBtn.disabled = true;
+                } else {
+                    okBox.innerHTML = `
+                        <strong>✅ Validation Cleared</strong><br>
+                        Proceed to sell ${quantity} shares of ${selectedSymbol} at current market value.
+                    `;
+                    okBox.style.display = 'block';
+                }
+            }
+        }
+
+        window.adjustToSafeQty = function(qty) {
+            const qtyInput = document.getElementById('trade-quantity');
+            if (qtyInput) {
+                qtyInput.value = qty;
+                validateTradeRisk();
+            }
+        };
+
+        function executeTrade() {
+            const quantity = parseInt(document.getElementById('trade-quantity').value);
+            const prices = GenYSimulator.getPrices();
+            const currentPrice = prices[selectedSymbol].price;
+            
+            const totalCost = quantity * currentPrice;
+
+            if (currentTradeAction === 'BUY') {
+                // Final Check
+                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, currentPrice);
+                if (!riskCheck.allowed) return;
+
+                // Update cash
+                GenYState.updateWallet(-totalCost);
+                
+                // Add to holdings
+                const holdings = GenYState.getHoldings();
+                if (!holdings[selectedSymbol]) {
+                    holdings[selectedSymbol] = { symbol: selectedSymbol, quantity: 0, avgBuyPrice: 0 };
+                }
+                const oldHoldings = holdings[selectedSymbol];
+                const newQty = oldHoldings.quantity + quantity;
+                const newAvg = parseFloat((((oldHoldings.quantity * oldHoldings.avgBuyPrice) + totalCost) / newQty).toFixed(2));
+                
+                holdings[selectedSymbol] = {
+                    symbol: selectedSymbol,
+                    quantity: newQty,
+                    avgBuyPrice: newAvg
+                };
+                GenYState.saveHoldings(holdings);
+
+                // Add log
+                GenYState.addTransaction('BUY', selectedSymbol, quantity, currentPrice);
+                GenYSimulator.addNotification(`✅ BOUGHT ${quantity} shares of ${selectedSymbol} at ₹${currentPrice.toFixed(2)} (Total: ₹${totalCost.toLocaleString('en-IN')})`, 'success');
+            } else {
+                // SELL Execute
+                const holdings = GenYState.getHoldings();
+                const oldHoldings = holdings[selectedSymbol];
+                
+                const newQty = oldHoldings.quantity - quantity;
+                
+                if (newQty === 0) {
+                    delete holdings[selectedSymbol];
+                } else {
+                    holdings[selectedSymbol].quantity = newQty;
+                }
+                GenYState.saveHoldings(holdings);
+
+                // Update cash
+                GenYState.updateWallet(totalCost);
+
+                // Add log
+                GenYState.addTransaction('SELL', selectedSymbol, quantity, currentPrice);
+                GenYSimulator.addNotification(`✅ SOLD ${quantity} shares of ${selectedSymbol} at ₹${currentPrice.toFixed(2)} (Total: ₹${totalCost.toLocaleString('en-IN')})`, 'success');
+            }
+
+            closeTradeModal();
+            updateWalletDisplay();
+            applyScreenerFilters();
+        }
+
+        // Chart Rendering Logic
+        let currentChartMode = 'line';
+        const historicalCache = {};
+
+        function setChartType(type) {
+            currentChartMode = type;
+            document.getElementById('chart-type-line').className = type === 'line' ? 'active' : '';
+            document.getElementById('chart-type-candle').className = type === 'candle' ? 'active' : '';
+            loadHistoricalChart();
+        }
+
+        function selectTicker(symbol) {
+            selectedSymbol = symbol;
+            document.getElementById('chart-title').textContent = `${symbol} Technical View`;
+            updateDetailsCard(symbol);
+            loadHistoricalChart();
+        }
+
+        // Mock historical data generation for charts
+        function getMockHistoricalData(symbol, period) {
+            const prices = GenYSimulator.getPrices();
+            const stock = prices[symbol];
+            const basePrice = stock ? stock.price : 100;
+            
+            const key = `${symbol}_${period}`;
+            if (historicalCache[key]) return historicalCache[key];
+
+            let points = 20;
+            if (period === '1W') points = 35;
+            if (period === '1M') points = 50;
+
+            const arr = [];
+            let current = basePrice * 0.95;
+            
+            for (let i = 0; i < points; i++) {
+                const change = (Math.random() - 0.48) * 0.03 * current; // slight upward drift
+                const open = current;
+                const close = current + change;
+                const high = Math.max(open, close) + Math.random() * 0.01 * current;
+                const low = Math.min(open, close) - Math.random() * 0.01 * current;
+                
+                arr.push({ open, close, high, low, price: close });
+                current = close;
+            }
+            
+            historicalCache[key] = arr;
+            return arr;
+        }
+
+        function loadHistoricalChart() {
+            const canvas = document.getElementById('stock-chart');
+            const ctx = canvas.getContext('2d');
+            const period = document.getElementById('chart-period').value;
+            
+            const data = getMockHistoricalData(selectedSymbol, period);
+            
+            function draw() {
+                const w = canvas.clientWidth;
+                const h = canvas.clientHeight;
+                canvas.width = w;
+                canvas.height = h;
+                
+                ctx.clearRect(0, 0, w, h);
+
+                // Draw background grids
+                ctx.strokeStyle = 'rgba(11, 25, 46, 0.05)';
+                ctx.lineWidth = 1;
+                for (let i = 1; i < 6; i++) {
+                    const y = (h / 6) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+
+                // Min / Max mapping
+                const minPrice = Math.min(...data.map(d => d.low)) * 0.99;
+                const maxPrice = Math.max(...data.map(d => d.high)) * 1.01;
+                const range = maxPrice - minPrice;
+
+                const stepX = w / (data.length - 1);
+
+                if (currentChartMode === 'line') {
+                    // Line chart draw
+                    const coords = data.map((d, i) => {
+                        const x = stepX * i;
+                        const y = h - ((d.price - minPrice) / range) * (h - 60) - 30;
+                        return { x, y };
+                    });
+
+                    // Gradient under line
+                    const gradient = ctx.createLinearGradient(0, 0, 0, h);
+                    gradient.addColorStop(0, 'rgba(37, 99, 235, 0.15)');
+                    gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(coords[0].x, h);
+                    coords.forEach(pt => ctx.lineTo(pt.x, pt.y));
+                    ctx.lineTo(coords[coords.length - 1].x, h);
+                    ctx.closePath();
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+
+                    // Line
+                    ctx.beginPath();
+                    ctx.moveTo(coords[0].x, coords[0].y);
+                    for (let i = 1; i < coords.length; i++) {
+                        ctx.lineTo(coords[i].x, coords[i].y);
+                    }
+                    ctx.strokeStyle = 'var(--color-accent)';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                } else {
+                    // Candlestick draw
+                    const candleWidth = Math.max(2, (w / data.length) * 0.6);
+                    
+                    data.forEach((d, i) => {
+                        const x = stepX * i;
+                        const yOpen = h - ((d.open - minPrice) / range) * (h - 60) - 30;
+                        const yClose = h - ((d.close - minPrice) / range) * (h - 60) - 30;
+                        const yHigh = h - ((d.high - minPrice) / range) * (h - 60) - 30;
+                        const yLow = h - ((d.low - minPrice) / range) * (h - 60) - 30;
+
+                        const color = d.close >= d.open ? 'var(--color-up)' : 'var(--color-down)';
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 1.5;
+
+                        // Wick line
+                        ctx.beginPath();
+                        ctx.moveTo(x, yHigh);
+                        ctx.lineTo(x, yLow);
+                        ctx.stroke();
+
+                        // Candle body
+                        ctx.fillStyle = color;
+                        const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+                        const bodyY = Math.min(yOpen, yClose);
+                        ctx.fillRect(x - candleWidth / 2, bodyY, candleWidth, bodyH);
+                    });
+                }
+            }
+
+            draw();
+        }
+
+        function updateLiveChart(prices) {
+            const stock = prices[selectedSymbol];
+            if (!stock) return;
+
+            const period = document.getElementById('chart-period').value;
+            const data = getMockHistoricalData(selectedSymbol, period);
+            
+            // Push simulated live price to the end
+            const last = data[data.length - 1];
+            if (last) {
+                last.close = stock.price;
+                last.high = Math.max(last.high, stock.price);
+                last.low = Math.min(last.low, stock.price);
+                last.price = stock.price;
+            }
+
+            loadHistoricalChart();
+        }
+
+        const COMPANY_DETAILS = {
+            RELIANCE: {
+                desc: "Reliance Industries Limited is an Indian multinational conglomerate company, headquartered in Mumbai. Its businesses include energy, petrochemicals, natural gas, retail, telecommunications, mass media, and textiles.",
+                industry: "Oil, Gas & Retail",
+                mcap: "₹19,25,000 Cr",
+                high52: "₹3,024.90",
+                low52: "₹2,180.00",
+                eps: "₹116.20",
+                div: "0.85%"
+            },
+            TCS: {
+                desc: "Tata Consultancy Services Limited is an Indian multinational information technology services and consulting company headquartered in Mumbai. It is a part of the Tata Group and operates in 150 locations across 46 countries.",
+                industry: "IT Services",
+                mcap: "₹13,20,000 Cr",
+                high52: "₹4,250.00",
+                low52: "₹3,070.00",
+                eps: "₹124.50",
+                div: "1.15%"
+            },
+            HDFC: {
+                desc: "HDFC Bank Limited is an Indian banking and financial services company headquartered in Mumbai. It is India's largest private sector bank by assets and the tenth largest bank in the world by market capitalization.",
+                industry: "Private Banking",
+                mcap: "₹12,45,000 Cr",
+                high52: "₹1,820.00",
+                low52: "₹1,360.00",
+                eps: "₹82.40",
+                div: "1.05%"
+            },
+            INFY: {
+                desc: "Infosys Limited is an Indian multinational information technology company that provides business consulting, information technology and outsourcing services. It was founded in Pune and is headquartered in Bangalore.",
+                industry: "IT Services & Consult",
+                mcap: "₹6,15,000 Cr",
+                high52: "₹1,760.00",
+                low52: "₹1,185.00",
+                eps: "₹61.80",
+                div: "2.10%"
+            },
+            WIPRO: {
+                desc: "Wipro Limited is an Indian multinational corporation that provides information technology, consultant and business process services. It is headquartered in Bangalore, Karnataka, India.",
+                industry: "IT Consulting",
+                mcap: "₹2,55,000 Cr",
+                high52: "₹545.00",
+                low52: "₹352.00",
+                eps: "₹22.40",
+                div: "1.50%"
+            },
+            BAJFINANCE: {
+                desc: "Bajaj Finance Limited is an Indian non-banking financial company headquartered in Pune. It is one of the leading conglomerate financial services company in India with customer base of over 50 million.",
+                industry: "Financial Services",
+                mcap: "₹4,35,000 Cr",
+                high52: "₹8,190.00",
+                low52: "₹5,480.00",
+                eps: "₹184.20",
+                div: "0.60%"
+            },
+            ICICIBANK: {
+                desc: "ICICI Bank Limited is an Indian multinational bank and financial services company bank headquartered in Mumbai. It offers a wide range of banking products and financial services for corporate and retail customers.",
+                industry: "Private Banking",
+                mcap: "₹7,65,000 Cr",
+                high52: "₹1,168.00",
+                low52: "₹812.00",
+                eps: "₹56.40",
+                div: "0.90%"
+            },
+            SBIN: {
+                desc: "State Bank of India is an Indian multinational public sector bank and financial services statutory body bank headquartered in Mumbai. SBI is the 43rd largest bank in the world.",
+                industry: "Public Banking",
+                mcap: "₹5,48,000 Cr",
+                high52: "₹764.00",
+                low52: "₹501.00",
+                eps: "₹68.10",
+                div: "1.80%"
+            },
+            TSLA: {
+                desc: "Tesla, Inc. is an American multinational automotive and clean energy company headquartered in Austin, Texas. Tesla designs and manufactures electric vehicles, battery energy storage from home to grid-scale, solar panels.",
+                industry: "Automotive & Energy",
+                mcap: "$680.00 B",
+                high52: "$299.29",
+                low52: "$138.80",
+                eps: "$3.12",
+                div: "0.00%"
+            },
+            AAPL: {
+                desc: "Apple Inc. is an American multinational technology company headquartered in Cupertino, California. Apple is the world's largest technology company by revenue, and one of the world's most valuable companies.",
+                industry: "Technology",
+                mcap: "$2.85 T",
+                high52: "$199.62",
+                low52: "$164.08",
+                eps: "$6.13",
+                div: "0.55%"
+            },
+            MSFT: {
+                desc: "Microsoft Corporation is an American multinational technology corporation headquartered in Redmond, Washington. Microsoft's best-known software products are the Windows line of operating systems and MS Office suite.",
+                industry: "Software & Cloud",
+                mcap: "$3.15 T",
+                high52: "$430.82",
+                low52: "$315.18",
+                eps: "$11.06",
+                div: "0.72%"
+            },
+            NVIDIA: {
+                desc: "NVIDIA Corporation is an American multinational technology company incorporated in Delaware and based in Santa Clara, California. It designs graphics processing units (GPUs) and Application Programming Interfaces (APIs).",
+                industry: "Semiconductors & AI",
+                mcap: "$2.25 T",
+                high52: "$974.00",
+                low52: "$401.00",
+                eps: "$12.96",
+                div: "0.02%"
+            },
+            AMZN: {
+                desc: "Amazon.com, Inc. is an American multinational technology company focusing on e-commerce, cloud computing, online advertising, digital streaming, and artificial intelligence.",
+                industry: "E-Commerce & Cloud",
+                mcap: "$1.85 T",
+                high52: "$189.77",
+                low52: "$118.29",
+                eps: "$2.90",
+                div: "0.00%"
+            },
+            BTCUSD: {
+                desc: "Bitcoin is a decentralized digital currency, without a central bank or single administrator, that can be sent from user to user on the peer-to-peer bitcoin network without the need for intermediaries.",
+                industry: "Cryptocurrency",
+                mcap: "$1.25 T",
+                high52: "$73,750.00",
+                low52: "$25,120.00",
+                eps: "N/A",
+                div: "0.00%"
+            }
+        };
+
+        function updateDetailsCard(symbol) {
+            const prices = GenYSimulator.getPrices();
+            const stock = prices[symbol];
+            if (!stock) return;
+            
+            const detail = COMPANY_DETAILS[symbol] || {
+                desc: `${stock.name} is a leading player in the ${stock.sector} sector, actively tracked on the NSE/BSE Simulator.`,
+                industry: stock.sector,
+                mcap: `₹${(stock.price * 1000000).toLocaleString('en-IN')}`,
+                high52: `₹${(stock.price * 1.2).toFixed(2)}`,
+                low52: `₹${(stock.price * 0.8).toFixed(2)}`,
+                eps: `₹${(stock.price * 0.05).toFixed(2)}`,
+                div: "1.00%"
+            };
+            
+            document.getElementById('details-symbol').textContent = symbol;
+            document.getElementById('details-name').textContent = stock.name;
+            document.getElementById('details-desc').textContent = detail.desc;
+            document.getElementById('details-sector').textContent = detail.industry;
+            document.getElementById('details-mcap').textContent = detail.mcap;
+            document.getElementById('details-range').textContent = `${detail.low52} / ${detail.high52}`;
+            document.getElementById('details-pe').textContent = stock.pe || '-';
+            document.getElementById('details-eps').textContent = detail.eps;
+            document.getElementById('details-div').textContent = detail.div;
+            
+            const favBtn = document.getElementById('details-fav-btn');
+            const inWatch = GenYState.inWatchlist(symbol);
+            favBtn.innerHTML = inWatch ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+            favBtn.style.color = inWatch ? '#fbbf24' : 'var(--text-muted)';
+        }
+    </script>
+</body>
+</html>

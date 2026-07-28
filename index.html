@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        window.location.href = 'pages/login.html';
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY Capital Terminal — Capstone Paper Trading & Risk Intelligence</title>
+    <meta name="description" content="GenY Capital Terminal — Institutional Sandbox & Conversational Market AI. Master global equities with zero financial risk and SEBI 5% Risk Engine protection.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --text-secondary: #475569;
+            --accent-purple: #8b5cf6;
+            --accent-violet: #7c3aed;
+            --accent-pink: #ec4899;
+            --accent-orange: #f97316;
+            --color-up: #059669;
+            --color-down: #dc2626;
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* ─── Top Release Notification Bar (Black) ─── */
+        .top-release-bar {
+            background: #000000;
+            color: #ffffff;
+            padding: 9px 16px;
+            font-size: 12.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            z-index: 110;
+        }
+
+        .release-badge {
+            background: var(--accent-purple);
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .top-release-bar a {
+            color: #ffffff;
+            text-decoration: underline;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        /* ─── Ticker Marquee Bar (White Background) ─── */
+        .ticker-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 8px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            z-index: 10;
+        }
+
+        .ticker-track {
+            display: inline-flex;
+            gap: 32px;
+            animation: tickerScroll 30s linear infinite;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+        }
+
+        .ticker-symbol { font-weight: 800; color: var(--text-dark); }
+        .ticker-price { color: var(--text-dark); }
+        .ticker-up { color: var(--color-up); font-weight: 700; }
+        .ticker-down { color: var(--color-down); font-weight: 700; }
+
+        /* ─── Header Navigation ─── */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 15px; font-weight: 900;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+        }
+
+        .brand-text-wrap {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: var(--text-dark);
+        }
+
+        .brand-sub {
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-purple);
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-signin {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: color 0.2s;
+        }
+        .nav-signin:hover { color: var(--accent-purple); }
+
+        .btn-gradient-cta {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-pink) 50%, var(--accent-orange) 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-gradient-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(139, 92, 246, 0.5);
+        }
+
+        /* ─── Hero Section (Two-Column Split Layout) ─── */
+        .hero {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 60px 24px 80px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .hero-left {
+            text-align: left;
+        }
+
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            background: #f3e8ff;
+            color: var(--accent-purple);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero-headline-solid {
+            font-size: 56px;
+            font-weight: 900;
+            color: var(--text-dark);
+            line-height: 1.08;
+            letter-spacing: -1.8px;
+        }
+
+        .hero-headline-gradient {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -1.8px;
+            margin-bottom: 22px;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-pink) 50%, var(--accent-orange) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            font-size: 17px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 32px;
+            max-width: 580px;
+        }
+
+        .hero-description strong.purp {
+            color: var(--accent-purple);
+            font-weight: 700;
+        }
+        .hero-description strong.ora {
+            color: var(--accent-orange);
+            font-weight: 700;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+        }
+
+        .btn-hero-primary {
+            background: linear-gradient(135deg, var(--accent-violet), var(--accent-orange));
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(124, 58, 237, 0.5);
+        }
+
+        .btn-hero-secondary {
+            background: #ffffff;
+            color: var(--text-dark);
+            border: 1px solid #cbd5e1;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14.5px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.25s ease;
+        }
+
+        .btn-hero-secondary:hover {
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+            transform: translateY(-2px);
+        }
+
+        .social-proof-strip {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar-stack {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar-circle {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: 2px solid white;
+            margin-left: -8px;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        .avatar-circle:first-child { margin-left: 0; }
+
+        .rating-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .stars-row {
+            color: #f59e0b;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 800;
+        }
+
+        .rating-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* ─── Hero Right: Floating Interactive Risk Engine Card ─── */
+        .risk-card-container {
+            background: #ffffff;
+            border: 1px solid rgba(139, 92, 246, 0.22);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.12);
+            text-align: left;
+            position: relative;
+        }
+
+        .risk-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .risk-card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .shield-icon-wrap {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: #f3e8ff;
+            color: var(--accent-violet);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px;
+        }
+
+        .risk-card-title {
+            font-size: 17.5px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .risk-card-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .status-badge-active {
+            background: #f3e8ff;
+            color: var(--accent-purple);
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .slider-section {
+            margin-bottom: 24px;
+        }
+
+        .slider-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .slider-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .slider-val-big {
+            font-size: 22px;
+            font-weight: 900;
+            font-family: var(--font-mono);
+            color: var(--accent-violet);
+        }
+
+        .custom-range {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 6px;
+            background: #f3e8ff;
+            outline: none;
+            margin: 10px 0;
+        }
+
+        .custom-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent-purple);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+            border: 3px solid #ffffff;
+        }
+
+        .slider-ticks-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10.5px;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .metric-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .metric-lbl {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .metric-val-big {
+            font-size: 22px;
+            font-weight: 900;
+            font-family: var(--font-mono);
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .metric-sub-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-purple);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .info-banner-purple {
+            background: #faf5ff;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 12px;
+            color: #6b21a8;
+            line-height: 1.5;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        /* ─── Problem vs Solution Matrix ─── */
+        .matrix-section {
+            padding: 60px 24px 70px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .matrix-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+        }
+
+        .matrix-card.problem {
+            border-color: rgba(220, 38, 38, 0.25);
+            background: linear-gradient(135deg, rgba(254, 242, 242, 0.8), #ffffff);
+        }
+
+        .matrix-card.solution {
+            border-color: rgba(5, 150, 105, 0.25);
+            background: linear-gradient(135deg, rgba(236, 253, 245, 0.8), #ffffff);
+        }
+
+        .matrix-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .matrix-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .matrix-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        /* ─── Features Grid Section ─── */
+        .features-section {
+            padding: 70px 24px;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-sub {
+            color: var(--text-secondary);
+            font-size: 15.5px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 26px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 12px 32px rgba(139, 92, 246, 0.12);
+        }
+
+        .feature-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            background: #f3e8ff;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            color: var(--accent-purple);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ─── Tech Stack Matrix ─── */
+        .tech-section {
+            padding: 50px 24px 70px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .tech-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+        }
+
+        .tech-card h4 {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--accent-violet);
+            margin-bottom: 8px;
+        }
+
+        .tech-card p {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        /* ─── Stats Strip ─── */
+        .stats-strip {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 44px 24px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.02);
+        }
+
+        .stats-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 34px;
+            font-weight: 900;
+            color: var(--accent-violet);
+            font-family: var(--font-mono);
+        }
+
+        .stat-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+        /* ─── Footer (Black / Deep Navy) ─── */
+        footer {
+            border-top: 1px solid #e2e8f0;
+            padding: 44px 24px;
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .footer-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        @media (max-width: 1000px) {
+            .hero { grid-template-columns: 1fr; text-align: center; }
+            .hero-left { text-align: center; }
+            .hero-cta-group { justify-content: center; }
+            .social-proof-strip { justify-content: center; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .matrix-grid { grid-template-columns: 1fr; }
+            .tech-grid { grid-template-columns: 1fr; }
+            .hero-headline-solid, .hero-headline-gradient { font-size: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── Top Release Notification Bar (Black) ─── -->
+    <div class="top-release-bar">
+        <span class="release-badge">V4.2 RELEASE</span>
+        <span>Institutional Sandbox &amp; Conversational Market AI is now live for all accounts.</span>
+        <a href="#features">Explore Features →</a>
+    </div>
+
+    <!-- ─── Live Market Ticker Marquee Bar ─── -->
+    <div class="ticker-bar">
+        <div class="ticker-track" id="ticker-track">
+            <!-- Populated dynamically via JS -->
+        </div>
+    </div>
+
+    <!-- ─── Header Navigation ─── -->
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">GY</div>
+                <div class="brand-text-wrap">
+                    <span class="brand-title">GenY.</span>
+                    <span class="brand-sub">CAPITAL TERMINAL</span>
+                </div>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#features">Platform Suite</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#demo">Risk Calculator</a></li>
+                <li><a href="pages/learning.html">Latency Desk</a></li>
+                <li><a href="pages/social.html">Social Feed</a></li>
+            </ul>
+
+            <div class="nav-cta">
+                <a href="pages/login.html" class="nav-signin">Sign In</a>
+                <a href="pages/login.html" class="btn-gradient-cta">Open Free Account →</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ─── Hero Section (Split 2-Column Layout) ─── -->
+    <section class="hero">
+        <!-- Left Column: Content & CTAs -->
+        <div class="hero-left">
+            <div class="pill-badge">
+                <i class="fa-solid fa-circle" style="font-size:7px;"></i> INSTITUTIONAL SANDBOX V4.0
+            </div>
+            
+            <h1 class="hero-headline-solid">Invest in Knowledge.</h1>
+            <h1 class="hero-headline-gradient">Trade with Zero Risk.</h1>
+
+            <p class="hero-description">
+                Master global equities using GenY's surgical-grade paper trading terminal. Integrated with our proprietary <strong class="purp">5% Risk Preservation Engine</strong> and predictive <strong class="ora">Conversational AI</strong> to simulate institutional execution.
+            </p>
+
+            <div class="hero-cta-group">
+                <a href="pages/login.html" class="btn-hero-primary">
+                    <i class="fa-solid fa-rocket"></i> Open Free Account / Login
+                </a>
+                <a href="pages/dashboard.html" class="btn-hero-secondary">
+                    &gt;_ Launch Terminal Sandbox
+                </a>
+            </div>
+
+            <!-- Ratings & Social Proof -->
+            <div class="social-proof-strip">
+                <div class="avatar-stack">
+                    <div class="avatar-circle" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80');"></div>
+                    <div class="avatar-circle" style="background-image:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80');"></div>
+                    <div class="avatar-circle" style="background-image:url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80');"></div>
+                </div>
+                <div class="rating-info">
+                    <div class="stars-row">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> 4.9/5
+                    </div>
+                    <div class="rating-text">Trusted by 24,000+ Active Retail &amp; Prop Traders</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Floating 5% Risk Engine Card -->
+        <div class="risk-card-container" id="demo">
+            <div class="risk-card-header">
+                <div class="risk-card-header-left">
+                    <div class="shield-icon-wrap"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div>
+                        <div class="risk-card-title">Capstone 5% Risk Engine</div>
+                        <div class="risk-card-sub">Institutional Capital Protection Rules</div>
+                    </div>
+                </div>
+                <span class="status-badge-active">ACTIVE</span>
+            </div>
+
+            <!-- Capital Slider -->
+            <div class="slider-section">
+                <div class="slider-label-row">
+                    <span class="slider-lbl">Simulated Capital</span>
+                    <span class="slider-val-big" id="slider-capital-val">$100,000</span>
+                </div>
+                <input type="range" class="custom-range" id="capital-range" min="10000" max="500000" step="5000" value="100000" oninput="updateRiskCard()">
+                <div class="slider-ticks-row">
+                    <span>$10,000</span>
+                    <span>$250,000</span>
+                    <span>$500,000</span>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div class="metric-lbl">Max Risk Per Trade</div>
+                    <div class="metric-val-big" id="metric-max-risk">$5,000</div>
+                    <div class="metric-sub-tag"><i class="fa-solid fa-shield"></i> Automated Stop Cap</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-lbl">Engine Threshold</div>
+                    <div class="metric-val-big">5.0%</div>
+                    <div class="metric-sub-tag"><i class="fa-solid fa-lock"></i> Capped for Survival</div>
+                </div>
+            </div>
+
+            <!-- Informational Banner -->
+            <div class="info-banner-purple">
+                <i class="fa-solid fa-circle-info" style="font-size:15px; margin-top:2px;"></i>
+                <div>
+                    Your maximum allocation per entry is mathematically capped at <strong id="info-cap-val">$5,000</strong> to preserve institutional survival metrics.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Problem vs Solution Matrix Section ─── -->
+    <section class="matrix-section" id="problem-solution">
+        <div class="section-header" style="margin-bottom:32px;">
+            <h2 class="section-title">Capstone Problem &amp; Solution Focus</h2>
+            <p class="section-sub">Bridging the gap between retail trader capital risk and disciplined quantitative risk management.</p>
+        </div>
+
+        <div class="matrix-grid">
+            <div class="matrix-card problem">
+                <div class="matrix-title" style="color:var(--color-down);">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Retail Industry Problem
+                </div>
+                <ul class="matrix-list">
+                    <li><i class="fa-solid fa-xmark" style="color:var(--color-down);"></i> Over 89% of individual retail traders incur financial losses in equity markets.</li>
+                    <li><i class="fa-solid fa-xmark" style="color:var(--color-down);"></i> Over-concentration in single stocks without risk diversification rules.</li>
+                    <li><i class="fa-solid fa-xmark" style="color:var(--color-down);"></i> Emotional FOMO buying and lack of practice trading tools before risking real money.</li>
+                </ul>
+            </div>
+
+            <div class="matrix-card solution">
+                <div class="matrix-title" style="color:var(--color-up);">
+                    <i class="fa-solid fa-circle-check"></i> GenY Capstone Solution
+                </div>
+                <ul class="matrix-list">
+                    <li><i class="fa-solid fa-check" style="color:var(--color-up);"></i> Non-bypassable 5% Portfolio Risk Guardrail enforcing strict max trade size limits.</li>
+                    <li><i class="fa-solid fa-check" style="color:var(--color-up);"></i> Conversational Voice AI analyzing portfolio HHI concentration index in real time.</li>
+                    <li><i class="fa-solid fa-check" style="color:var(--color-up);"></i> $100,000 virtual sandbox wallet with multi-factor stock screener &amp; social feed.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── 8-Module App Features Grid ─── -->
+    <section class="features-section" id="features">
+        <div class="section-header">
+            <h2 class="section-title">Stock Marketing App Modules</h2>
+            <p class="section-sub">Comprehensive institutional trading suite built for complete hands-on market mastery.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>1. Market &amp; Technical Desk</h3>
+                <p>Interactive Candlestick and Area charts with MACD, RSI, Volatility scores, 1D/1W/1M timeframes, and real-time order books.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-briefcase"></i></div>
+                <h3>2. Portfolio Manager</h3>
+                <p>Real-time holdings tracking, sector allocation pie charts, day/week/month P&amp;L reporting grid, and asset performance analytics.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>3. 5% Risk Engine Guardrail</h3>
+                <p>Enforces strict 5% single-trade capital exposure rules on all buy orders, preventing over-leveraging and recommending safe trade sizes.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-microphone"></i></div>
+                <h3>4. Conversational Voice AI</h3>
+                <p>Dictate stock questions via speech recognition, analyze portfolio HHI concentration risk, and render inline SVG sparklines.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-filter"></i></div>
+                <h3>5. News &amp; Stock Screener</h3>
+                <p>Filter stocks by Valuation P/E, Market Cap, 52W Trend, and Volume alongside live macroeconomic calendar timelines.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
+                <h3>6. Social Investor Network</h3>
+                <p>Share trade outlooks with Bullish/Bearish tags, nested comment replies, public portfolio sharing, and Top Investors Leaderboard.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h3>7. Learning Desk &amp; Quizzes</h3>
+                <p>Master Beginner, Intermediate, and Advanced market courses with simulated video player overlays, blog articles, and assessments.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-bell"></i></div>
+                <h3>8. Push Alert Engine</h3>
+                <p>Receive real-time push alerts categorized by Price Targets, Order Fills, Watched Stock News, Market Open/Close, and Economic Reminders.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Architecture Matrix ─── -->
+    <section class="tech-section" id="architecture">
+        <div class="section-header" style="margin-bottom:32px;">
+            <h2 class="section-title">Capstone Technical Architecture</h2>
+            <p class="section-sub">Built with modern web standard technologies for rapid performance and responsive state sync.</p>
+        </div>
+
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>Frontend &amp; Aesthetics</h4>
+                <p>HTML5, Modern CSS Glassmorphism, Google Fonts (Inter/JetBrains Mono), and Responsive Grid Layouts.</p>
+            </div>
+            <div class="tech-card">
+                <h4>Algorithmic Simulation</h4>
+                <p>Real-Time Price Tick Simulator (`simulator.js`) with Limit Order auto-fill engine and 5% Risk compliance evaluator.</p>
+            </div>
+            <div class="tech-card">
+                <h4>Persistence &amp; State</h4>
+                <p>Reactive State Manager (`state.js`) with LocalStorage synchronization, transaction logging, and account resets.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Stats Strip ─── -->
+    <section class="stats-strip">
+        <div class="stats-grid">
+            <div>
+                <div class="stat-val">$100,000</div>
+                <div class="stat-lbl">Virtual Starting Cash</div>
+            </div>
+            <div>
+                <div class="stat-val">5.00%</div>
+                <div class="stat-lbl">Strict Single Order Limit</div>
+            </div>
+            <div>
+                <div class="stat-val">&lt; 50ms</div>
+                <div class="stat-lbl">Simulated Execution Speed</div>
+            </div>
+            <div>
+                <div class="stat-val">0%</div>
+                <div class="stat-lbl">Real Capital at Risk</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ─── Footer (Black / Deep Navy) ─── -->
+    <footer>
+        <div class="footer-container">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="brand-icon" style="width:34px; height:34px; font-size:14px;">GY</div>
+                <div>
+                    <span style="font-size:14px; font-weight:800; color:white; display:block;">GenY CAPITAL TERMINAL V4</span>
+                    <span style="font-size:11px; color:#94a3b8;">Capstone Presentation Project 2026</span>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:20px; font-size:13px; color:#94a3b8; flex-wrap:wrap;">
+                <a href="pages/login.html" style="color:#cbd5e1; text-decoration:none;">Login Gateway</a>
+                <a href="pages/dashboard.html" style="color:#cbd5e1; text-decoration:none;">Dashboard</a>
+                <a href="pages/market.html" style="color:#cbd5e1; text-decoration:none;">Markets</a>
+                <a href="pages/portfolio.html" style="color:#cbd5e1; text-decoration:none;">Portfolio</a>
+                <a href="pages/watchlist.html" style="color:#cbd5e1; text-decoration:none;">Watchlist</a>
+                <a href="pages/ai-assistant.html" style="color:#cbd5e1; text-decoration:none;">Voice AI</a>
+                <a href="pages/social.html" style="color:#cbd5e1; text-decoration:none;">Social Feed</a>
+                <a href="pages/learning.html" style="color:#cbd5e1; text-decoration:none;">Learning Desk</a>
+                <a href="pages/settings.html" style="color:#cbd5e1; text-decoration:none;">Settings</a>
+            </div>
+
+            <p style="font-size:12px; color:#64748b;">© 2026 GenY Terminal. Educational Paper Trading &amp; Risk Management Capstone System.</p>
+        </div>
+    </footer>
+
+    <!-- Core Scripts -->
+    <script src="assets/js/state.js"></script>
+    <script src="assets/js/simulator.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initTickerMarquee();
+            updateRiskCard();
+
+            window.addEventListener('geny_prices_updated', () => {
+                initTickerMarquee();
+            });
+        });
+
+        function initTickerMarquee() {
+            const track = document.getElementById('ticker-track');
+            const defaultTicks = [
+                { symbol: 'S&P 500', price: '5,564.40', change: 0.42 },
+                { symbol: 'NASDAQ', price: '17,988.20', change: 0.85 },
+                { symbol: 'NVDA', price: '$124.50', change: 2.15 },
+                { symbol: 'AAPL', price: '$224.23', change: -0.31 },
+                { symbol: 'TSLA', price: '$251.10', change: 1.12 },
+                { symbol: 'BTC/USD', price: '$66,420.00', change: 3.40 }
+            ];
+
+            let html = '';
+            const list = [...defaultTicks, ...defaultTicks, ...defaultTicks];
+            list.forEach(item => {
+                const isUp = item.change >= 0;
+                const changeClass = isUp ? 'ticker-up' : 'ticker-down';
+                const prefix = isUp ? '+' : '';
+
+                html += `
+                    <div class="ticker-item">
+                        <span class="ticker-symbol">${item.symbol}</span>
+                        <span class="ticker-price">${item.price}</span>
+                        <span class="${changeClass}">${prefix}${item.change.toFixed(2)}%</span>
+                    </div>
+                `;
+            });
+            track.innerHTML = html;
+        }
+
+        function updateRiskCard() {
+            const capital = parseInt(document.getElementById('capital-range').value) || 100000;
+            const maxRisk = capital * 0.05;
+
+            document.getElementById('slider-capital-val').textContent = `$${capital.toLocaleString('en-US')}`;
+            document.getElementById('metric-max-risk').textContent = `$${maxRisk.toLocaleString('en-US')}`;
+            document.getElementById('info-cap-val').textContent = `$${maxRisk.toLocaleString('en-US')}`;
+        }
+    </script>
+</body>
+</html>

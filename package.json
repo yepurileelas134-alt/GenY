@@ -1,0 +1,13 @@
+{
+  "name": "geny-stock-market-app",
+  "version": "1.0.0",
+  "description": "AI-Powered Paper Trading Stock Market Application",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

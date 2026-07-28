@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY — Portfolio Manager</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=4">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .portfolio-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .holdings-section {
+            grid-column: span 8;
+        }
+        .allocation-section {
+            grid-column: span 4;
+        }
+        .transactions-section {
+            grid-column: span 12;
+        }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 12px;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 600;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition-fast);
+        }
+        .tab-btn.active {
+            background: var(--color-accent-glow);
+            color: var(--color-accent);
+        }
+        .risk-warning-box {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--color-down);
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .risk-ok-box {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 12px;
+            border-radius: 10px;
+            color: var(--color-up);
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div style="display: flex; flex-direction: column; line-height: 1.1;">
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">EQUITY</span>
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">TERMINAL</span>
+                    </div>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase;">Terminal V4</div>
+                <div style="font-size: 9px; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;">Institutional Access</div>
+
+                <div class="sb-user-card" style="display:none !important;">
+                    <div class="sb-user-top">
+                        <div class="avatar" id="sb-avatar-old">U</div>
+                        <div class="sb-user-info">
+                            <h4 id="sb-name-old" style="margin-bottom:0;">Loading…</h4>
+                        </div>
+                    </div>
+                    <div class="sb-wallet">
+                        <span class="sb-wallet-label">Virtual Cash</span>
+                        <span class="sb-wallet-val" id="sb-cash">₹1,00,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Order button -->
+            <button class="new-order-btn" onclick="window.location.href='dashboard.html'">
+                <i class="fa-solid fa-plus"></i> New Order
+            </button>
+
+            <nav class="nav-section">
+                <p class="nav-label">Core Systems</p>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i>Dashboard</a></li>
+                    <li><a href="market.html"><i class="fa-solid fa-chart-bar"></i>Market Tracking</a></li>
+                    <li class="active"><a href="portfolio.html"><i class="fa-solid fa-briefcase"></i>Portfolio Manager</a></li>
+                    <li><a href="watchlist.html"><i class="fa-solid fa-star"></i>Watchlist &amp; Alerts</a></li>
+                </ul>
+
+                <p class="nav-label">Tools</p>
+                <ul class="nav-links">
+                    <li><a href="ai-assistant.html"><i class="fa-solid fa-robot"></i>AI Assistant <span class="nav-badge" style="margin-left: auto; background: var(--color-down, #ef4444); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;">AI</span></a></li>
+                    <li><a href="learning.html"><i class="fa-solid fa-graduation-cap"></i>Learning Center</a></li>
+                    <li><a href="research.html"><i class="fa-solid fa-magnifying-glass-chart"></i>News &amp; Research</a></li>
+                    <li><a href="social.html"><i class="fa-solid fa-users"></i>Social Feed</a></li>
+                    <li><a href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a></li>
+                </ul>
+            </nav>
+
+            <div class="sb-footer">
+                <div class="sb-user-profile" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 0 4px;">
+                    <div class="avatar" id="sb-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0;">Y</div>
+                    <div style="min-width: 0; flex-grow: 1;">
+                        <h4 id="sb-name" style="font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; text-align: left;">Yepuri</h4>
+                        <p id="sb-email" style="font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; text-align: left;">user@geny.com</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="GenYState.logoutUser()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header-container">
+                <div class="page-title">
+                    <h1>My Portfolio Desk</h1>
+                    <p>Analyze your virtual capital growth, holdings risk diversification, and order execution logs.</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button class="btn-primary" style="padding:8px 16px; font-size:13px; background:linear-gradient(135deg, #2563eb, #8b5cf6); border:none; border-radius:8px; color:white; font-weight:700; cursor:pointer;" onclick="openAITradeReview()">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> AI Trade Review
+                    </button>
+                    <div class="notification-bell" onclick="window.location.href='dashboard.html'">
+                        <i class="fa-regular fa-bell"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="portfolio-layout">
+                <!-- Portfolio Stats Panels -->
+                <div class="glass-card grid-span-12" style="padding:0; border:none; background:transparent; box-shadow:none;">
+                    <div class="stat-group" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                        <div class="glass-card stat-box highlight">
+                            <label>Total Portfolio Asset Value</label>
+                            <div class="value" id="port-total-val">₹1,00,000.00</div>
+                            <div class="sub-value" id="port-total-pnl">+₹0.00 (0.00%)</div>
+                        </div>
+                        <div class="glass-card stat-box">
+                            <label>Unrealized Holdings P&L</label>
+                            <div class="value" id="port-unrealized-pnl">₹0.00</div>
+                            <div class="sub-value" style="color: var(--text-muted);">Current active positions P&L</div>
+                        </div>
+                        <div class="glass-card stat-box">
+                            <label>Simulated Wallet Balance</label>
+                            <div class="value" id="port-wallet-cash">₹1,00,000.00</div>
+                            <div class="sub-value" style="color: var(--text-muted);">Liquid cash available</div>
+                        </div>
+                        <div class="glass-card stat-box">
+                            <label>Total Invested in Market</label>
+                            <div class="value" id="port-invested">₹0.00</div>
+                            <div class="sub-value" id="port-positions-count">0 Positions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Holdings Section -->
+                <div class="glass-card holdings-section">
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchSection('holdings')">Active Holdings</button>
+                        <button class="tab-btn" onclick="switchSection('orders')">Orders</button>
+                        <button class="tab-btn" onclick="switchSection('transactions')">Transaction Logs</button>
+                    </div>
+
+                    <!-- Holdings Table -->
+                    <div id="holdings-view">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Quantity</th>
+                                        <th>Avg Buy Price</th>
+                                        <th>Current Price</th>
+                                        <th>Invested Value</th>
+                                        <th>Current Value</th>
+                                        <th>Total P&L</th>
+                                        <th>Quick Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="holdings-tbody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Orders View -->
+                    <div id="orders-view" style="display: none;">
+                        <div class="sub-tabs" style="display: flex; gap: 8px; margin-bottom: 16px;">
+                            <button class="tab-btn active" id="btn-orders-pending" onclick="switchOrdersSubTab('pending')" style="font-size: 12px; padding: 6px 12px; border-radius: 6px;">Pending</button>
+                            <button class="tab-btn" id="btn-orders-completed" onclick="switchOrdersSubTab('completed')" style="font-size: 12px; padding: 6px 12px; border-radius: 6px;">Completed</button>
+                            <button class="tab-btn" id="btn-orders-cancelled" onclick="switchOrdersSubTab('cancelled')" style="font-size: 12px; padding: 6px 12px; border-radius: 6px;">Cancelled</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead id="orders-thead">
+                                    <!-- Populated dynamically -->
+                                </thead>
+                                <tbody id="orders-tbody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Transactions View -->
+                    <div id="transactions-view" style="display: none;">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>TX ID</th>
+                                        <th>Timestamp</th>
+                                        <th>Type</th>
+                                        <th>Symbol</th>
+                                        <th>Qty</th>
+                                        <th>Executed Price</th>
+                                        <th>Total Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-tbody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Asset Allocation Graph Section -->
+                <div class="glass-card allocation-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <h3>Asset Allocation</h3>
+                        <div style="display: flex; gap: 6px; background: rgba(15,23,42,0.04); border-radius: 6px; padding: 2px;">
+                            <button id="btn-alloc-sector" onclick="setAllocationType('sector')" style="border: none; background: var(--color-accent); color: white; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 4px; cursor: pointer; transition: all 0.2s;">Sector</button>
+                            <button id="btn-alloc-stock" onclick="setAllocationType('stock')" style="border: none; background: transparent; color: var(--text-secondary); font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 4px; cursor: pointer; transition: all 0.2s;">Stock</button>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">Asset concentration visualizer</p>
+                    
+                    <div style="height: 180px; display:flex; align-items:center; justify-content:center;">
+                        <canvas id="allocation-canvas" style="width:100%; height:100%;"></canvas>
+                    </div>
+
+                    <div id="allocation-legend" style="margin-top:20px; font-size:12px; display:flex; flex-direction:column; gap:8px;">
+                        <!-- Allocation legend -->
+                    </div>
+                </div>
+
+                <!-- P&L Report Section -->
+                <div class="glass-card pnl-report-section" style="grid-column: span 8; margin-top: 4px;">
+                    <h3>Profit & Loss (P&L) Report</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Realized and unrealized returns tracking</p>
+                    <div class="pnl-report-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+                        <div style="background: rgba(15,23,42,0.01); border: 1px solid var(--card-border); padding: 14px; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Day returns</div>
+                            <h3 id="pnl-report-day" style="margin-top: 6px; font-size: 16px; font-weight:700;">₹0.00</h3>
+                            <span id="pnl-report-day-pct" style="font-size: 11px; font-weight: 600;">(0.00%)</span>
+                        </div>
+                        <div style="background: rgba(15,23,42,0.01); border: 1px solid var(--card-border); padding: 14px; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Week returns</div>
+                            <h3 id="pnl-report-week" style="margin-top: 6px; font-size: 16px; font-weight:700;">₹0.00</h3>
+                            <span id="pnl-report-week-pct" style="font-size: 11px; font-weight: 600;">(0.00%)</span>
+                        </div>
+                        <div style="background: rgba(15,23,42,0.01); border: 1px solid var(--card-border); padding: 14px; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Month returns</div>
+                            <h3 id="pnl-report-month" style="margin-top: 6px; font-size: 16px; font-weight:700;">₹0.00</h3>
+                            <span id="pnl-report-month-pct" style="font-size: 11px; font-weight: 600;">(0.00%)</span>
+                        </div>
+                        <div style="background: var(--color-accent-glow); border: 1px solid var(--color-accent-glow); padding: 14px; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 10px; color: var(--color-accent); font-weight: 700; text-transform: uppercase;">Overall returns</div>
+                            <h3 id="pnl-report-overall" style="margin-top: 6px; font-size: 16px; font-weight:800; color: var(--color-accent);">₹0.00</h3>
+                            <span id="pnl-report-overall-pct" style="font-size: 11px; font-weight: 700; color: var(--color-accent);">(0.00%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio Risk Score Section -->
+                <div class="glass-card risk-score-section" style="grid-column: span 4; margin-top: 4px;">
+                    <h3>Portfolio Risk Score</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">5% Risk Engine compliance summary</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.01); border: 1px solid var(--card-border); padding: 8px 12px; border-radius: 10px;">
+                            <span style="font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-graduation-cap" style="color: var(--color-accent); width: 14px;"></i> Diversification:</span>
+                            <strong id="risk-score-div" style="font-size: 14px;">100/100</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.01); border: 1px solid var(--card-border); padding: 8px 12px; border-radius: 10px;">
+                            <span style="font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-cubes" style="color: #8b5cf6; width: 14px;"></i> Concentration:</span>
+                            <strong id="risk-score-conc" style="font-size: 12px;">Low</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.01); border: 1px solid var(--card-border); padding: 8px 12px; border-radius: 10px;">
+                            <span style="font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-gauge-high" style="color: #f59e0b; width: 14px;"></i> Volatility Score:</span>
+                            <strong id="risk-score-vol" style="font-size: 12px;">Low</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.01); border: 1px solid var(--card-border); padding: 8px 12px; border-radius: 10px;">
+                            <span style="font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-shield-halved" style="color: var(--color-up); width: 14px;"></i> 5% Trade Limit:</span>
+                            <strong id="risk-score-limit" style="font-size: 12px;">₹5,000.00</strong>
+                        </div>
+                    </div>
+                    
+                    <div id="risk-score-alert" style="margin-top: 14px; padding: 10px 12px; border-radius: 8px; font-size: 11px; line-height: 1.4; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2); color: var(--color-up);">
+                        Diversification is optimal. All clear.
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Quick Trade Execution Modal -->
+    <div class="modal-overlay" id="trade-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="trade-modal-title">Quick Trade</h3>
+                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTradeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleFormSubmit(event)">
+                <div class="modal-body">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <div>
+                            <h2 id="trade-stock-symbol">STOCK</h2>
+                            <p id="trade-stock-name" style="color:var(--text-secondary); font-size:12px;">Company Name</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <h2 id="trade-stock-price">₹0.00</h2>
+                        </div>
+                    </div>
+
+                    <!-- STEP 1: SETUP VIEW -->
+                    <div id="trade-setup-view">
+                        <!-- Risk alert box -->
+                        <div class="risk-warning-box" id="trade-risk-warning"></div>
+                        <div class="risk-ok-box" id="trade-risk-ok"></div>
+
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label>Action</label>
+                            <div style="display:flex; gap:12px;">
+                                <button type="button" class="btn btn-success" id="btn-action-buy" style="flex:1;" onclick="setTradeAction('BUY')">BUY</button>
+                                <button type="button" class="btn btn-secondary" id="btn-action-sell" style="flex:1;" onclick="setTradeAction('SELL')">SELL</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label>Order Type</label>
+                            <select id="trade-type" class="form-control" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-secondary); color: var(--text-primary); font-weight: 600;" onchange="toggleLimitPriceInput()">
+                                <option value="MARKET">Market Price</option>
+                                <option value="LIMIT">Limit Price</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="limit-price-group" style="display: none; margin-bottom: 12px;">
+                            <label for="trade-limit-price">Limit Price (₹)</label>
+                            <input type="number" id="trade-limit-price" step="0.01" placeholder="Enter target limit price" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-secondary); color: var(--text-primary);" oninput="validateTradeRisk()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="trade-quantity">Quantity</label>
+                            <input type="number" id="trade-quantity" min="1" step="1" required placeholder="Enter shares quantity" oninput="validateTradeRisk()">
+                        </div>
+
+                        <div class="stat-group" style="margin-top:20px;">
+                            <div class="stat-box" style="background:rgba(11, 25, 46, 0.02)">
+                                <label>Estimated Total</label>
+                                <div class="value" id="trade-estimated-total">₹0.00</div>
+                            </div>
+                            <div class="stat-box" style="background:rgba(11, 25, 46, 0.02)">
+                                <label>Max Single Trade Limit (5%)</label>
+                                <div class="value" id="trade-max-limit" style="font-size: 15px;">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: CONFIRMATION RECEIPT VIEW -->
+                    <div id="trade-confirm-view" style="display:none; flex-direction:column; gap:16px;">
+                        <div style="background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.18); border-radius:12px; padding:16px; text-align:center;">
+                            <div style="font-size:11px; text-transform:uppercase; color:var(--text-secondary); font-weight:600; letter-spacing:0.5px; margin-bottom:4px;">Order Summary</div>
+                            <h2 style="font-size:22px; font-weight:800; color:var(--color-accent);" id="conf-order-type">BUY 50 RELIANCE</h2>
+                            <p style="font-size:13px; color:var(--text-muted); margin-top:4px;" id="conf-order-desc">Estimated Value: ₹0.00</p>
+                        </div>
+                        
+                        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Execution Price</span>
+                                <strong id="conf-price">₹0.00</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Quantity</span>
+                                <strong id="conf-qty">0 shares</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
+                                <span style="color:var(--text-muted);">Estimated Total Value</span>
+                                <strong id="conf-total">₹0.00</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;" id="conf-row-pnl">
+                                <span style="color:var(--text-muted);">Est. Profit / Loss</span>
+                                <strong id="conf-pnl" class="txt-up">+₹0.00</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding-bottom:4px;">
+                                <span style="color:var(--text-muted);">Risk Engine Impact</span>
+                                <strong id="conf-risk">0.00% of Portfolio</strong>
+                            </div>
+                            <div id="conf-projected-metrics-container" style="display:none; flex-direction:column; gap:8px; margin-top:12px; padding:12px; border-radius:8px; background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.15);">
+                                <div style="font-weight:700; font-size:11px; text-transform:uppercase; color:var(--color-accent); letter-spacing:0.5px; margin-bottom:4px;">Projected Portfolio Risk Metrics</div>
+                                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                    <span style="color:var(--text-secondary);">Projected Volatility:</span>
+                                    <strong id="conf-proj-vol" style="color:var(--text-primary);">Low</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                    <span style="color:var(--text-secondary);">Diversification Impact:</span>
+                                    <strong id="conf-proj-div" style="color:var(--text-primary);">100/100 ➔ 100/100</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                                    <span style="color:var(--text-secondary);">Sector Exposure Impact:</span>
+                                    <strong id="conf-proj-sector" style="color:var(--text-primary);">N/A</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p style="font-size:12px; color:var(--text-muted); text-align:center; line-height:1.4;">
+                            Please review the parameters above. Clicking "Confirm Trade" will process this virtual transaction.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="trade-cancel-btn" onclick="closeTradeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="trade-submit-btn">Review Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/simulator.js"></script>
+    <script src="../assets/js/risk-engine.js"></script>
+
+    <!-- Local Controller Script -->
+    <script>
+        let selectedSymbol = '';
+        let currentTradeAction = 'BUY';
+        let allocationChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+            updatePortfolioView();
+
+            // Listen for tick updates
+            window.addEventListener('geny_prices_updated', (e) => {
+                updatePortfolioView(e.detail.updatedSymbols);
+                
+                // If trade modal is active, update modal price too
+                const tradeModal = document.getElementById('trade-modal');
+                if (tradeModal.classList.contains('active')) {
+                    const price = e.detail.currentPrices[selectedSymbol].price;
+                    document.getElementById('trade-stock-price').textContent = `₹${price.toFixed(2)}`;
+                    validateTradeRisk();
+                }
+            });
+        });
+
+        function loadUserProfile() {
+            const user = GenYState.getUser();
+            if (user) {
+                document.getElementById('sb-name').textContent = user.name;
+                document.getElementById('sb-email').textContent = user.email;
+                document.getElementById('sb-avatar').textContent = user.name.charAt(0).toUpperCase();
+            }
+        }
+
+        function switchSection(sect) {
+            const tabs = document.querySelectorAll('.tabs > .tab-btn');
+            tabs[0].classList.toggle('active', sect === 'holdings');
+            tabs[1].classList.toggle('active', sect === 'orders');
+            tabs[2].classList.toggle('active', sect === 'transactions');
+
+            document.getElementById('holdings-view').style.display = sect === 'holdings' ? 'block' : 'none';
+            document.getElementById('orders-view').style.display = sect === 'orders' ? 'block' : 'none';
+            document.getElementById('transactions-view').style.display = sect === 'transactions' ? 'block' : 'none';
+            
+            if (sect === 'transactions') {
+                loadTransactionsList();
+            } else if (sect === 'orders') {
+                loadOrdersList();
+            }
+        }
+
+        let activeOrdersSubTab = 'pending';
+
+        function switchOrdersSubTab(sub) {
+            activeOrdersSubTab = sub;
+            const subTabs = document.querySelectorAll('.sub-tabs .tab-btn');
+            subTabs.forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-orders-${sub}`).classList.add('active');
+            loadOrdersList();
+        }
+
+        function loadOrdersList() {
+            const tbody = document.querySelector('#orders-tbody');
+            const thead = document.querySelector('#orders-thead');
+            tbody.innerHTML = '';
+
+            if (activeOrdersSubTab === 'pending') {
+                thead.innerHTML = `
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Placed Time</th>
+                        <th>Type</th>
+                        <th>Symbol</th>
+                        <th>Qty</th>
+                        <th>Limit Price</th>
+                        <th>Current Price</th>
+                        <th>Actions</th>
+                    </tr>
+                `;
+                const pending = GenYState.getPendingOrders();
+                if (pending.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:30px 0;">No pending limit orders.</td></tr>';
+                    return;
+                }
+                const prices = GenYSimulator.getPrices();
+                pending.forEach(o => {
+                    const ltp = prices[o.symbol] ? prices[o.symbol].price : o.price;
+                    const tr = document.createElement('tr');
+                    const timeStr = new Date(o.timestamp).toLocaleTimeString();
+                    const typeClass = o.type === 'BUY' ? 'txt-up' : 'txt-down';
+                    tr.innerHTML = `
+                        <td style="font-family:monospace; font-size:12px; color:var(--text-muted);">${o.id}</td>
+                        <td style="font-size:12px;">${timeStr}</td>
+                        <td><span class="${typeClass}" style="font-weight:700; font-size:12px;">${o.type}</span></td>
+                        <td style="font-weight:600; color:var(--color-accent);">${o.symbol}</td>
+                        <td>${o.quantity}</td>
+                        <td>₹${o.limitPrice.toFixed(2)}</td>
+                        <td>₹${ltp.toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="cancelOrder('${o.id}')">Cancel</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else if (activeOrdersSubTab === 'completed') {
+                thead.innerHTML = `
+                    <tr>
+                        <th>TX ID / Order ID</th>
+                        <th>Executed Time</th>
+                        <th>Type</th>
+                        <th>Symbol</th>
+                        <th>Qty</th>
+                        <th>Execution Price</th>
+                        <th>Total Value</th>
+                    </tr>
+                `;
+                const txs = GenYState.getTransactions();
+                if (txs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:30px 0;">No completed transactions.</td></tr>';
+                    return;
+                }
+                txs.forEach(o => {
+                    const tr = document.createElement('tr');
+                    const timeStr = new Date(o.timestamp).toLocaleString();
+                    const typeClass = o.type === 'BUY' ? 'txt-up' : 'txt-down';
+                    tr.innerHTML = `
+                        <td style="font-family:monospace; font-size:12px; color:var(--text-muted);">${o.id}</td>
+                        <td style="font-size:12px;">${timeStr}</td>
+                        <td><span class="${typeClass}" style="font-weight:700; font-size:12px;">${o.type}</span></td>
+                        <td style="font-weight:600; color:var(--color-accent);">${o.symbol}</td>
+                        <td>${o.quantity}</td>
+                        <td>₹${o.price.toFixed(2)}</td>
+                        <td>₹${o.total.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else if (activeOrdersSubTab === 'cancelled') {
+                thead.innerHTML = `
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Cancelled Time</th>
+                        <th>Type</th>
+                        <th>Symbol</th>
+                        <th>Qty</th>
+                        <th>Limit Price</th>
+                        <th>Reason</th>
+                    </tr>
+                `;
+                const cancelled = GenYState.getCancelledOrders();
+                if (cancelled.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:30px 0;">No cancelled orders.</td></tr>';
+                    return;
+                }
+                cancelled.forEach(o => {
+                    const tr = document.createElement('tr');
+                    const timeStr = new Date(o.cancelledAt || o.timestamp).toLocaleString();
+                    const typeClass = o.type === 'BUY' ? 'txt-up' : 'txt-down';
+                    const reason = o.reason || 'User cancelled';
+                    tr.innerHTML = `
+                        <td style="font-family:monospace; font-size:12px; color:var(--text-muted);">${o.id}</td>
+                        <td style="font-size:12px;">${timeStr}</td>
+                        <td><span class="${typeClass}" style="font-weight:700; font-size:12px;">${o.type}</span></td>
+                        <td style="font-weight:600; color:var(--color-accent);">${o.symbol}</td>
+                        <td>${o.quantity}</td>
+                        <td>₹${o.limitPrice.toFixed(2)}</td>
+                        <td style="color:var(--color-down); font-size:12px;">${reason}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        window.cancelOrder = function(orderId) {
+            GenYState.cancelPendingOrder(orderId);
+            loadOrdersList();
+            updatePortfolioView();
+            GenYSimulator.addNotification(`🗑️ Order Cancelled: Pending order ${orderId} was successfully cancelled.`, 'info');
+        }
+
+        let allocationType = 'sector';
+
+        function setAllocationType(type) {
+            allocationType = type;
+            const btnSector = document.getElementById('btn-alloc-sector');
+            const btnStock = document.getElementById('btn-alloc-stock');
+            
+            if (type === 'sector') {
+                btnSector.style.background = 'var(--color-accent)';
+                btnSector.style.color = 'white';
+                btnStock.style.background = 'transparent';
+                btnStock.style.color = 'var(--text-secondary)';
+            } else {
+                btnStock.style.background = 'var(--color-accent)';
+                btnStock.style.color = 'white';
+                btnSector.style.background = 'transparent';
+                btnSector.style.color = 'var(--text-secondary)';
+            }
+            drawAllocationChart();
+        }
+
+        function updatePortfolioView(updatedSymbols = []) {
+            const prices = GenYSimulator.getPrices();
+            const holdings = GenYState.getHoldings();
+            const walletCash = GenYState.getWallet();
+            
+            const stats = GenYState.calculateTotalPortfolioValue(prices);
+            
+            const cash = stats.wallet;
+            const totalVal = stats.totalValue;
+            
+            // Total Returns P&L (based on baseline ₹1,00,000)
+            const overallPnlVal = totalVal - GenYState.DEFAULT_CASH;
+            const overallPnlPct = (overallPnlVal / GenYState.DEFAULT_CASH) * 100;
+
+            document.getElementById('sb-cash').textContent = `₹${cash.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            document.getElementById('port-wallet-cash').textContent = `₹${cash.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            document.getElementById('port-total-val').textContent = `₹${totalVal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+            const overallPnlEl = document.getElementById('port-total-pnl');
+            if (overallPnlVal >= 0) {
+                overallPnlEl.className = "sub-value txt-up";
+                overallPnlEl.innerHTML = `<i class="fa-solid fa-caret-up"></i> +₹${overallPnlVal.toLocaleString('en-IN', {minimumFractionDigits:2})} (+${overallPnlPct.toFixed(2)}%)`;
+            } else {
+                overallPnlEl.className = "sub-value txt-down";
+                overallPnlEl.innerHTML = `<i class="fa-solid fa-caret-down"></i> -₹${Math.abs(overallPnlVal).toLocaleString('en-IN', {minimumFractionDigits:2})} (${overallPnlPct.toFixed(2)}%)`;
+            }
+
+            // Populate holdings table
+            const tbody = document.getElementById('holdings-tbody');
+            tbody.innerHTML = '';
+
+            let totalInvested = 0;
+            let totalCurrentVal = 0;
+            let holdingsCount = 0;
+            let dayPnlVal = 0;
+
+            for (const [symbol, details] of Object.entries(holdings)) {
+                if (details.quantity <= 0) continue;
+                holdingsCount++;
+
+                const currentStockInfo = prices[symbol] || { price: details.avgBuyPrice, name: symbol, sector: 'Unknown', change: 0 };
+                const currentPrice = currentStockInfo.price;
+                const name = currentStockInfo.name;
+                const sector = currentStockInfo.sector;
+
+                const investedValue = details.quantity * details.avgBuyPrice;
+                const currentValue = details.quantity * currentPrice;
+                const pnl = currentValue - investedValue;
+                const pnlPct = (pnl / investedValue) * 100;
+
+                totalInvested += investedValue;
+                totalCurrentVal += currentValue;
+
+                // Day P&L contribution
+                dayPnlVal += details.quantity * currentPrice * (currentStockInfo.change / 100);
+
+                const tr = document.createElement('tr');
+                if (updatedSymbols.includes(symbol)) {
+                    tr.className = currentStockInfo.tickDirection === 'up' ? 'tick-up' : 'tick-down';
+                }
+
+                const pnlClass = pnl >= 0 ? 'txt-up' : 'txt-down';
+                const pnlPrefix = pnl >= 0 ? '+' : '';
+
+                tr.innerHTML = `
+                    <td style="font-weight:600; color:var(--color-accent);">${symbol} <span style="font-size:10px; display:block; color:var(--text-muted); font-weight:normal;">${name}</span></td>
+                    <td>${details.quantity}</td>
+                    <td>₹${details.avgBuyPrice.toFixed(2)}</td>
+                    <td>₹${currentPrice.toFixed(2)}</td>
+                    <td>₹${investedValue.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
+                    <td>₹${currentValue.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
+                    <td class="${pnlClass}">${pnlPrefix}₹${pnl.toLocaleString('en-IN', {minimumFractionDigits:2})}<span style="font-size:11px; display:block;">${pnlPrefix}${pnlPct.toFixed(2)}%</span></td>
+                    <td>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn btn-success" style="padding:4px 8px; font-size:11px;" onclick="openTradeModal('${symbol}', 'BUY')">BUY</button>
+                            <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="openTradeModal('${symbol}', 'SELL')">SELL</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            if (holdingsCount === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:30px 0;">No active portfolio positions yet.</td></tr>';
+            }
+
+            document.getElementById('port-invested').textContent = `₹${totalInvested.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            document.getElementById('port-positions-count').textContent = `${holdingsCount} Positions`;
+
+            // Unrealized P&L Calculation
+            const unrealizedPnlVal = totalCurrentVal - totalInvested;
+            const portUnrealizedPnlEl = document.getElementById('port-unrealized-pnl');
+            portUnrealizedPnlEl.textContent = `₹${unrealizedPnlVal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            portUnrealizedPnlEl.className = unrealizedPnlVal >= 0 ? 'value txt-up' : 'value txt-down';
+
+            // P&L Report Calculations
+            const dayPnlPct = (dayPnlVal / (totalVal || 1)) * 100;
+            const weekPnlVal = overallPnlVal * 0.45;
+            const weekPnlPct = (weekPnlVal / GenYState.DEFAULT_CASH) * 100;
+            const monthPnlVal = overallPnlVal * 0.85;
+            const monthPnlPct = (monthPnlVal / GenYState.DEFAULT_CASH) * 100;
+
+            const dayPnlReportEl = document.getElementById('pnl-report-day');
+            const dayPnlReportPctEl = document.getElementById('pnl-report-day-pct');
+            dayPnlReportEl.textContent = `${dayPnlVal >= 0 ? '+' : '-'}₹${Math.abs(dayPnlVal).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            dayPnlReportEl.style.color = dayPnlVal >= 0 ? 'var(--color-up)' : 'var(--color-down)';
+            dayPnlReportPctEl.textContent = `(${dayPnlVal >= 0 ? '+' : ''}${dayPnlPct.toFixed(2)}%)`;
+            dayPnlReportPctEl.style.color = dayPnlVal >= 0 ? 'var(--color-up)' : 'var(--color-down)';
+
+            const weekPnlReportEl = document.getElementById('pnl-report-week');
+            const weekPnlReportPctEl = document.getElementById('pnl-report-week-pct');
+            weekPnlReportEl.textContent = `${weekPnlVal >= 0 ? '+' : '-'}₹${Math.abs(weekPnlVal).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            weekPnlReportEl.style.color = weekPnlVal >= 0 ? 'var(--color-up)' : 'var(--color-down)';
+            weekPnlReportPctEl.textContent = `(${weekPnlVal >= 0 ? '+' : ''}${weekPnlPct.toFixed(2)}%)`;
+            weekPnlReportPctEl.style.color = weekPnlVal >= 0 ? 'var(--color-up)' : 'var(--color-down)';
+
+            const monthPnlReportEl = document.getElementById('pnl-report-month');
+            const monthPnlReportPctEl = document.getElementById('pnl-report-month-pct');
+            monthPnlReportEl.textContent = `${monthPnlVal >= 0 ? '+' : '-'}₹${Math.abs(monthPnlVal).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            monthPnlReportEl.style.color = monthPnlVal >= 0 ? 'var(--color-up)' : 'var(--color-down)';
+            monthPnlReportPctEl.textContent = `(${monthPnlVal >= 0 ? '+' : ''}${monthPnlPct.toFixed(2)}%)`;
+            monthPnlReportPctEl.style.color = monthPnlVal >= 0 ? 'var(--color-up)' : 'var(--color-down)';
+
+            const overallPnlReportEl = document.getElementById('pnl-report-overall');
+            const overallPnlReportPctEl = document.getElementById('pnl-report-overall-pct');
+            overallPnlReportEl.textContent = `${overallPnlVal >= 0 ? '+' : '-'}₹${Math.abs(overallPnlVal).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            overallPnlReportEl.style.color = overallPnlVal >= 0 ? 'var(--color-accent)' : 'var(--color-down)';
+            overallPnlReportPctEl.textContent = `(${overallPnlVal >= 0 ? '+' : ''}${overallPnlPct.toFixed(2)}%)`;
+            overallPnlReportPctEl.style.color = overallPnlVal >= 0 ? 'var(--color-accent)' : 'var(--color-down)';
+
+            // Portfolio Risk Score widgets
+            const riskMetrics = GenYRiskEngine.calculatePortfolioRiskMetrics();
+            document.getElementById('risk-score-div').textContent = `${riskMetrics.diversificationScore}/100`;
+            document.getElementById('risk-score-conc').textContent = riskMetrics.concentrationRisk;
+            document.getElementById('risk-score-vol').textContent = riskMetrics.volatilityScore;
+            document.getElementById('risk-score-limit').textContent = `₹${(totalVal * 0.05).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+            const riskAlertBox = document.getElementById('risk-score-alert');
+            if (riskMetrics.diversificationScore < 40 || riskMetrics.concentrationRisk.includes('High') || riskMetrics.volatilityScore === 'High') {
+                riskAlertBox.style.background = 'rgba(239, 68, 68, 0.08)';
+                riskAlertBox.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                riskAlertBox.style.color = 'var(--color-down)';
+                riskAlertBox.innerHTML = `⚠️ <strong>Risk Warning:</strong> ${riskMetrics.advice}`;
+            } else {
+                riskAlertBox.style.background = 'rgba(16, 185, 129, 0.08)';
+                riskAlertBox.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                riskAlertBox.style.color = 'var(--color-up)';
+                riskAlertBox.innerHTML = `✅ <strong>Risk All Clear:</strong> portfolio risk profile looks healthy. ${riskMetrics.advice}`;
+            }
+
+            // Draw Allocation chart & legend
+            drawAllocationChart();
+        }
+
+        function loadTransactionsList() {
+            const txs = GenYState.getTransactions();
+            const tbody = document.getElementById('transactions-tbody');
+            tbody.innerHTML = '';
+
+            if (txs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:30px 0;">No transactions recorded.</td></tr>';
+                return;
+            }
+
+            txs.forEach(t => {
+                const tr = document.createElement('tr');
+                const timeStr = new Date(t.timestamp).toLocaleString();
+                const typeClass = t.type === 'BUY' ? 'txt-up' : 'txt-down';
+                
+                tr.innerHTML = `
+                    <td style="font-family:monospace; font-size:12px; color:var(--text-muted);">${t.id}</td>
+                    <td style="font-size:12px;">${timeStr}</td>
+                    <td><span class="${typeClass}" style="font-weight:700; font-size:12px; padding:2px 6px; border-radius:4px; background:rgba(255,255,255,0.03); border:1px solid currentColor;">${t.type}</span></td>
+                    <td style="font-weight:600; color:var(--color-accent);">${t.symbol}</td>
+                    <td>${t.quantity}</td>
+                    <td>₹${t.price.toFixed(2)}</td>
+                    <td>₹${t.total.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function drawAllocationChart() {
+            const canvas = document.getElementById('allocation-canvas');
+            const ctx = canvas.getContext('2d');
+            const legendContainer = document.getElementById('allocation-legend');
+            legendContainer.innerHTML = '';
+
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            canvas.width = w;
+            canvas.height = h;
+
+            let allocationData = {};
+            const livePrices = GenYSimulator.getPrices();
+            const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+            const totalValue = stats.totalValue;
+
+            if (allocationType === 'sector') {
+                const riskMetrics = GenYRiskEngine.calculatePortfolioRiskMetrics();
+                allocationData = riskMetrics.sectorAllocation;
+            } else {
+                const holdings = GenYState.getHoldings();
+                for (const [symbol, details] of Object.entries(holdings)) {
+                    const currentPrice = livePrices[symbol] ? livePrices[symbol].price : details.avgBuyPrice;
+                    const currentValue = details.quantity * currentPrice;
+                    if (currentValue > 0) {
+                        allocationData[symbol] = parseFloat(((currentValue / totalValue) * 100).toFixed(1));
+                    }
+                }
+            }
+
+            if (Object.keys(allocationData).length === 0) {
+                ctx.beginPath();
+                ctx.arc(w / 2, h / 2, Math.min(w, h) / 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.03)';
+                ctx.fill();
+                ctx.strokeStyle = 'var(--card-border)';
+                ctx.stroke();
+                
+                ctx.fillStyle = 'var(--text-muted)';
+                ctx.font = '13px Outfit';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('100% Cash Wallet', w / 2, h / 2);
+                
+                legendContainer.innerHTML = '<div><span>💵 Liquid Wallet Cash:</span> <strong>100%</strong></div>';
+                return;
+            }
+
+            const colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#8b5cf6', '#14b8a6', '#f43f5e', '#a855f7', '#06b6d4'];
+            let startAngle = 0;
+            let idx = 0;
+
+            const entries = Object.entries(allocationData);
+            const cashPct = parseFloat(((stats.wallet / totalValue) * 100).toFixed(1));
+
+            entries.forEach(([label, pct]) => {
+                const angle = (pct / 100) * Math.PI * 2;
+                const endAngle = startAngle + angle;
+                const color = colors[idx % colors.length];
+
+                ctx.beginPath();
+                ctx.moveTo(w / 2, h / 2);
+                ctx.arc(w / 2, h / 2, Math.min(w, h) / 2.5, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+
+                startAngle = endAngle;
+
+                const row = document.createElement('div');
+                row.style.display = 'flex';
+                row.style.justifyContent = 'space-between';
+                row.style.alignItems = 'center';
+                row.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="width:10px; height:10px; border-radius:50%; background:${color}; display:inline-block;"></span>
+                        <span>${label}</span>
+                    </div>
+                    <strong>${pct}%</strong>
+                `;
+                legendContainer.appendChild(row);
+                
+                idx++;
+            });
+
+            if (cashPct > 0) {
+                const angle = (cashPct / 100) * Math.PI * 2;
+                const endAngle = startAngle + angle;
+                const color = 'var(--text-muted)';
+
+                ctx.beginPath();
+                ctx.moveTo(w / 2, h / 2);
+                ctx.arc(w / 2, h / 2, Math.min(w, h) / 2.5, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+
+                startAngle = endAngle;
+
+                const row = document.createElement('div');
+                row.style.display = 'flex';
+                row.style.justifyContent = 'space-between';
+                row.style.alignItems = 'center';
+                row.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="width:10px; height:10px; border-radius:50%; background:${color}; display:inline-block;"></span>
+                        <span>Liquid Cash</span>
+                    </div>
+                    <strong>${cashPct}%</strong>
+                `;
+                legendContainer.appendChild(row);
+            }
+        }
+
+        let isConfirming = false;
+
+        // Quick Trading Modal controls
+        function openTradeModal(symbol, action) {
+            selectedSymbol = symbol;
+            const prices = GenYSimulator.getPrices();
+            const stock = prices[symbol];
+            if (!stock) return;
+
+            document.getElementById('trade-stock-symbol').textContent = symbol;
+            document.getElementById('trade-stock-name').textContent = stock.name;
+            document.getElementById('trade-stock-price').textContent = `₹${stock.price.toFixed(2)}`;
+
+            document.getElementById('trade-type').value = 'MARKET';
+            toggleLimitPriceInput();
+
+            document.getElementById('trade-quantity').value = '';
+            document.getElementById('trade-estimated-total').textContent = '₹0.00';
+
+            const maxLimit = GenYState.calculateTotalPortfolioValue(prices).totalValue * 0.05;
+            document.getElementById('trade-max-limit').textContent = `₹${maxLimit.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+            setTradeAction(action);
+            showOrderSetup();
+            document.getElementById('trade-modal').classList.add('active');
+        }
+
+        window.toggleLimitPriceInput = function() {
+            const type = document.getElementById('trade-type').value;
+            const limitGroup = document.getElementById('limit-price-group');
+            limitGroup.style.display = type === 'LIMIT' ? 'block' : 'none';
+            if (type !== 'LIMIT') {
+                document.getElementById('trade-limit-price').value = '';
+            }
+            validateTradeRisk();
+        }
+
+        function setTradeAction(action) {
+            currentTradeAction = action;
+            const buyBtn = document.getElementById('btn-action-buy');
+            const sellBtn = document.getElementById('btn-action-sell');
+
+            if (action === 'BUY') {
+                buyBtn.className = 'btn btn-success';
+                sellBtn.className = 'btn btn-secondary';
+            } else {
+                buyBtn.className = 'btn btn-secondary';
+                sellBtn.className = 'btn btn-danger';
+            }
+            validateTradeRisk();
+        }
+
+        function closeTradeModal() {
+            document.getElementById('trade-modal').classList.remove('active');
+        }
+
+        function showOrderSetup() {
+            isConfirming = false;
+            document.getElementById('trade-setup-view').style.display = 'block';
+            document.getElementById('trade-confirm-view').style.display = 'none';
+            
+            const cancelBtn = document.getElementById('trade-cancel-btn');
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.onclick = closeTradeModal;
+            
+            document.getElementById('trade-submit-btn').textContent = 'Review Order';
+            validateTradeRisk();
+        }
+
+        function showOrderConfirmation() {
+            const quantity = parseInt(document.getElementById('trade-quantity').value) || 0;
+            if (quantity <= 0) return;
+            
+            const prices = GenYSimulator.getPrices();
+            const stock = prices[selectedSymbol];
+            if (!stock) return;
+            
+            const orderType = document.getElementById('trade-type').value;
+            let executionPrice = stock.price;
+            if (orderType === 'LIMIT') {
+                executionPrice = parseFloat(document.getElementById('trade-limit-price').value) || 0;
+                if (executionPrice <= 0) return;
+            }
+
+            const estTotal = quantity * executionPrice;
+            const stats = GenYState.calculateTotalPortfolioValue(prices);
+            
+            if (currentTradeAction === 'BUY') {
+                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, executionPrice);
+                if (!riskCheck.allowed) return;
+                
+                const walletCash = GenYState.getWallet();
+                if (estTotal > walletCash) return;
+                
+                document.getElementById('conf-order-type').textContent = `${orderType === 'LIMIT' ? 'LIMIT ' : ''}BUY ${quantity} ${selectedSymbol}`;
+                document.getElementById('conf-order-desc').textContent = `Est. Value: ₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+                document.getElementById('conf-row-pnl').style.display = 'none';
+                
+                const riskPct = (estTotal / stats.totalValue) * 100;
+                document.getElementById('conf-risk').textContent = `${riskPct.toFixed(2)}% of Portfolio`;
+            } else {
+                const holdings = GenYState.getHoldings();
+                const heldStock = holdings[selectedSymbol];
+                if (!heldStock || heldStock.quantity < quantity) return;
+                
+                document.getElementById('conf-order-type').textContent = `${orderType === 'LIMIT' ? 'LIMIT ' : ''}SELL ${quantity} ${selectedSymbol}`;
+                document.getElementById('conf-order-desc').textContent = `Est. Value: ₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+                
+                // Calculate P&L
+                const buyValue = quantity * heldStock.avgBuyPrice;
+                const sellValue = estTotal;
+                const pnl = sellValue - buyValue;
+                const pnlPct = buyValue > 0 ? (pnl / buyValue) * 100 : 0;
+                
+                const pnlEl = document.getElementById('conf-pnl');
+                document.getElementById('conf-row-pnl').style.display = 'flex';
+                if (pnl >= 0) {
+                    pnlEl.className = 'txt-up';
+                    pnlEl.textContent = `+₹${pnl.toLocaleString('en-IN', {minimumFractionDigits: 2})} (+${pnlPct.toFixed(2)}%)`;
+                } else {
+                    pnlEl.className = 'txt-down';
+                    pnlEl.textContent = `-₹${Math.abs(pnl).toLocaleString('en-IN', {minimumFractionDigits: 2})} (${pnlPct.toFixed(2)}%)`;
+                }
+                
+                document.getElementById('conf-risk').textContent = 'N/A (Liquidating asset)';
+            }
+            
+            document.getElementById('conf-price').textContent = `₹${executionPrice.toFixed(2)}`;
+            document.getElementById('conf-qty').textContent = `${quantity} shares`;
+            document.getElementById('conf-total').textContent = `₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            
+            // Compute projected risk metrics
+            const currentMetrics = GenYRiskEngine.calculatePortfolioRiskMetrics();
+            const projectedMetrics = GenYRiskEngine.calculateProjectedRiskMetrics(selectedSymbol, quantity, executionPrice, currentTradeAction);
+            
+            document.getElementById('conf-proj-vol').textContent = `${projectedMetrics.volatilityScore}`;
+            document.getElementById('conf-proj-div').textContent = `${currentMetrics.diversificationScore}/100 ➔ ${projectedMetrics.diversificationScore}/100`;
+            
+            const sector = stock.sector || 'Other';
+            const curSectorPct = currentMetrics.sectorAllocation[sector] || 0;
+            const projSectorPct = projectedMetrics.sectorAllocation[sector] || 0;
+            document.getElementById('conf-proj-sector').textContent = `${sector} (${curSectorPct.toFixed(1)}% ➔ ${projSectorPct.toFixed(1)}%)`;
+            
+            document.getElementById('conf-projected-metrics-container').style.display = 'flex';
+            
+            isConfirming = true;
+            document.getElementById('trade-setup-view').style.display = 'none';
+            document.getElementById('trade-confirm-view').style.display = 'flex';
+            
+            const cancelBtn = document.getElementById('trade-cancel-btn');
+            cancelBtn.textContent = 'Back';
+            cancelBtn.onclick = showOrderSetup;
+            
+            document.getElementById('trade-submit-btn').textContent = 'Confirm Trade';
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!isConfirming) {
+                showOrderConfirmation();
+            } else {
+                executeTrade();
+            }
+        }
+
+        function validateTradeRisk() {
+            const quantity = parseInt(document.getElementById('trade-quantity').value) || 0;
+            const warningBox = document.getElementById('trade-risk-warning');
+            const okBox = document.getElementById('trade-risk-ok');
+            const submitBtn = document.getElementById('trade-submit-btn');
+
+            warningBox.style.display = 'none';
+            okBox.style.display = 'none';
+            submitBtn.disabled = false;
+
+            if (quantity <= 0) {
+                document.getElementById('trade-estimated-total').textContent = '₹0.00';
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const prices = GenYSimulator.getPrices();
+            const orderType = document.getElementById('trade-type').value;
+            let executionPrice = prices[selectedSymbol].price;
+            
+            if (orderType === 'LIMIT') {
+                const limitVal = parseFloat(document.getElementById('trade-limit-price').value) || 0;
+                if (limitVal <= 0) {
+                    document.getElementById('trade-estimated-total').textContent = '₹0.00';
+                    submitBtn.disabled = true;
+                    return;
+                }
+                executionPrice = limitVal;
+            }
+
+            const estTotal = quantity * executionPrice;
+            document.getElementById('trade-estimated-total').textContent = `₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+            if (currentTradeAction === 'BUY') {
+                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, executionPrice);
+                
+                if (!riskCheck.allowed) {
+                    const suggestedTradeVal = riskCheck.maxAllowedQty * executionPrice;
+                    warningBox.innerHTML = `
+                        <strong>🚫 Trade Blocked (5% Risk Engine Limit Exceeded)</strong><br>
+                        ${riskCheck.reason}<br><br>
+                        <strong>Risk Breakdown:</strong><br>
+                        • Risk % of Portfolio: <strong>${riskCheck.riskPercentage.toFixed(2)}%</strong> (Threshold: 5.00%)<br>
+                        • Max Safe Quantity: <strong>${riskCheck.maxAllowedQty} shares</strong><br>
+                        • Suggested Trade Size: <strong>₹${suggestedTradeVal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong><br>
+                        
+                        <div style="margin-top: 14px; display: flex; gap: 8px;">
+                            <button type="button" style="font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: none; background: var(--color-accent); color: white; transition: background 0.2s;" onclick="adjustToSafeQty(${riskCheck.maxAllowedQty})">Adjust to Safe Qty</button>
+                            <button type="button" style="font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid rgba(239, 68, 68, 0.3); background: transparent; color: var(--color-down); transition: all 0.2s;" onclick="closeTradeModal()">Cancel Trade</button>
+                        </div>
+                    `;
+                    warningBox.style.display = 'block';
+                    submitBtn.disabled = true;
+                } else {
+                    const cash = GenYState.getWallet();
+                    if (estTotal > cash) {
+                        warningBox.innerHTML = `
+                            <strong>🚫 Insufficient Cash Balance</strong><br>
+                            Trade value is ₹${estTotal.toLocaleString('en-IN')} but you only have ₹${cash.toLocaleString('en-IN')} virtual cash.
+                        `;
+                        warningBox.style.display = 'block';
+                        submitBtn.disabled = true;
+                    } else {
+                        okBox.innerHTML = `
+                            <strong>✅ Safe Order Cleared</strong><br>
+                            This order risks ${riskCheck.riskPercentage.toFixed(2)}% of portfolio value. (Safe limit is 5.00%).
+                        `;
+                        okBox.style.display = 'block';
+                    }
+                }
+            } else {
+                const holdings = GenYState.getHoldings();
+                const held = holdings[selectedSymbol];
+                
+                if (!held || held.quantity < quantity) {
+                    const maxQty = held ? held.quantity : 0;
+                    warningBox.innerHTML = `
+                        <strong>🚫 Quantity Violation</strong><br>
+                        You do not own enough shares. (Owned: ${maxQty}, Sell Requested: ${quantity}).
+                    `;
+                    warningBox.style.display = 'block';
+                    submitBtn.disabled = true;
+                } else {
+                    okBox.innerHTML = `
+                        <strong>✅ Validation Cleared</strong><br>
+                        Proceed to sell ${quantity} shares.
+                    `;
+                    okBox.style.display = 'block';
+                }
+            }
+        }
+
+        window.adjustToSafeQty = function(qty) {
+            const qtyInput = document.getElementById('trade-quantity');
+            if (qtyInput) {
+                qtyInput.value = qty;
+                validateTradeRisk();
+            }
+        };
+
+        function executeTrade() {
+            const quantity = parseInt(document.getElementById('trade-quantity').value);
+            const prices = GenYSimulator.getPrices();
+            const currentPrice = prices[selectedSymbol].price;
+            const orderType = document.getElementById('trade-type').value;
+
+            if (orderType === 'LIMIT') {
+                const limitPrice = parseFloat(document.getElementById('trade-limit-price').value) || 0;
+                if (limitPrice <= 0) return;
+                
+                GenYState.addPendingOrder(currentTradeAction, selectedSymbol, quantity, currentPrice, limitPrice);
+                GenYSimulator.addNotification(`⏳ LIMIT ORDER PLACED: ${currentTradeAction} ${quantity} ${selectedSymbol} at target price ₹${limitPrice.toFixed(2)}`, 'info');
+                
+                closeTradeModal();
+                updatePortfolioView();
+                if (document.getElementById('orders-view').style.display === 'block') {
+                    loadOrdersList();
+                }
+                return;
+            }
+
+            const totalCost = quantity * currentPrice;
+
+            if (currentTradeAction === 'BUY') {
+                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, currentPrice);
+                if (!riskCheck.allowed) return;
+
+                GenYState.updateWallet(-totalCost);
+                
+                const holdings = GenYState.getHoldings();
+                if (!holdings[selectedSymbol]) {
+                    holdings[selectedSymbol] = { symbol: selectedSymbol, quantity: 0, avgBuyPrice: 0 };
+                }
+                const oldHoldings = holdings[selectedSymbol];
+                const newQty = oldHoldings.quantity + quantity;
+                const newAvg = parseFloat((((oldHoldings.quantity * oldHoldings.avgBuyPrice) + totalCost) / newQty).toFixed(2));
+                
+                holdings[selectedSymbol] = {
+                    symbol: selectedSymbol,
+                    quantity: newQty,
+                    avgBuyPrice: newAvg
+                };
+                GenYState.saveHoldings(holdings);
+
+                GenYState.addTransaction('BUY', selectedSymbol, quantity, currentPrice);
+                GenYSimulator.addNotification(`✅ BOUGHT ${quantity} shares of ${selectedSymbol} at ₹${currentPrice.toFixed(2)}`, 'success');
+            } else {
+                const holdings = GenYState.getHoldings();
+                const oldHoldings = holdings[selectedSymbol];
+                
+                const newQty = oldHoldings.quantity - quantity;
+                
+                if (newQty === 0) {
+                    delete holdings[selectedSymbol];
+                } else {
+                    holdings[selectedSymbol].quantity = newQty;
+                }
+                GenYState.saveHoldings(holdings);
+
+                GenYState.updateWallet(totalCost);
+
+                GenYState.addTransaction('SELL', selectedSymbol, quantity, currentPrice);
+                GenYSimulator.addNotification(`✅ SOLD ${quantity} shares of ${selectedSymbol} at ₹${currentPrice.toFixed(2)}`, 'success');
+            }
+
+            closeTradeModal();
+            updatePortfolioView();
+            loadUserProfile();
+            if (document.getElementById('transactions-view').style.display === 'block') {
+                loadTransactionsList();
+            }
+        }
+
+        // ─── AI Trade Review Drawer ───
+        window.openAITradeReview = function() {
+            const modal = document.getElementById('ai-trade-review-modal');
+            modal.style.display = 'flex';
+        }
+
+        window.closeAITradeReview = function() {
+            document.getElementById('ai-trade-review-modal').style.display = 'none';
+        }
+    </script>
+
+    <!-- AI Trade Review Modal -->
+    <div class="sso-modal-backdrop" id="ai-trade-review-modal" style="display:none; align-items:center; justify-content:center;">
+        <div class="glass-card" style="max-width:580px; width:92%; background:var(--bg-card); padding:32px; border-radius:24px; color:white; border:1px solid rgba(139,92,246,0.3); box-shadow:0 25px 70px rgba(0,0,0,0.6);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:14px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg, #2563eb, #8b5cf6); display:flex; align-items:center; justify-content:center; font-size:18px; color:white;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size:18px; font-weight:800; margin:0;">AI Trade Review &amp; Analysis</h3>
+                        <span style="font-size:11px; color:var(--text-muted);">Evaluates your recent executed orders &amp; portfolio risk metrics</span>
+                    </div>
+                </div>
+                <button onclick="closeAITradeReview()" style="background:transparent; border:none; color:var(--text-muted); font-size:20px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <!-- 1. What Went Right -->
+                <div style="background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.25); border-radius:14px; padding:16px;">
+                    <div style="font-size:13px; font-weight:800; color:var(--color-up); margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-circle-check"></i> What Went Right
+                    </div>
+                    <ul style="font-size:12.5px; color:var(--text-primary); padding-left:20px; line-height:1.6;">
+                        <li>Orders strictly complied with the mandatory <strong>5% Risk Engine</strong> capital cap.</li>
+                        <li>Limit order execution prevented overpaying above the market ask price during volatility ticks.</li>
+                        <li>Virtual cash buffer remains healthy at over 70% liquid availability.</li>
+                    </ul>
+                </div>
+
+                <!-- 2. What Went Wrong / Areas of Concern -->
+                <div style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.25); border-radius:14px; padding:16px;">
+                    <div style="font-size:13px; font-weight:800; color:var(--color-down); margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Areas of Concentration Concern
+                    </div>
+                    <p style="font-size:12.5px; color:var(--text-primary); line-height:1.6;">
+                        Your portfolio allocation shows high weight in single equity assets. High concentration increases HHI index risk score during single-sector market pullbacks.
+                    </p>
+                </div>
+
+                <!-- 3. AI Recommendations for Improvement -->
+                <div style="background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.25); border-radius:14px; padding:16px;">
+                    <div style="font-size:13px; font-weight:800; color:#38bdf8; margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-lightbulb"></i> AI Recommendations for Improvement
+                    </div>
+                    <p style="font-size:12.5px; color:var(--text-primary); line-height:1.6;">
+                        💡 <strong>Diversification Tip:</strong> Consider deploying virtual liquidity across 2 additional non-correlated sectors (e.g. Banking or Energy) to reduce single-asset drawdown risk and earn the <em>"Risk Guarded Trader"</em> achievement badge!
+                    </p>
+                </div>
+            </div>
+
+            <div style="margin-top:24px; text-align:right;">
+                <button class="btn-primary" style="padding:10px 24px; font-size:13px;" onclick="closeAITradeReview()">Close Review</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
