@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY — Learning Sandbox</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=4">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .learning-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .main-learning-workspace {
+            grid-column: span 8;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .sidebar-learning-workspace {
+            grid-column: span 4;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        /* Top Navigation Tabs for Learning Modules */
+        .learning-tabs {
+            display: flex;
+            gap: 8px;
+            background: rgba(15,23,42,0.03);
+            border: 1px solid var(--card-border);
+            padding: 4px;
+            border-radius: 12px;
+        }
+        .learning-tabs button {
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .learning-tabs button.active {
+            background: var(--color-accent);
+            color: white;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.2);
+        }
+        /* Level pill badges */
+        .level-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .level-pill {
+            padding: 5px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: rgba(15,23,42,0.03);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .level-pill.active {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+            background: var(--color-accent-glow);
+        }
+        /* Study cards */
+        .course-card {
+            margin-bottom: 16px;
+        }
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .course-body {
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            border-top: 1px solid var(--card-border);
+            padding-top: 14px;
+            margin-top: 12px;
+            display: none;
+        }
+        .course-body.open {
+            display: block;
+        }
+        /* Video cards */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .video-card {
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .video-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--color-accent);
+        }
+        .video-thumbnail {
+            height: 120px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(99,102,241,0.08));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--color-accent);
+        }
+        .video-thumbnail::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h100v100H0z' fill='none'/%3E%3Cpath d='M30 20l50 30-50 30V20z' fill='rgba(37,99,235,0.05)'/%3E%3C/svg%3E");
+            opacity: 0.15;
+        }
+        .video-play-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--color-accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+            transition: transform 0.2s;
+        }
+        .video-card:hover .video-play-btn {
+            transform: scale(1.1);
+        }
+        .video-duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(15,23,42,0.85);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .video-details {
+            padding: 12px;
+        }
+        /* Articles list */
+        .article-card {
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+        .article-card:hover {
+            border-color: var(--color-accent);
+            background: rgba(37,99,235,0.01);
+        }
+        /* Quiz options */
+        .quiz-option {
+            background: rgba(15,23,42,0.02);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-bottom: 8px;
+        }
+        .quiz-option:hover {
+            background: rgba(37,99,235,0.03);
+            border-color: var(--color-accent);
+        }
+        .quiz-option.correct {
+            background: rgba(16,185,129,0.06) !important;
+            border-color: var(--color-up) !important;
+            color: var(--color-up) !important;
+        }
+        .quiz-option.incorrect {
+            background: rgba(239,68,68,0.06) !important;
+            border-color: var(--color-down) !important;
+            color: var(--color-down) !important;
+        }
+        /* Leaderboard table */
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .leaderboard-table th {
+            text-align: left;
+            padding: 8px 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--card-border);
+        }
+        .leaderboard-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .leaderboard-table tr:last-child td {
+            border-bottom: none;
+        }
+        .leaderboard-table tr.user-row {
+            background: rgba(37,99,235,0.05);
+            font-weight: 700;
+        }
+        .badge-list {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .badge-item {
+            font-size: 11px;
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.25);
+            color: var(--color-accent);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div style="display: flex; flex-direction: column; line-height: 1.1;">
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">EQUITY</span>
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">TERMINAL</span>
+                    </div>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase;">Terminal V4</div>
+                <div style="font-size: 9px; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;">Institutional Access</div>
+            </div>
+
+            <!-- New Order button -->
+            <button class="new-order-btn" onclick="window.location.href='dashboard.html'">
+                <i class="fa-solid fa-plus"></i> New Order
+            </button>
+
+            <nav class="nav-section">
+                <p class="nav-label">Core Systems</p>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i>Dashboard</a></li>
+                    <li><a href="market.html"><i class="fa-solid fa-chart-bar"></i>Market Tracking</a></li>
+                    <li><a href="portfolio.html"><i class="fa-solid fa-briefcase"></i>Portfolio Manager</a></li>
+                    <li><a href="watchlist.html"><i class="fa-solid fa-star"></i>Watchlist &amp; Alerts</a></li>
+                </ul>
+
+                <p class="nav-label">Tools</p>
+                <ul class="nav-links">
+                    <li><a href="ai-assistant.html"><i class="fa-solid fa-robot"></i>AI Assistant <span class="nav-badge" style="margin-left: auto; background: var(--color-down, #ef4444); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;">AI</span></a></li>
+                    <li class="active"><a href="learning.html"><i class="fa-solid fa-graduation-cap"></i>Learning Center</a></li>
+                    <li><a href="research.html"><i class="fa-solid fa-magnifying-glass-chart"></i>News &amp; Research</a></li>
+                    <li><a href="social.html"><i class="fa-solid fa-users"></i>Social Feed</a></li>
+                    <li><a href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a></li>
+                </ul>
+            </nav>
+
+            <div class="sb-footer">
+                <div class="sb-user-profile" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 0 4px;">
+                    <div class="avatar" id="sb-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0;">Y</div>
+                    <div style="min-width: 0; flex-grow: 1;">
+                        <h4 id="sb-name" style="font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; text-align: left;">Yepuri</h4>
+                        <p id="sb-email" style="font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; text-align: left;">user@geny.com</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="GenYState.logoutUser()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header-container">
+                <div class="page-title">
+                    <h1>Learning Center</h1>
+                    <p>Read expert articles, watch guides, complete course library tracks, and test your skills.</p>
+                </div>
+                <div class="notification-bell" onclick="window.location.href='dashboard.html'">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="learning-layout">
+                <!-- Left Main Workspace -->
+                <div class="main-learning-workspace">
+                    
+                    <!-- Top Section Navigation Tabs -->
+                    <div class="learning-tabs">
+                        <button id="tab-library-btn" class="active" onclick="switchSection('library')"><i class="fa-solid fa-book-open"></i> Course Library</button>
+                        <button id="tab-videos-btn" onclick="switchSection('videos')"><i class="fa-solid fa-circle-play"></i> Video Tutorials</button>
+                        <button id="tab-articles-btn" onclick="switchSection('articles')"><i class="fa-solid fa-newspaper"></i> Educational Articles</button>
+                    </div>
+
+                    <!-- VIEW 1: COURSE LIBRARY -->
+                    <div id="view-library">
+                        <div class="level-pills">
+                            <button id="pill-beginner" class="level-pill active" onclick="setCourseLevel('beginner')">Beginner</button>
+                            <button id="pill-intermediate" class="level-pill" onclick="setCourseLevel('intermediate')">Intermediate</button>
+                            <button id="pill-advanced" class="level-pill" onclick="setCourseLevel('advanced')">Advanced</button>
+                        </div>
+
+                        <!-- Beginner courses -->
+                        <div class="level-group" id="courses-beginner">
+                            <!-- Course 1 -->
+                            <div class="glass-card course-card">
+                                <div class="course-header" onclick="toggleChapter('bas')">
+                                    <div>
+                                        <span style="color:var(--color-accent); font-weight:700; font-size:11px; text-transform:uppercase;">STOCK BASICS</span>
+                                        <h3 style="margin-top:2px; font-size: 15px;">Introduction to Stocks &amp; Share Markets</h3>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down" id="chevron-bas"></i>
+                                </div>
+                                <div class="course-body" id="body-bas">
+                                    <p>Stocks represent fractional ownership in a company. When you purchase a share, you become a shareholder, which exposes you to the performance of the firm. Public stock prices fluctuate constantly based on market buying and selling interest.</p><br>
+                                    <p>Live trading prices are denoted as the <strong>LTP (Last Traded Price)</strong>. Traders watch exchange tick speeds to capture fluctuations. GenY provides a 100% paper trading simulation representing this mechanics.</p><br>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+                                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; color:var(--text-primary);">
+                                            <input type="checkbox" id="check-bas" onchange="updateProgress()" style="width:18px; height:18px;"> Mark topic completed
+                                        </label>
+                                        <button class="btn-primary" style="padding:6px 14px; font-size:12px;" onclick="openQuizModal('Stock Market Basics')">
+                                            <i class="fa-solid fa-brain"></i> Take Quiz (+150 XP)
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Course 2 -->
+                            <div class="glass-card course-card">
+                                <div class="course-header" onclick="toggleChapter('ptg')">
+                                    <div>
+                                        <span style="color:var(--color-accent); font-weight:700; font-size:11px; text-transform:uppercase;">PAPER TRADING GUIDE</span>
+                                        <h3 style="margin-top:2px; font-size: 15px;">GenY Sandbox Mechanics Guide</h3>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down" id="chevron-ptg"></i>
+                                </div>
+                                <div class="course-body" id="body-ptg">
+                                    <p>Paper trading allows you to learn the systems of investment risk without losing actual capital. In GenY, you begin with a simulated cash wallet of ₹1,00,000.</p><br>
+                                    <p>You can execute buy and sell orders via real-time prices. You can place <strong>Market Orders</strong> (executing instantly at current LTP) or <strong>Limit Orders</strong> (placed into a queue to execute only when prices reach your designated limit price).</p><br>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; color:var(--text-primary);">
+                                        <input type="checkbox" id="check-ptg" onchange="updateProgress()" style="width:18px; height:18px;"> Mark this topic as completed
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Intermediate courses -->
+                        <div class="level-group" id="courses-intermediate" style="display: none;">
+                            <!-- Course 3 -->
+                            <div class="glass-card course-card">
+                                <div class="course-header" onclick="toggleChapter('fun')">
+                                    <div>
+                                        <span style="color:var(--color-accent); font-weight:700; font-size:11px; text-transform:uppercase;">FUNDAMENTAL ANALYSIS</span>
+                                        <h3 style="margin-top:2px; font-size: 15px;">Understanding Valuation &amp; Financial Ratios</h3>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down" id="chevron-fun"></i>
+                                </div>
+                                <div class="course-body" id="body-fun">
+                                    <p>Fundamental analysis evaluates a stock's intrinsic value by examining its core earnings and cash variables. Core ratios include:</p><br>
+                                    <ul>
+                                        <li><strong>EPS (Earnings Per Share):</strong> Calculated as <code>Total Earnings / Shares Outstanding</code>. Represents profitability per share.</li>
+                                        <li><strong>P/E (Price-to-Earnings) Ratio:</strong> Calculated as <code>Stock LTP / EPS</code>. A high P/E implies premium growth expectations (e.g. Technology stocks), while a lower P/E implies valuation support or slower baseline growth.</li>
+                                    </ul><br>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; color:var(--text-primary);">
+                                        <input type="checkbox" id="check-fun" onchange="updateProgress()" style="width:18px; height:18px;"> Mark this topic as completed
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Course 4 -->
+                            <div class="glass-card course-card">
+                                <div class="course-header" onclick="toggleChapter('tec')">
+                                    <div>
+                                        <span style="color:var(--color-accent); font-weight:700; font-size:11px; text-transform:uppercase;">TECHNICAL ANALYSIS</span>
+                                        <h3 style="margin-top:2px; font-size: 15px;">Reading Price Trends &amp; Volatility Charts</h3>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down" id="chevron-tec"></i>
+                                </div>
+                                <div class="course-body" id="body-tec">
+                                    <p>Technical analysis examines historical pricing and volumes to detect supply/demand momentum and trend flags. Analysts evaluate support levels, resistance barriers, and volatility charts.</p><br>
+                                    <p>GenY renders dynamic sparkline graphs on tickers, tracking fluctuations over simulated intervals. Monitoring the volatility factor (e.g., standard deviation of price changes) helps determine risk parameters.</p><br>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; color:var(--text-primary);">
+                                        <input type="checkbox" id="check-tec" onchange="updateProgress()" style="width:18px; height:18px;"> Mark this topic as completed
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Advanced courses -->
+                        <div class="level-group" id="courses-advanced" style="display: none;">
+                            <!-- Course 5 -->
+                            <div class="glass-card course-card">
+                                <div class="course-header" onclick="toggleChapter('por')">
+                                    <div>
+                                        <span style="color:var(--color-accent); font-weight:700; font-size:11px; text-transform:uppercase;">PORTFOLIO BUILDING</span>
+                                        <h3 style="margin-top:2px; font-size: 15px;">Asset Allocation &amp; Diversification Dynamics</h3>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down" id="chevron-por"></i>
+                                </div>
+                                <div class="course-body" id="body-por">
+                                    <p>Diversification splits capital across multiple industries (IT, Financials, Energy) to reduce concentration. GenY tracks your allocation in real-time, calculating concentration percentages.</p><br>
+                                    <p>Using the **HHI score**, GenY gauges portfolio distribution. A lower HHI implies highly balanced diversification. Maintaining cash buffers enables buying opportunities when trends change.</p><br>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; color:var(--text-primary);">
+                                        <input type="checkbox" id="check-por" onchange="updateProgress()" style="width:18px; height:18px;"> Mark this topic as completed
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Course 6 -->
+                            <div class="glass-card course-card">
+                                <div class="course-header" onclick="toggleChapter('ris')">
+                                    <div>
+                                        <span style="color:var(--color-accent); font-weight:700; font-size:11px; text-transform:uppercase;">RISK MANAGEMENT</span>
+                                        <h3 style="margin-top:2px; font-size: 15px;">The 5% Risk Engine &amp; Loss Limits</h3>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down" id="chevron-ris"></i>
+                                </div>
+                                <div class="course-body" id="body-ris">
+                                    <p>To avoid massive drawdowns on single stocks, strict risk limit enforcement is mandatory. GenY implements the **5% rule** on all buys.</p><br>
+                                    <p>Your single order size cannot represent more than 5% of your total net assets. If exceeded, the engine blocks execution and guides you to maximum safe shares quantity.</p><br>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700; color:var(--text-primary);">
+                                        <input type="checkbox" id="check-ris" onchange="updateProgress()" style="width:18px; height:18px;"> Mark this topic as completed
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 2: VIDEO TUTORIALS -->
+                    <div id="view-videos" style="display: none;">
+                        <div class="video-grid">
+                            <!-- Video 1 -->
+                            <div class="video-card" onclick="playMockVideo('Intro to GenY Simulation', '3:45')">
+                                <div class="video-thumbnail">
+                                    <div class="video-play-btn"><i class="fa-solid fa-play"></i></div>
+                                    <span class="video-duration">3:45</span>
+                                </div>
+                                <div class="video-details">
+                                    <h4 style="font-size: 13.5px; font-weight: 700;">Introduction to GenY Stock Simulation</h4>
+                                    <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Learn navigation, widgets, and live ticks</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Video 2 -->
+                            <div class="video-card" onclick="playMockVideo('Fundamental Analysis & PE Ratios', '5:20')">
+                                <div class="video-thumbnail">
+                                    <div class="video-play-btn"><i class="fa-solid fa-play"></i></div>
+                                    <span class="video-duration">5:20</span>
+                                </div>
+                                <div class="video-details">
+                                    <h4 style="font-size: 13.5px; font-weight: 700;">Fundamental Analysis &amp; PE Ratios</h4>
+                                    <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">How to evaluate live pricing multiples</p>
+                                </div>
+                            </div>
+
+                            <!-- Video 3 -->
+                            <div class="video-card" onclick="playMockVideo('Risk Controls: The 5% Engine Mechanics', '4:10')" style="margin-top: 16px;">
+                                <div class="video-thumbnail">
+                                    <div class="video-play-btn"><i class="fa-solid fa-play"></i></div>
+                                    <span class="video-duration">4:10</span>
+                                </div>
+                                <div class="video-details">
+                                    <h4 style="font-size: 13.5px; font-weight: 700;">Risk Controls: The 5% Engine Mechanics</h4>
+                                    <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Deep dive into concentration thresholds</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 3: ARTICLES -->
+                    <div id="view-articles" style="display: none;">
+                        <div class="article-card" onclick="readMockArticle('Top 5 Mistakes Beginner Paper Traders Make', 'General Trading')">
+                            <span class="card-tag tag-info" style="font-size: 10px; padding: 2px 6px;">General Trading</span>
+                            <h4 style="margin-top: 6px; font-size: 15px;">Top 5 Mistakes Beginner Paper Traders Make</h4>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Explore volume chasing, high-concentration portfolios, and how to avoid them...</p>
+                        </div>
+                        
+                        <div class="article-card" onclick="readMockArticle('How to Read Stock Charts & Volatility Sparklines', 'Technical Analysis')">
+                            <span class="card-tag tag-success" style="font-size: 10px; padding: 2px 6px;">Technical Analysis</span>
+                            <h4 style="margin-top: 6px; font-size: 15px;">How to Read Stock Charts &amp; Volatility Sparklines</h4>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Learn the mathematical variables behind live ticker graph fluctuations...</p>
+                        </div>
+
+                        <div class="article-card" onclick="readMockArticle('The Art of Portfolio Diversification (Lowering HHI)', 'Portfolio Strategy')">
+                            <span class="card-tag tag-warning" style="font-size: 10px; padding: 2px 6px;">Portfolio Strategy</span>
+                            <h4 style="margin-top: 6px; font-size: 15px;">The Art of Portfolio Diversification (Lowering HHI)</h4>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Analyze HHI indexing, cash reserves allocation, and industry hedging...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Progress & Quiz Sidebar -->
+                <div class="sidebar-learning-workspace">
+                    <!-- Progress Card -->
+                    <div class="glass-card">
+                        <div style="margin-bottom: 12px;">
+                            <h3 style="font-size: 15px; font-weight: 700;">Sandbox Study Tracker</h3>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px; margin-bottom: 12px;">
+                            <div style="display:flex; justify-content:space-between;">
+                                <span style="color:var(--text-secondary);">Course Topics Completed:</span>
+                                <strong id="stats-complete">0 / 6</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between;">
+                                <span style="color:var(--text-secondary);">Current Progress:</span>
+                                <strong id="progress-text-sidebar">0%</strong>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+                                <div class="progress-bar-container" style="width: 100%; height: 8px;">
+                                    <div class="progress-bar-fill" id="progress-bar-sidebar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">Unlocked Badges</h4>
+                            <div class="badge-list" id="badge-container">
+                                <!-- Badges display here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quizzes & Assessments -->
+                    <div class="glass-card">
+                        <div style="margin-bottom: 16px;">
+                            <h3 style="font-size: 15px; font-weight: 700;">Knowledge Assessment</h3>
+                            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Evaluate your investing credentials</p>
+                        </div>
+                        
+                        <div id="quiz-question-box">
+                            <h4 id="quiz-q-num" style="color:var(--color-accent); font-size: 12px; margin-bottom:6px;">Question 1 of 4</h4>
+                            <p id="quiz-q-text" style="font-weight:700; font-size:13.5px; margin-bottom:16px; line-height:1.4;">Question Text Loading...</p>
+                            
+                            <div id="quiz-options-container">
+                                <!-- Options rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <div id="quiz-result-box" style="display:none; text-align:center; padding:10px 0;">
+                            <i class="fa-solid fa-trophy" style="font-size:40px; color:#fbbf24; margin-bottom:12px;"></i>
+                            <h3 style="font-size: 16px;">Assessment Complete!</h3>
+                            <p id="quiz-score-text" style="margin-top:4px; font-size: 12.5px; color:var(--text-secondary);">Your score: 4/4</p>
+                            
+                            <!-- Leaderboard widget -->
+                            <div style="margin-top: 20px; border-top: 1px solid var(--card-border); padding-top: 14px; text-align: left;">
+                                <h4 style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-ranking-star" style="color: #fbbf24;"></i> GenY Sandbox Leaderboard</h4>
+                                <table class="leaderboard-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Trader</th>
+                                            <th>Score</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1st</td>
+                                            <td>Rajesh Kumar</td>
+                                            <td>4 / 4</td>
+                                            <td><span class="card-tag tag-success" style="font-size:9px; padding:2px 5px;">Pro</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>2nd</td>
+                                            <td>Amit Sharma</td>
+                                            <td>4 / 4</td>
+                                            <td><span class="card-tag tag-success" style="font-size:9px; padding:2px 5px;">Pro</span></td>
+                                        </tr>
+                                        <tr class="user-row">
+                                            <td>3rd</td>
+                                            <td id="leaderboard-user-name">Yepuri (You)</td>
+                                            <td id="leaderboard-user-score">0 / 4</td>
+                                            <td><span class="card-tag tag-info" style="font-size:9px; padding:2px 5px;">Active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>4th</td>
+                                            <td>Neha Goel</td>
+                                            <td>3 / 4</td>
+                                            <td><span class="card-tag tag-info" style="font-size:9px; padding:2px 5px;">Active</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <button class="btn btn-secondary" onclick="restartQuiz()" style="margin-top:20px; width: 100%; padding: 8px;">Retake Assessment</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Video Player Modal Overlay -->
+    <div class="modal-overlay" id="video-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="video-modal-title">Video Player</h3>
+                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeVideoModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 0;">
+                <!-- Mock Video Player Frame -->
+                <div style="height: 300px; background: #000; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;">
+                    <div id="video-playing-animation" style="text-align: center; display: none;">
+                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 40px; color: var(--color-accent); margin-bottom: 12px;"></i>
+                        <h4 style="font-size: 15px; font-weight: 600;">Stream Playing: <span id="video-playing-name">Intro</span></h4>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Virtual streaming simulation active</p>
+                    </div>
+                    <div id="video-paused-state" style="text-align: center;">
+                        <button class="video-play-btn" onclick="startMockPlayback()" style="width: 64px; height: 64px; font-size: 22px; margin: 0 auto 16px;"><i class="fa-solid fa-play"></i></button>
+                        <h4 style="font-size: 15px; font-weight: 600;">Stream Ready: Click Play</h4>
+                    </div>
+
+                    <!-- Video control bar -->
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.9); border-top: 1px solid rgba(255,255,255,0.1); padding: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 11px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <i class="fa-solid fa-play" id="video-bar-play-icon" style="cursor: pointer; font-size: 12px;"></i>
+                            <span id="video-bar-timer">0:00 / 3:45</span>
+                        </div>
+                        <div style="flex-grow: 1; margin: 0 16px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; position: relative;">
+                            <div id="video-bar-fill" style="position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--color-accent); border-radius: 2px;"></div>
+                        </div>
+                        <div>
+                            <i class="fa-solid fa-volume-high" style="margin-right: 12px;"></i>
+                            <i class="fa-solid fa-expand"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Article Reader Modal Overlay -->
+    <div class="modal-overlay" id="article-modal">
+        <div class="modal-content" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 id="article-modal-title">Article Reader</h3>
+                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeArticleModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="article-modal-body" style="font-size: 14px; line-height: 1.7; color: var(--text-secondary); max-height: 450px; overflow-y: auto; padding: 24px;">
+                <!-- Article text inserted dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/simulator.js"></script>
+
+    <!-- Local Controller Script -->
+    <script>
+        // Assessment Quiz Questions
+        const QUIZ_QUESTIONS = [
+            {
+                q: "What is the primary function of GenY's 5% Risk Engine?",
+                options: [
+                    "To guarantee a 5% daily return on virtual cash assets.",
+                    "To block buy orders that risk more than 5% of total portfolio value.",
+                    "To enforce a transaction fee of 5% on all transactions.",
+                    "To automatically rebalance holdings among IT Services stocks."
+                ],
+                correct: 1,
+                explanation: "Correct! The 5% rule ensures no single buy order can exceed 5% of your total portfolio valuation."
+            },
+            {
+                q: "If your total portfolio value (cash + holdings) is ₹2,00,000, what is the maximum buy value of a single order?",
+                options: [
+                    "₹2,00,000",
+                    "₹10,000",
+                    "₹5,000",
+                    "₹1,000"
+                ],
+                correct: 1,
+                explanation: "Correct! 5% of ₹2,00,000 is ₹10,000. Orders above this threshold are blocked."
+            },
+            {
+                q: "Which calculation yields the Price-to-Earnings (P/E) ratio?",
+                options: [
+                    "Earnings Per Share divided by Share Price",
+                    "Share Price divided by Earnings Per Share (EPS)",
+                    "Wallet Cash divided by Holdings Value",
+                    "Total investments divided by transactions count"
+                ],
+                correct: 1,
+                explanation: "Correct! The P/E ratio is calculated by dividing current share price by its Earnings Per Share."
+            },
+            {
+                q: "What does a lower concentration HHI index score indicate in portfolio analysis?",
+                options: [
+                    "Higher concentration in a single stock.",
+                    "Higher diversification and lower sector risk.",
+                    "Low wallet balances.",
+                    "Active limit orders in queue."
+                ],
+                correct: 1,
+                explanation: "Correct! A lower Herfindahl-Hirschman Index (HHI) score indicates high diversification and lower concentration risk."
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let answered = false;
+
+        // Video and Article states
+        let playingVideoName = '';
+        let playingVideoDuration = '';
+        let playbackInterval = null;
+        let playbackSeconds = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+            loadProgressCheckboxes();
+            updateProgress();
+            startQuiz();
+
+            // Listen for tick updates
+            window.addEventListener('geny_prices_updated', () => {
+                updateWalletDisplay();
+            });
+        });
+
+        function loadUserProfile() {
+            const user = GenYState.getUser();
+            if (user) {
+                document.getElementById('sb-name').textContent = user.name;
+                document.getElementById('sb-email').textContent = user.email;
+                document.getElementById('sb-avatar').textContent = user.name.charAt(0).toUpperCase();
+                document.getElementById('leaderboard-user-name').textContent = `${user.name} (You)`;
+                updateWalletDisplay();
+            }
+        }
+
+        function updateWalletDisplay() {
+            const livePrices = GenYSimulator.getPrices();
+            const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+            document.getElementById('sb-cash').textContent = `₹${stats.wallet.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+        }
+
+        // Switch Workspace Tabs
+        window.switchSection = function(section) {
+            document.getElementById('view-library').style.display = section === 'library' ? 'block' : 'none';
+            document.getElementById('view-videos').style.display = section === 'videos' ? 'block' : 'none';
+            document.getElementById('view-articles').style.display = section === 'articles' ? 'block' : 'none';
+
+            document.getElementById('tab-library-btn').className = section === 'library' ? 'active' : '';
+            document.getElementById('tab-videos-btn').className = section === 'videos' ? 'active' : '';
+            document.getElementById('tab-articles-btn').className = section === 'articles' ? 'active' : '';
+        }
+
+        // Switch course levels
+        window.setCourseLevel = function(level) {
+            document.getElementById('courses-beginner').style.display = level === 'beginner' ? 'block' : 'none';
+            document.getElementById('courses-intermediate').style.display = level === 'intermediate' ? 'block' : 'none';
+            document.getElementById('courses-advanced').style.display = level === 'advanced' ? 'block' : 'none';
+
+            document.getElementById('pill-beginner').className = level === 'beginner' ? 'level-pill active' : 'level-pill';
+            document.getElementById('pill-intermediate').className = level === 'intermediate' ? 'level-pill active' : 'level-pill';
+            document.getElementById('pill-advanced').className = level === 'advanced' ? 'level-pill active' : 'level-pill';
+        }
+
+        window.toggleChapter = function(id) {
+            const body = document.getElementById(`body-${id}`);
+            const chevron = document.getElementById(`chevron-${id}`);
+            body.classList.toggle('open');
+            chevron.classList.toggle('fa-chevron-up');
+            chevron.classList.toggle('fa-chevron-down');
+        }
+
+        // Progress Calculations
+        function loadProgressCheckboxes() {
+            const progress = JSON.parse(localStorage.getItem('geny_learning_progress_v2') || '{}');
+            document.getElementById('check-bas').checked = !!progress.bas;
+            document.getElementById('check-ptg').checked = !!progress.ptg;
+            document.getElementById('check-fun').checked = !!progress.fun;
+            document.getElementById('check-tec').checked = !!progress.tec;
+            document.getElementById('check-por').checked = !!progress.por;
+            document.getElementById('check-ris').checked = !!progress.ris;
+        }
+
+        window.updateProgress = function() {
+            const bas = document.getElementById('check-bas').checked;
+            const ptg = document.getElementById('check-ptg').checked;
+            const fun = document.getElementById('check-fun').checked;
+            const tec = document.getElementById('check-tec').checked;
+            const por = document.getElementById('check-por').checked;
+            const ris = document.getElementById('check-ris').checked;
+
+            localStorage.setItem('geny_learning_progress_v2', JSON.stringify({ bas, ptg, fun, tec, por, ris }));
+
+            let count = 0;
+            if (bas) count++;
+            if (ptg) count++;
+            if (fun) count++;
+            if (tec) count++;
+            if (por) count++;
+            if (ris) count++;
+
+            document.getElementById('stats-complete').textContent = `${count} / 6`;
+
+            const pct = Math.round((count / 6) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-text').textContent = `${pct}% Complete`;
+            
+            document.getElementById('progress-text-sidebar').textContent = `${pct}%`;
+            document.getElementById('progress-bar-sidebar').style.width = `${pct}%`;
+
+            // Unlocking Badges logic
+            const badges = JSON.parse(localStorage.getItem('geny_badges_v2') || '[]');
+            
+            if (count >= 2 && !badges.includes('basics')) {
+                badges.push('basics');
+                GenYSimulator.addNotification('🏆 Unlocked Badge: 🔰 Basics Master Badge!', 'success');
+            }
+            if (count >= 4 && !badges.includes('analyst')) {
+                badges.push('analyst');
+                GenYSimulator.addNotification('🏆 Unlocked Badge: 🎓 Valuation Expert Badge!', 'success');
+            }
+            if (count === 6 && !badges.includes('portfolio')) {
+                badges.push('portfolio');
+                GenYSimulator.addNotification('🏆 Unlocked Badge: 👑 Portfolio Champion Badge!', 'success');
+            }
+
+            localStorage.setItem('geny_badges_v2', JSON.stringify(badges));
+            renderBadges();
+        }
+
+        function renderBadges() {
+            const badges = JSON.parse(localStorage.getItem('geny_badges_v2') || '[]');
+            const container = document.getElementById('badge-container');
+            container.innerHTML = '';
+
+            if (badges.length === 0) {
+                container.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">No badges earned yet. Complete chapters to unlock badges.</span>';
+                return;
+            }
+
+            if (badges.includes('basics')) {
+                container.innerHTML += '<span class="badge-item">🔰 Basics Master</span>';
+            }
+            if (badges.includes('analyst')) {
+                container.innerHTML += '<span class="badge-item">🎓 Valuation Expert</span>';
+            }
+            if (badges.includes('portfolio')) {
+                container.innerHTML += '<span class="badge-item">👑 Portfolio Champion</span>';
+            }
+            if (badges.includes('quiz_perfect')) {
+                container.innerHTML += '<span class="badge-item" style="background:rgba(251,191,36,0.15); border-color:rgba(251,191,36,0.3); color:#d97706;">🏆 Assessment Master</span>';
+            }
+        }
+
+        // Quiz assessments
+        function startQuiz() {
+            currentQuestionIdx = 0;
+            score = 0;
+            document.getElementById('quiz-question-box').style.display = 'block';
+            document.getElementById('quiz-result-box').style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const qData = QUIZ_QUESTIONS[currentQuestionIdx];
+            document.getElementById('quiz-q-num').textContent = `Question ${currentQuestionIdx + 1} of ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quiz-q-text').textContent = qData.q;
+
+            const optContainer = document.getElementById('quiz-options-container');
+            optContainer.innerHTML = '';
+
+            qData.options.forEach((optText, idx) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.textContent = optText;
+                div.onclick = () => selectOption(idx, div);
+                optContainer.appendChild(div);
+            });
+        }
+
+        function selectOption(idx, element) {
+            if (answered) return;
+            answered = true;
+
+            const qData = QUIZ_QUESTIONS[currentQuestionIdx];
+            const options = document.querySelectorAll('.quiz-option');
+
+            if (idx === qData.correct) {
+                element.classList.add('correct');
+                score++;
+            } else {
+                element.classList.add('incorrect');
+                options[qData.correct].classList.add('correct');
+            }
+
+            // feedback explanation text
+            const feedback = document.createElement('p');
+            feedback.style.fontSize = '12px';
+            feedback.style.color = 'var(--text-secondary)';
+            feedback.style.marginTop = '12px';
+            feedback.innerHTML = `<strong>Feedback:</strong> ${qData.explanation}`;
+            document.getElementById('quiz-options-container').appendChild(feedback);
+
+            // next step button
+            const nextBtn = document.createElement('button');
+            nextBtn.className = 'btn btn-primary';
+            nextBtn.style.marginTop = '12px';
+            nextBtn.style.width = '100%';
+            nextBtn.textContent = currentQuestionIdx === QUIZ_QUESTIONS.length - 1 ? 'Show Results' : 'Next Question';
+            nextBtn.onclick = nextQuestion;
+            document.getElementById('quiz-options-container').appendChild(nextBtn);
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < QUIZ_QUESTIONS.length) {
+                loadQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            document.getElementById('quiz-question-box').style.display = 'none';
+            document.getElementById('quiz-result-box').style.display = 'block';
+            document.getElementById('quiz-score-text').textContent = `Your score: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+            // Update user row in leaderboard
+            document.getElementById('leaderboard-user-score').textContent = `${score} / ${QUIZ_QUESTIONS.length}`;
+
+            // Badge check for perfect score
+            if (score === QUIZ_QUESTIONS.length) {
+                const badges = JSON.parse(localStorage.getItem('geny_badges_v2') || '[]');
+                if (!badges.includes('quiz_perfect')) {
+                    badges.push('quiz_perfect');
+                    localStorage.setItem('geny_badges_v2', JSON.stringify(badges));
+                    GenYSimulator.addNotification('🏆 Unlocked Badge: 🎓 Assessment Master Badge!', 'success');
+                    renderBadges();
+                }
+            }
+        }
+
+        window.restartQuiz = function() {
+            startQuiz();
+        }
+
+        // Mock playback overlay controllers
+        window.playMockVideo = function(name, duration) {
+            playingVideoName = name;
+            playingVideoDuration = duration;
+
+            document.getElementById('video-modal-title').textContent = name;
+            document.getElementById('video-playing-name').textContent = name;
+            document.getElementById('video-bar-timer').textContent = `0:00 / ${duration}`;
+
+            document.getElementById('video-playing-animation').style.display = 'none';
+            document.getElementById('video-paused-state').style.display = 'block';
+            document.getElementById('video-bar-fill').style.width = '0%';
+
+            document.getElementById('video-modal').classList.add('active');
+            playbackSeconds = 0;
+            clearInterval(playbackInterval);
+        }
+
+        window.startMockPlayback = function() {
+            document.getElementById('video-paused-state').style.display = 'none';
+            document.getElementById('video-playing-animation').style.display = 'block';
+            document.getElementById('video-bar-play-icon').className = 'fa-solid fa-pause';
+
+            const totalDurationSecs = parseDurationToSeconds(playingVideoDuration);
+            playbackInterval = setInterval(() => {
+                playbackSeconds++;
+                const pct = (playbackSeconds / totalDurationSecs) * 100;
+                document.getElementById('video-bar-fill').style.width = `${pct}%`;
+                
+                const currentStr = formatSecondsToTimer(playbackSeconds);
+                document.getElementById('video-bar-timer').textContent = `${currentStr} / ${playingVideoDuration}`;
+
+                if (playbackSeconds >= totalDurationSecs) {
+                    clearInterval(playbackInterval);
+                    document.getElementById('video-bar-play-icon').className = 'fa-solid fa-play';
+                    GenYSimulator.addNotification(`✅ Tutorial completed: "${playingVideoName}"!`, 'info');
+                }
+            }, 1000);
+        }
+
+        window.closeVideoModal = function() {
+            clearInterval(playbackInterval);
+            document.getElementById('video-modal').classList.remove('active');
+        }
+
+        function parseDurationToSeconds(durationStr) {
+            const parts = durationStr.split(':');
+            return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+
+        function formatSecondsToTimer(sec) {
+            const mins = Math.floor(sec / 60);
+            const secs = sec % 60;
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Mock Articles
+        window.readMockArticle = function(title, tag) {
+            let bodyContent = '';
+            
+            if (tag === 'General Trading') {
+                bodyContent = `
+                    <h2 style="font-size: 18px; margin-bottom: 12px; color: var(--color-accent);">${title}</h2>
+                    <p>Trading in financial markets requires analytical thinking and rigid emotional discipline. Here are the top 5 mistakes beginner paper traders make:</p><br>
+                    <strong>1. Over-Concentrating in Single Assets:</strong><br>
+                    Chasing trending tickers and allocating 50% or more of your wallet to one stock. A sudden pullback can lead to catastrophic losses. GenY mitigates this by enforcing the 5% Risk Engine rule.<br><br>
+                    <strong>2. Lacking an Exit Plan:</strong><br>
+                    Entering trades without deciding on target profits or trailing stop-losses. This leads to gridlock where you hold losing positions indefinitely.<br><br>
+                    <strong>3. Chasing Hype & Volume Spikes:</strong><br>
+                    Buying stocks at the top of a rally. Realize that once the public hears of a major momentum event, the entry opportunity has likely already closed.<br><br>
+                    <strong>4. Ignoring Macro Variables:</strong><br>
+                    Placing trades without checking the economic calendar (earnings dates, interest rate hikes) which create massive daily volatility.<br><br>
+                    <strong>5. Neglecting Cash Balances:</strong><br>
+                    Using 100% of your virtual cash immediately, leaving no buffer to buy during pulls and drawdowns.
+                `;
+            } else if (tag === 'Technical Analysis') {
+                bodyContent = `
+                    <h2 style="font-size: 18px; margin-bottom: 12px; color: var(--color-accent);">${title}</h2>
+                    <p>Technical analysis focuses on interpreting charts and volume indexes rather than financial balance sheets. Key parameters include:</p><br>
+                    <strong>Trend Lines & Momentum:</strong><br>
+                    Determining whether a stock is in an uptrend, downtrend, or trading sideways. Moving averages (e.g. 50-day line) help smooth price fluctuations to see the direction.<br><br>
+                    <strong>Volatility Factors:</strong><br>
+                    Volatility defines the velocity of price changes. High-volatility tickers (like spec Tech or Cryptocurrencies) fluctuate rapidly, meaning you can hit stop-limits or exit targets faster.<br><br>
+                    <strong>Support & Resistance:</strong><br>
+                    Support is a price level where buying interest is historically strong enough to halt falling trends. Resistance is the price level where selling pressure acts as a ceiling to rising prices.
+                `;
+            } else {
+                bodyContent = `
+                    <h2 style="font-size: 18px; margin-bottom: 12px; color: var(--color-accent);">${title}</h2>
+                    <p>Diversification is the ultimate safeguard of long-term portfolios. By distributing capital across non-correlated sectors, you limit exposure to industry-wide pullbacks.</p><br>
+                    <strong>HHI Index Rating:</strong><br>
+                    The Herfindahl-Hirschman Index measures concentration. In portfolio analysis, it calculates the sum of squares of asset allocation weightings. A lower HHI rating score implies healthy diversification.<br><br>
+                    <strong>Sector Hedging:</strong><br>
+                    Never hold a portfolio composed solely of Tech stocks. Distribute weights among Financials (yield stability), Energy (hedging inflation), and cash reserves.<br><br>
+                    <strong>Rebalancing:</strong><br>
+                    Periodically adjust allocations to target percentages. If Tech gains massively and exceeds your target allocation, sell a portion and re-invest in other sectors to lock in gains and reduce concentration.
+                `;
+            }
+
+            document.getElementById('article-modal-title').textContent = title;
+            document.getElementById('article-modal-body').innerHTML = bodyContent;
+            document.getElementById('article-modal').classList.add('active');
+        }
+
+        window.closeArticleModal = function() {
+            document.getElementById('article-modal').classList.remove('active');
+        }
+
+        // Quiz Modal Logic
+        window.openQuizModal = function(title) {
+            document.getElementById('quiz-modal-title').textContent = title + ' Assessment';
+            document.getElementById('quiz-body').style.display = 'block';
+            document.getElementById('quiz-result').style.display = 'none';
+            document.getElementById('quiz-modal').classList.add('active');
+        }
+
+        window.closeQuizModal = function() {
+            document.getElementById('quiz-modal').classList.remove('active');
+        }
+
+        window.submitQuiz = function(e) {
+            e.preventDefault();
+            const q1 = document.querySelector('input[name="q1"]:checked')?.value;
+            const q2 = document.querySelector('input[name="q2"]:checked')?.value;
+            
+            let score = 0;
+            if (q1 === 'B') score++;
+            if (q2 === 'C') score++;
+
+            const total = 2;
+            const pct = Math.round((score / total) * 100);
+
+            // Award XP in state.js
+            const xpGained = score * 75;
+            GenYState.addXP(xpGained, "Quiz Master");
+
+            document.getElementById('quiz-body').style.display = 'none';
+            const resultEl = document.getElementById('quiz-result');
+            resultEl.style.display = 'block';
+
+            resultEl.innerHTML = `
+                <div style="text-align:center; padding:10px;">
+                    <div style="font-size:42px; margin-bottom:8px;">🎯</div>
+                    <h3 style="font-size:22px; font-weight:800; margin-bottom:6px;">Quiz Score: ${score}/${total} (${pct}%)</h3>
+                    <div style="font-size:14px; font-weight:700; color:var(--color-up); margin-bottom:16px;">
+                        ⭐ Awarded +${xpGained} XP! Level Up &amp; "Quiz Master" Badge Unlocked!
+                    </div>
+
+                    <div style="background:rgba(37,99,235,0.06); border:1px solid var(--border-color); border-radius:12px; padding:16px; text-align:left; font-size:13px; margin-bottom:20px;">
+                        <h4 style="color:var(--color-accent); font-weight:700; margin-bottom:8px;">💡 AI Answer Explanations</h4>
+                        <p style="margin-bottom:8px;"><strong>Q1 (5% Risk Engine):</strong> The 5% Risk Engine prevents over-leveraging by restricting any single BUY order to a maximum of 5% of total portfolio capital.</p>
+                        <p><strong>Q2 (HHI Concentration):</strong> The Herfindahl-Hirschman Index measures concentration risk. Lower HHI indicates healthy sector diversification.</p>
+                    </div>
+
+                    <button class="btn-primary" onclick="closeQuizModal()">Done &amp; Continue Learning</button>
+                </div>
+            `;
+        }
+    </script>
+
+    <!-- Quiz Modal -->
+    <div class="sso-modal-backdrop" id="quiz-modal">
+        <div class="glass-card" style="max-width:540px; width:90%; background:var(--bg-card); padding:28px; border-radius:20px; color:white;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--border-color); padding-bottom:14px;">
+                <h3 id="quiz-modal-title" style="font-size:18px; font-weight:800;">Course Assessment</h3>
+                <button onclick="closeQuizModal()" style="background:transparent; border:none; color:var(--text-muted); font-size:18px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div id="quiz-body">
+                <form onsubmit="submitQuiz(event)">
+                    <div style="margin-bottom:20px;">
+                        <p style="font-weight:700; font-size:14px; margin-bottom:10px;">1. What does the GenY 5% Risk Engine rule enforce on BUY orders?</p>
+                        <label style="display:block; margin-bottom:8px; cursor:pointer; font-size:13px;"><input type="radio" name="q1" value="A" required> A) Only 5 buy orders can be placed per day</label>
+                        <label style="display:block; margin-bottom:8px; cursor:pointer; font-size:13px;"><input type="radio" name="q1" value="B"> B) No single order can risk > 5% of total portfolio capital</label>
+                        <label style="display:block; margin-bottom:8px; cursor:pointer; font-size:13px;"><input type="radio" name="q1" value="C"> C) Stock prices drop by 5% every hour</label>
+                    </div>
+
+                    <div style="margin-bottom:24px;">
+                        <p style="font-weight:700; font-size:14px; margin-bottom:10px;">2. Which index measures portfolio concentration risk?</p>
+                        <label style="display:block; margin-bottom:8px; cursor:pointer; font-size:13px;"><input type="radio" name="q2" value="A" required> A) P/E Valuation Ratio</label>
+                        <label style="display:block; margin-bottom:8px; cursor:pointer; font-size:13px;"><input type="radio" name="q2" value="B"> B) Relative Strength Index (RSI)</label>
+                        <label style="display:block; margin-bottom:8px; cursor:pointer; font-size:13px;"><input type="radio" name="q2" value="C"> C) Herfindahl-Hirschman Index (HHI)</label>
+                    </div>
+
+                    <div style="display:flex; gap:12px;">
+                        <button type="button" class="btn-secondary" style="flex:1;" onclick="closeQuizModal()">Cancel</button>
+                        <button type="submit" class="btn-primary" style="flex:1.5;">Submit Quiz (+150 XP)</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="quiz-result" style="display:none;"></div>
+        </div>
+    </div>
+</body>
+</html>

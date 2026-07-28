@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY — Social Trading Desk</title>
+    <link rel="stylesheet" href="../assets/css/style.css?v=4">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .social-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .feed-section {
+            grid-column: span 8;
+        }
+        .leaderboard-section {
+            grid-column: span 4;
+        }
+        .sentiment-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .sentiment-bull {
+            background: var(--color-up-glow);
+            color: var(--color-up);
+            border: 1px solid var(--color-up);
+        }
+        .sentiment-bear {
+            background: var(--color-down-glow);
+            color: var(--color-down);
+            border: 1px solid var(--color-down);
+        }
+        .composer-section {
+            margin-bottom: 24px;
+        }
+        /* Toggle Switch Slider styles */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: rgba(15,23,42,0.15);
+            border-radius: 34px;
+            transition: .3s;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            border-radius: 50%;
+            transition: .3s;
+        }
+        .switch input:checked + .slider {
+            background-color: var(--color-accent);
+        }
+        .switch input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+        /* Follow button styles */
+        .btn-follow {
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--color-accent);
+            background: transparent;
+            color: var(--color-accent);
+            transition: all 0.15s;
+        }
+        .btn-follow.active {
+            background: var(--color-accent);
+            color: white;
+        }
+        /* Comment box nested styles */
+        .comments-box {
+            background: rgba(15,23,42,0.02);
+            border-top: 1px solid var(--card-border);
+            padding: 12px 16px;
+            margin-top: 12px;
+            border-radius: 0 0 16px 16px;
+        }
+        .comment-item {
+            font-size: 12.5px;
+            border-bottom: 1px solid rgba(15,23,42,0.05);
+            padding: 8px 0;
+        }
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+        .comment-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .comment-input {
+            flex-grow: 1;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        /* Leaderboard profile link */
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+        .leaderboard-row:hover {
+            background: rgba(37,99,235,0.03);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div style="display: flex; flex-direction: column; line-height: 1.1;">
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">EQUITY</span>
+                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">TERMINAL</span>
+                    </div>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase;">Terminal V4</div>
+                <div style="font-size: 9px; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;">Institutional Access</div>
+
+                <div class="sb-user-card" style="display:none !important;">
+                    <div class="sb-user-top">
+                        <div class="avatar" id="sb-avatar-old">U</div>
+                        <div class="sb-user-info">
+                            <h4 id="sb-name-old" style="margin-bottom:0;">Loading…</h4>
+                        </div>
+                    </div>
+                    <div class="sb-wallet">
+                        <span class="sb-wallet-label">Virtual Cash</span>
+                        <span class="sb-wallet-val" id="sb-cash">₹1,00,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Order button -->
+            <button class="new-order-btn" onclick="window.location.href='dashboard.html'">
+                <i class="fa-solid fa-plus"></i> New Order
+            </button>
+
+            <nav class="nav-section">
+                <p class="nav-label">Core Systems</p>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i>Dashboard</a></li>
+                    <li><a href="market.html"><i class="fa-solid fa-chart-bar"></i>Market Tracking</a></li>
+                    <li><a href="portfolio.html"><i class="fa-solid fa-briefcase"></i>Portfolio Manager</a></li>
+                    <li><a href="watchlist.html"><i class="fa-solid fa-star"></i>Watchlist &amp; Alerts</a></li>
+                </ul>
+
+                <p class="nav-label">Tools</p>
+                <ul class="nav-links">
+                    <li><a href="ai-assistant.html"><i class="fa-solid fa-robot"></i>AI Assistant <span class="nav-badge" style="margin-left: auto; background: var(--color-down, #ef4444); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;">AI</span></a></li>
+                    <li><a href="learning.html"><i class="fa-solid fa-graduation-cap"></i>Learning Center</a></li>
+                    <li><a href="research.html"><i class="fa-solid fa-magnifying-glass-chart"></i>News &amp; Research</a></li>
+                    <li class="active"><a href="social.html"><i class="fa-solid fa-users"></i>Social Feed</a></li>
+                    <li><a href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a></li>
+                </ul>
+            </nav>
+
+            <div class="sb-footer">
+                <div class="sb-user-profile" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 0 4px;">
+                    <div class="avatar" id="sb-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0;">Y</div>
+                    <div style="min-width: 0; flex-grow: 1;">
+                        <h4 id="sb-name" style="font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; text-align: left;">Yepuri</h4>
+                        <p id="sb-email" style="font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; text-align: left;">user@geny.com</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="GenYState.logoutUser()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header-container">
+                <div class="page-title">
+                    <h1>Social Investing Feed</h1>
+                    <p>Share trade ideas, tag assets, observe community sentiments, and view leaderboard ranks.</p>
+                </div>
+                <div class="notification-bell" onclick="window.location.href='dashboard.html'">
+                    <i class="fa-regular fa-bell"></i>
+                </div>
+            </header>
+
+            <div class="social-layout">
+                <!-- Feed Section -->
+                <div class="feed-section">
+                    <!-- Post Composer Card -->
+                    <div class="glass-card composer-section">
+                        <!-- Public Portfolio Sharing Switch -->
+                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border); padding-bottom:12px; margin-bottom:16px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-share-nodes" style="color:var(--color-accent);"></i>
+                                <span style="font-size:12.5px; font-weight:700;">Share My Portfolio Publicly</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="public-share-toggle" onchange="togglePortfolioSharing()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <h3 style="margin-bottom: 12px;">Share Trade Analysis</h3>
+                        <form onsubmit="postIdea(event)">
+                            <div class="form-group" style="margin-bottom: 12px;">
+                                <textarea id="composer-text" rows="3" required placeholder="What is your trade outlook today?..." style="resize:none;"></textarea>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                                <div style="display:flex; gap:12px; align-items:center;">
+                                    <div class="form-group" style="margin:0; width:130px;">
+                                        <select id="composer-stock" required style="padding:6px 12px; font-size:12px;">
+                                            <option value="">Tag Stock...</option>
+                                            <option value="RELIANCE">RELIANCE</option>
+                                            <option value="TCS">TCS</option>
+                                            <option value="INFOSYS">INFOSYS</option>
+                                            <option value="HDFC">HDFC</option>
+                                            <option value="TSLA">TSLA</option>
+                                            <option value="AAPL">AAPL</option>
+                                            <option value="BTCUSD">BTCUSD</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" style="margin:0; width:120px;">
+                                        <select id="composer-sentiment" required style="padding:6px 12px; font-size:12px;">
+                                            <option value="BULLISH">🟢 Bullish</option>
+                                            <option value="BEARISH">🔴 Bearish</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="padding:8px 16px; font-size:13px;">Publish Post</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Posts Container -->
+                    <div id="posts-container">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Leaderboard Section -->
+                <div class="glass-card leaderboard-section">
+                    <h3>Top Sandbox Traders</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">Leaderboard based on virtual returns</p>
+                    
+                    <div id="leaderboard-container" style="display:flex; flex-direction:column; gap:8px;">
+                        <!-- Mapped dynamically with actual user returns! -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Public Portfolio Modal -->
+    <div class="modal-overlay" id="portfolio-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Public Portfolio Viewer</h3>
+                <button class="btn btn-secondary" style="padding:6px 12px;" onclick="closePortfolioModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="portfolio-modal-body" style="padding: 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border); padding-bottom:16px; margin-bottom:16px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="avatar" id="modal-profile-avatar" style="width:48px; height:48px; font-size:16px; font-weight:800;">US</div>
+                        <div>
+                           <h3 id="modal-profile-name" style="font-size:16px; font-weight:800;">Username</h3>
+                           <p id="modal-profile-title" style="font-size:11px; color:var(--text-muted); text-transform:uppercase; margin-top:2px;">🔰 Risk General</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-follow" id="modal-profile-follow-btn" onclick="toggleFollowModalUser()">+ Follow</button>
+                </div>
+                
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; margin-bottom:20px;">
+                    <div style="background:rgba(15,23,42,0.02); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+                        <span style="font-size:10px; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Returns Rate</span>
+                        <strong id="modal-profile-returns" style="font-size:18px; color:var(--color-up);">+0.00%</strong>
+                    </div>
+                    <div style="background:rgba(15,23,42,0.02); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center;">
+                        <span style="font-size:10px; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Followers</span>
+                        <strong id="modal-profile-followers" style="font-size:18px; color:var(--text-primary);">0</strong>
+                    </div>
+                </div>
+                
+                <h4 style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; letter-spacing:0.5px;">Active Asset Holdings</h4>
+                <div id="modal-holdings-container" style="display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;">
+                    <!-- Mapped dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/simulator.js"></script>
+
+    <!-- Local Controller Script -->
+    <script>
+        // Default Mock Posts
+        const MOCK_POSTS = [
+            {
+                id: 'PST-1',
+                userName: 'RiskMinimizer',
+                avatar: 'RM',
+                timestamp: new Date(Date.now() - 1800000).toISOString(),
+                cashtag: 'TCS',
+                sentiment: 'BULLISH',
+                body: 'TCS looking like a strong entry candidate here. Price consolidations complete and P/E remains balanced around 28. Buying a small lot keeping the 5% risk engine limits in check.',
+                likes: 12,
+                liked: false
+            },
+            {
+                id: 'PST-2',
+                userName: 'GrowthSeeker',
+                avatar: 'GS',
+                timestamp: new Date(Date.now() - 3600000).toISOString(),
+                cashtag: 'TSLA',
+                sentiment: 'BEARISH',
+                body: 'Tesla is currently experiencing technical divergence. Under current volatility, risk checks might trigger. I am avoiding adding size until next week.',
+                likes: 8,
+                liked: false
+            }
+        ];
+
+        let expandedComments = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+            initPosts();
+            initSharingToggle();
+            renderLeaderboard();
+
+            // Listen for ticks to sync wallet and leaderboard returns in real-time!
+            window.addEventListener('geny_prices_updated', () => {
+                updateWalletDisplay();
+                renderLeaderboard();
+            });
+        });
+
+        function loadUserProfile() {
+            const user = GenYState.getUser();
+            if (user) {
+                document.getElementById('sb-name').textContent = user.name;
+                document.getElementById('sb-email').textContent = user.email;
+                document.getElementById('sb-avatar').textContent = user.name.charAt(0).toUpperCase();
+                updateWalletDisplay();
+            }
+        }
+
+        function updateWalletDisplay() {
+            const livePrices = GenYSimulator.getPrices();
+            const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+            document.getElementById('sb-cash').textContent = `₹${stats.wallet.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+        }
+
+        function initSharingToggle() {
+            const allowed = localStorage.getItem('geny_portfolio_sharing_allowed') === 'true';
+            document.getElementById('public-share-toggle').checked = allowed;
+        }
+
+        window.togglePortfolioSharing = function() {
+            const checked = document.getElementById('public-share-toggle').checked;
+            localStorage.setItem('geny_portfolio_sharing_allowed', checked ? 'true' : 'false');
+            GenYSimulator.addNotification(`🔒 Portfolio sharing set to ${checked ? 'PUBLIC' : 'PRIVATE'}.`, 'info');
+        }
+
+        function initPosts() {
+            let posts = localStorage.getItem('geny_social_posts');
+            if (!posts) {
+                localStorage.setItem('geny_social_posts', JSON.stringify(MOCK_POSTS));
+            }
+            renderFeed();
+        }
+
+        function getPosts() {
+            return JSON.parse(localStorage.getItem('geny_social_posts') || '[]');
+        }
+
+        function renderFeed() {
+            const posts = getPosts();
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+
+            const currentUser = GenYState.getUser();
+            const currentName = currentUser ? currentUser.name : 'Yepuri';
+            const following = JSON.parse(localStorage.getItem('geny_following') || '[]');
+
+            posts.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'glass-card post-card';
+                div.style.marginBottom = '16px';
+                
+                const dateStr = new Date(p.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const sentimentClass = p.sentiment === 'BULLISH' ? 'sentiment-bull' : 'sentiment-bear';
+                
+                const heartIconClass = p.liked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+                const heartColor = p.liked ? 'color: var(--color-down);' : '';
+
+                // Follow button visibility (hide for self)
+                let followBtnHtml = '';
+                if (p.userName !== currentName) {
+                    const isFollowing = following.includes(p.userName);
+                    followBtnHtml = `<button class="btn-follow ${isFollowing ? 'active' : ''}" onclick="toggleFollow('${p.userName}', event)">${isFollowing ? 'Following' : '+ Follow'}</button>`;
+                }
+
+                // Render nested comments if expanded
+                const isExpanded = !!expandedComments[p.id];
+                let commentsHtml = '';
+                
+                if (isExpanded) {
+                    const commentItems = (p.comments || []).map(c => `
+                        <div class="comment-item">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                <strong>${c.userName}</strong>
+                                <span style="font-size:9.5px; color:var(--text-muted);">Reply</span>
+                            </div>
+                            <p style="color:var(--text-secondary);">${c.body}</p>
+                        </div>
+                    `).join('');
+
+                    commentsHtml = `
+                        <div class="comments-box">
+                            <div style="display:flex; flex-direction:column; gap:4px; max-height:150px; overflow-y:auto; margin-bottom:10px;">
+                                ${commentItems.length > 0 ? commentItems : '<p style="font-size:11.5px; color:var(--text-muted); padding:4px 0;">No comments yet. Write a reply below!</p>'}
+                            </div>
+                            <div class="comment-input-row">
+                                <input type="text" id="comment-input-${p.id}" class="comment-input" placeholder="Write a reply..." onkeydown="if(event.key === 'Enter') submitComment('${p.id}')">
+                                <button class="btn btn-primary" style="padding:6px 12px; font-size:11px;" onclick="submitComment('${p.id}')">Reply</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                div.innerHTML = `
+                    <div class="post-header" style="padding: 16px 16px 0 16px; display:flex; align-items:center; gap:10px;">
+                        <div class="avatar" style="width:36px; height:36px; font-size:13px; cursor:pointer;" onclick="openPublicPortfolio('${p.userName}')">${p.avatar}</div>
+                        <div>
+                            <strong style="font-size:14px; display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="openPublicPortfolio('${p.userName}')">${p.userName} ${followBtnHtml}</strong>
+                            <span style="font-size:10px; color:var(--text-muted);">${dateStr}</span>
+                        </div>
+                        <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+                            <span class="cashtag">$${p.cashtag}</span>
+                            <span class="sentiment-badge ${sentimentClass}">${p.sentiment}</span>
+                        </div>
+                    </div>
+                    <div style="font-size:14px; line-height:1.5; color:var(--text-primary); margin:12px 16px; text-align:left;">
+                        ${p.body}
+                    </div>
+                    <div class="post-actions" style="border-top:1px solid var(--card-border); padding:10px 16px; display:flex; gap:16px; font-size:12.5px; color:var(--text-secondary); cursor:pointer;">
+                        <span onclick="likePost('${p.id}')" style="${heartColor}"><i class="${heartIconClass}"></i> ${p.likes} Likes</span>
+                        <span onclick="toggleComments('${p.id}')"><i class="fa-regular fa-comment"></i> ${(p.comments || []).length} Comments</span>
+                        <span onclick="repostPost('${p.id}')"><i class="fa-solid fa-retweet"></i> Repost</span>
+                    </div>
+                    ${commentsHtml}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.toggleFollow = function(username, event) {
+            if (event) event.stopPropagation();
+            let following = JSON.parse(localStorage.getItem('geny_following') || '[]');
+            
+            if (following.includes(username)) {
+                following = following.filter(u => u !== username);
+                GenYSimulator.addNotification(`👤 Unfollowed ${username}`, 'info');
+            } else {
+                following.push(username);
+                GenYSimulator.addNotification(`👤 Now following ${username}`, 'success');
+            }
+            
+            localStorage.setItem('geny_following', JSON.stringify(following));
+            renderFeed();
+            
+            // Refresh modal follow button if active
+            const modal = document.getElementById('portfolio-modal');
+            if (modal.classList.contains('active') && document.getElementById('modal-profile-name').textContent === username) {
+                updateModalFollowBtnState(username);
+            }
+        }
+
+        window.toggleComments = function(postId) {
+            expandedComments[postId] = !expandedComments[postId];
+            renderFeed();
+        }
+
+        window.submitComment = function(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const currentUser = GenYState.getUser();
+            const userName = currentUser ? currentUser.name : 'Yepuri';
+
+            const posts = getPosts();
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                if (!post.comments) post.comments = [];
+                post.comments.push({
+                    userName,
+                    avatar: userName.slice(0,2).toUpperCase(),
+                    body: text
+                });
+                localStorage.setItem('geny_social_posts', JSON.stringify(posts));
+                renderFeed();
+            }
+        }
+
+        window.repostPost = function(postId) {
+            const posts = getPosts();
+            const target = posts.find(p => p.id === postId);
+            if (!target) return;
+
+            const confirmRepost = confirm(`Do you want to repost this trade idea for $${target.cashtag}?`);
+            if (!confirmRepost) return;
+
+            const currentUser = GenYState.getUser();
+            const userName = currentUser ? currentUser.name : 'Yepuri';
+
+            const newPost = {
+                id: 'PST-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                userName,
+                avatar: userName.slice(0,2).toUpperCase(),
+                timestamp: new Date().toISOString(),
+                cashtag: target.cashtag,
+                sentiment: target.sentiment,
+                body: `♻️ Reposted from @${target.userName}: "${target.body}"`,
+                likes: 0,
+                liked: false,
+                comments: []
+            };
+
+            posts.unshift(newPost);
+            localStorage.setItem('geny_social_posts', JSON.stringify(posts));
+            renderFeed();
+            GenYSimulator.addNotification(`♻️ Reposted trade outlook for $${target.cashtag}!`, 'success');
+        }
+
+        function postIdea(e) {
+            e.preventDefault();
+            const text = document.getElementById('composer-text').value.trim();
+            const symbol = document.getElementById('composer-stock').value;
+            const sentiment = document.getElementById('composer-sentiment').value;
+
+            if (!text || !symbol) {
+                alert('Please write text and tag a stock cashtag.');
+                return;
+            }
+
+            const user = GenYState.getUser();
+            const userName = user ? user.name : 'Yepuri';
+            const posts = getPosts();
+            
+            const newPost = {
+                id: 'PST-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                userName,
+                avatar: userName.slice(0,2).toUpperCase(),
+                timestamp: new Date().toISOString(),
+                cashtag: symbol,
+                sentiment,
+                body: text,
+                likes: 0,
+                liked: false,
+                comments: []
+            };
+
+            posts.unshift(newPost);
+            localStorage.setItem('geny_social_posts', JSON.stringify(posts));
+
+            // Reset inputs
+            document.getElementById('composer-text').value = '';
+            document.getElementById('composer-stock').value = '';
+
+            renderFeed();
+            GenYSimulator.addNotification(`💬 Shared idea about $${symbol} to community feed.`, 'info');
+        }
+
+        function likePost(id) {
+            const posts = getPosts();
+            const post = posts.find(p => p.id === id);
+            
+            if (post) {
+                if (post.liked) {
+                    post.liked = false;
+                    post.likes--;
+                } else {
+                    post.liked = true;
+                    post.likes++;
+                }
+                localStorage.setItem('geny_social_posts', JSON.stringify(posts));
+                renderFeed();
+            }
+        }
+
+        // Leaderboard Calculation
+        function renderLeaderboard() {
+            const prices = GenYSimulator.getPrices();
+            const stats = GenYState.calculateTotalPortfolioValue(prices);
+            const userReturn = ((stats.totalValue - 100000) / 100000) * 100;
+            
+            const container = document.getElementById('leaderboard-container');
+            container.innerHTML = '';
+            
+            // Leaderboard Data
+            const leaderboardData = [
+                { userName: 'RiskMinimizer', avatar: 'RM', title: '🔰 Risk General', returnRate: 34.50 },
+                { userName: 'GrowthSeeker', avatar: 'GS', title: '🎓 Valuation Expert', returnRate: 28.20 },
+                { userName: 'BalanceTrdr', avatar: 'BT', title: 'Standard Profile', returnRate: 18.90 },
+                { isUser: true, userName: 'Yepuri (You)', avatar: 'Y', title: 'Active Sandbox', returnRate: userReturn }
+            ];
+            
+            // Sort by returns descending
+            leaderboardData.sort((a, b) => b.returnRate - a.returnRate);
+            
+            leaderboardData.forEach((player, idx) => {
+                const row = document.createElement('div');
+                row.className = 'leaderboard-row';
+                if (player.isUser) {
+                    row.classList.add('user-row');
+                    row.onclick = () => openPublicPortfolio(GenYState.getUser() ? GenYState.getUser().name : 'Yepuri');
+                } else {
+                    row.onclick = () => openPublicPortfolio(player.userName);
+                }
+                
+                const rankColor = idx === 0 ? '#fbbf24' : idx === 1 ? '#94a3b8' : idx === 2 ? '#b45309' : 'var(--text-muted)';
+                const returnClass = player.returnRate >= 0 ? 'txt-up' : 'txt-down';
+                const returnSymbol = player.returnRate >= 0 ? '+' : '';
+                
+                row.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                        <span style="font-weight:800; font-size:15px; color:${rankColor}; width:16px; text-align:center;">${idx + 1}</span>
+                        <div class="avatar" style="width:32px; height:32px; font-size:12px; flex-shrink:0;">${player.avatar}</div>
+                        <div style="min-width:0; flex-grow:1;">
+                            <strong style="font-size:13px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left;">${player.userName}</strong>
+                            <span style="font-size:10px; color:var(--text-muted); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left;">${player.title}</span>
+                        </div>
+                    </div>
+                    <span class="${returnClass}" style="font-weight:700; font-size:13px; flex-shrink:0; margin-left:8px;">${returnSymbol}${player.returnRate.toFixed(2)}%</span>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Public Portfolio Viewers
+        window.openPublicPortfolio = function(username) {
+            const modal = document.getElementById('portfolio-modal');
+            const currentUser = GenYState.getUser();
+            const currentName = currentUser ? currentUser.name : 'Yepuri';
+
+            document.getElementById('modal-profile-name').textContent = username;
+            document.getElementById('modal-profile-avatar').textContent = username.slice(0,2).toUpperCase();
+
+            // Set Title, followers count, returns
+            let title = 'Standard Profile';
+            let returnsStr = '+0.00%';
+            let followers = 0;
+            let holdingsHtml = '';
+
+            const isSelf = username === currentName || username === 'Yepuri (You)';
+
+            if (isSelf) {
+                title = 'Active Sandbox';
+                const prices = GenYSimulator.getPrices();
+                const stats = GenYState.calculateTotalPortfolioValue(prices);
+                const userReturn = ((stats.totalValue - 100000) / 100000) * 100;
+                returnsStr = `${userReturn >= 0 ? '+' : ''}${userReturn.toFixed(2)}%`;
+                followers = 14;
+
+                // Check sharing permission toggle!
+                const isSharingAllowed = localStorage.getItem('geny_portfolio_sharing_allowed') === 'true';
+                if (!isSharingAllowed) {
+                    holdingsHtml = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12.5px;">
+                        <i class="fa-solid fa-lock" style="font-size:24px; margin-bottom:8px; display:block;"></i>
+                        This portfolio is set to PRIVATE. Turn on "Share My Portfolio Publicly" at the top of the feed to allow public viewing.
+                    </div>`;
+                } else {
+                    const holdings = GenYState.getHoldings();
+                    const list = Object.keys(holdings);
+                    if (list.length === 0) {
+                        holdingsHtml = '<div style="text-align:center; padding:12px; color:var(--text-muted); font-size:12px;">No active stock holdings.</div>';
+                    } else {
+                        list.forEach(sym => {
+                            const details = holdings[sym];
+                            holdingsHtml += `
+                                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.02); border:1px solid var(--card-border); padding:8px 12px; border-radius:8px; font-size:12.5px;">
+                                    <strong>$${sym}</strong>
+                                    <span>${details.quantity} shares @ avg ₹${details.avgBuyPrice.toFixed(2)}</span>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+            } else if (username === 'RiskMinimizer') {
+                title = '🔰 Risk General';
+                returnsStr = '+34.50%';
+                followers = 82;
+                holdingsHtml = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.02); border:1px solid var(--card-border); padding:8px 12px; border-radius:8px; font-size:12.5px; margin-bottom:6px;">
+                        <strong>$TCS</strong>
+                        <span>150 shares @ avg ₹3,350.00</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.02); border:1px solid var(--card-border); padding:8px 12px; border-radius:8px; font-size:12.5px;">
+                        <strong>$RELIANCE</strong>
+                        <span>100 shares @ avg ₹2,410.00</span>
+                    </div>
+                `;
+            } else if (username === 'GrowthSeeker') {
+                title = '🎓 Valuation Expert';
+                returnsStr = '+28.20%';
+                followers = 115;
+                holdingsHtml = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.02); border:1px solid var(--card-border); padding:8px 12px; border-radius:8px; font-size:12.5px; margin-bottom:6px;">
+                        <strong>$NVIDIA</strong>
+                        <span>120 shares @ avg $440.00</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.02); border:1px solid var(--card-border); padding:8px 12px; border-radius:8px; font-size:12.5px;">
+                        <strong>$AAPL</strong>
+                        <span>80 shares @ avg $172.50</span>
+                    </div>
+                `;
+            } else {
+                title = 'Standard Profile';
+                returnsStr = '+18.90%';
+                followers = 43;
+                holdingsHtml = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.02); border:1px solid var(--card-border); padding:8px 12px; border-radius:8px; font-size:12.5px;">
+                        <strong>$HDFC</strong>
+                        <span>110 shares @ avg ₹1,610.00</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('modal-profile-title').textContent = title;
+            document.getElementById('modal-profile-returns').textContent = returnsStr;
+            document.getElementById('modal-profile-followers').textContent = followers;
+            document.getElementById('modal-holdings-container').innerHTML = holdingsHtml;
+
+            // Follow button state inside profile modal
+            const followBtn = document.getElementById('modal-profile-follow-btn');
+            if (isSelf) {
+                followBtn.style.display = 'none';
+            } else {
+                followBtn.style.display = 'block';
+                updateModalFollowBtnState(username);
+            }
+
+            modal.classList.add('active');
+        }
+
+        function updateModalFollowBtnState(username) {
+            const following = JSON.parse(localStorage.getItem('geny_following') || '[]');
+            const followBtn = document.getElementById('modal-profile-follow-btn');
+            const isFollowing = following.includes(username);
+
+            followBtn.textContent = isFollowing ? 'Following' : '+ Follow';
+            followBtn.className = `btn btn-follow ${isFollowing ? 'active' : ''}`;
+        }
+
+        window.toggleFollowModalUser = function() {
+            const username = document.getElementById('modal-profile-name').textContent;
+            toggleFollow(username);
+        }
+
+        window.closePortfolioModal = function() {
+            document.getElementById('portfolio-modal').classList.remove('active');
+        }
+
+    </script>
+</body>
+</html>

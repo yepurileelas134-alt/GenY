@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY — User Onboarding & AI Learning Path Generator</title>
+    <meta name="description" content="Personalize your trading experience. AI creates a custom learning path and paper trading roadmap tailored to your experience.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --card-border: rgba(139, 92, 246, 0.2);
+            --accent-purple: #8b5cf6;
+            --accent-violet: #7c3aed;
+            --accent-pink: #ec4899;
+            --accent-orange: #f97316;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --color-up: #059669;
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        .glow-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.35;
+        }
+        .orb-1 { width: 500px; height: 500px; background: #f3e8ff; top: -100px; left: -100px; }
+        .orb-2 { width: 600px; height: 600px; background: #fae8ff; bottom: -150px; right: -150px; }
+
+        .onboarding-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 680px;
+            background: var(--bg-card);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(139, 92, 246, 0.12);
+        }
+
+        .step-progress-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            flex: 1;
+            height: 6px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            transition: background 0.3s;
+        }
+
+        .progress-step.active {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+        }
+
+        .onboarding-header {
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .onboarding-header h2 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .onboarding-header p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .option-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .option-card:hover, .option-card.selected {
+            border-color: var(--accent-purple);
+            background: #faf5ff;
+            transform: translateY(-2px);
+        }
+
+        .option-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            background: #f3e8ff;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            color: var(--accent-violet);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .option-details h4 {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .option-details p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cyan {
+            background: linear-gradient(135deg, var(--accent-violet), var(--accent-orange));
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+        }
+        .btn-cyan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(124, 58, 237, 0.5);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--text-primary);
+        }
+
+        /* Generated Roadmap View */
+        .roadmap-container {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .roadmap-week {
+            background: rgba(2, 9, 20, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .week-badge {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--color-up);
+            font-weight: 800;
+            font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            flex-shrink: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <div class="onboarding-card">
+        <!-- Progress bar -->
+        <div class="step-progress-bar">
+            <div class="progress-step active" id="p-step-1"></div>
+            <div class="progress-step" id="p-step-2"></div>
+            <div class="progress-step" id="p-step-3"></div>
+            <div class="progress-step" id="p-step-4"></div>
+        </div>
+
+        <!-- Wizard Step Container -->
+        <div id="wizard-content">
+            <!-- Step 1: Experience -->
+            <div class="step-panel" id="step-1">
+                <div class="onboarding-header">
+                    <h2>Step 1: Experience Level</h2>
+                    <p>Select your background so our AI can calibrate lesson difficulties.</p>
+                </div>
+                <div class="option-grid">
+                    <div class="option-card selected" onclick="selectOption(this, 'level', 'beginner')">
+                        <div class="option-icon">🌱</div>
+                        <div class="option-details">
+                            <h4>Beginner</h4>
+                            <p>New to stocks &amp; paper trading</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'level', 'intermediate')">
+                        <div class="option-icon">📈</div>
+                        <div class="option-details">
+                            <h4>Intermediate</h4>
+                            <p>Understands charts &amp; order types</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'level', 'advanced')">
+                        <div class="option-icon">🚀</div>
+                        <div class="option-details">
+                            <h4>Advanced</h4>
+                            <p>Focus on risk algorithms &amp; quantitative strategy</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Primary Goal -->
+            <div class="step-panel" id="step-2" style="display:none;">
+                <div class="onboarding-header">
+                    <h2>Step 2: Primary Learning Goal</h2>
+                    <p>What is your main objective on the Equity Terminal?</p>
+                </div>
+                <div class="option-grid">
+                    <div class="option-card selected" onclick="selectOption(this, 'goal', 'basics')">
+                        <div class="option-icon">🎯</div>
+                        <div class="option-details">
+                            <h4>Stock Market Basics</h4>
+                            <p>Master terminology &amp; execution</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'goal', 'technical')">
+                        <div class="option-icon">📊</div>
+                        <div class="option-details">
+                            <h4>Technical Analysis</h4>
+                            <p>Study MACD, RSI, &amp; Candlesticks</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'goal', 'risk')">
+                        <div class="option-icon">🛡️</div>
+                        <div class="option-details">
+                            <h4>5% Risk Engine Mastery</h4>
+                            <p>Learn capital protection &amp; limits</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'goal', 'trading')">
+                        <div class="option-icon">⚡</div>
+                        <div class="option-details">
+                            <h4>Paper Trading Mastery</h4>
+                            <p>Execute simulated portfolio strategies</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Interested Sectors -->
+            <div class="step-panel" id="step-3" style="display:none;">
+                <div class="onboarding-header">
+                    <h2>Step 3: Preferred Sectors</h2>
+                    <p>Pick market sectors you want to watch &amp; research.</p>
+                </div>
+                <div class="option-grid">
+                    <div class="option-card selected" onclick="selectOption(this, 'sector', 'IT & Tech')">
+                        <div class="option-icon">💻</div>
+                        <div class="option-details">
+                            <h4>IT &amp; Technology</h4>
+                            <p>TCS, Infosys, Wipro</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'sector', 'Banking')">
+                        <div class="option-icon">🏦</div>
+                        <div class="option-details">
+                            <h4>Banking &amp; Finance</h4>
+                            <p>HDFC, ICICI, SBI</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'sector', 'Energy')">
+                        <div class="option-icon">⚡</div>
+                        <div class="option-details">
+                            <h4>Energy &amp; Power</h4>
+                            <p>Reliance Industries, Tata Power</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'sector', 'Global Equity')">
+                        <div class="option-icon">🌐</div>
+                        <div class="option-details">
+                            <h4>Global Equity</h4>
+                            <p>Tesla, Apple, Nvidia</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Learning Style -->
+            <div class="step-panel" id="step-4" style="display:none;">
+                <div class="onboarding-header">
+                    <h2>Step 4: Preferred Learning Style</h2>
+                    <p>How do you absorb market concepts best?</p>
+                </div>
+                <div class="option-grid">
+                    <div class="option-card selected" onclick="selectOption(this, 'style', 'videos')">
+                        <div class="option-icon">🎥</div>
+                        <div class="option-details">
+                            <h4>Video Overlays</h4>
+                            <p>Visual tutorials &amp; chart guides</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'style', 'articles')">
+                        <div class="option-icon">📑</div>
+                        <div class="option-details">
+                            <h4>Short Articles</h4>
+                            <p>Bite-sized notes &amp; AI summaries</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectOption(this, 'style', 'quizzes')">
+                        <div class="option-icon">🧠</div>
+                        <div class="option-details">
+                            <h4>Interactive Quizzes</h4>
+                            <p>Test skills after each lesson</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="action-bar">
+                <button type="button" class="btn btn-secondary" id="btn-prev" onclick="prevStep()" style="visibility:hidden;">
+                    <i class="fa-solid fa-arrow-left"></i> Previous
+                </button>
+                <button type="button" class="btn btn-cyan" id="btn-next" onclick="nextStep()">
+                    Next Step <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- AI Generating State / Generated Roadmap View -->
+        <div class="roadmap-container" id="roadmap-view">
+            <div class="onboarding-header">
+                <div style="font-size:12px; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">✨ AI GENERATED ROADMAP</div>
+                <h2 id="roadmap-title">Personalized 4-Week Learning Path</h2>
+                <p>Curated based on your experience, preferred sectors, and risk goals.</p>
+            </div>
+
+            <div id="weeks-list">
+                <!-- Dynamically filled by JS -->
+            </div>
+
+            <div style="margin-top:24px; text-align:center;">
+                <button type="button" class="btn btn-cyan" style="padding:14px 32px; font-size:15px;" onclick="finishOnboarding()">
+                    <i class="fa-solid fa-rocket"></i> Launch My Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../assets/js/state.js"></script>
+    <script>
+        let currentStep = 1;
+        const selections = {
+            level: 'beginner',
+            goal: 'basics',
+            sector: 'IT & Tech',
+            style: 'videos'
+        };
+
+        function selectOption(el, category, value) {
+            const container = el.parentElement;
+            container.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selections[category] = value;
+        }
+
+        function updateProgress() {
+            for (let i = 1; i <= 4; i++) {
+                const stepEl = document.getElementById(`p-step-${i}`);
+                if (i <= currentStep) {
+                    stepEl.classList.add('active');
+                } else {
+                    stepEl.classList.remove('active');
+                }
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < 4) {
+                document.getElementById(`step-${currentStep}`).style.display = 'none';
+                currentStep++;
+                document.getElementById(`step-${currentStep}`).style.display = 'block';
+                document.getElementById('btn-prev').style.visibility = 'visible';
+
+                if (currentStep === 4) {
+                    document.getElementById('btn-next').innerHTML = 'Generate AI Path <i class="fa-solid fa-wand-magic-sparkles"></i>';
+                }
+                updateProgress();
+            } else {
+                generateAILearningPath();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step-${currentStep}`).style.display = 'none';
+                currentStep--;
+                document.getElementById(`step-${currentStep}`).style.display = 'block';
+
+                if (currentStep === 1) {
+                    document.getElementById('btn-prev').style.visibility = 'hidden';
+                }
+                document.getElementById('btn-next').innerHTML = 'Next Step <i class="fa-solid fa-arrow-right"></i>';
+                updateProgress();
+            }
+        }
+
+        function generateAILearningPath() {
+            document.getElementById('wizard-content').style.display = 'none';
+            document.querySelector('.step-progress-bar').style.display = 'none';
+
+            // Save choices & generate path in state.js
+            const onboardingData = GenYState.saveOnboarding(selections);
+            const path = onboardingData.learningPath;
+
+            document.getElementById('roadmap-title').textContent = path.title;
+
+            let html = '';
+            path.weeks.forEach(w => {
+                html += `
+                    <div class="roadmap-week">
+                        <div class="week-badge">W${w.week}</div>
+                        <div>
+                            <h4 style="font-size:14.5px; font-weight:700; margin-bottom:2px;">${w.title}</h4>
+                            <p style="font-size:12px; color:var(--text-muted);">${w.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('weeks-list').innerHTML = html;
+            document.getElementById('roadmap-view').style.display = 'block';
+        }
+
+        function finishOnboarding() {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>
