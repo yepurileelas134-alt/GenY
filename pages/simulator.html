@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function() {
+            try {
+                var user = localStorage.getItem('geny_user');
+                if (!user) {
+                    document.documentElement.style.display = 'none';
+                    window.location.replace('login.html');
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY — Paper Trading Desk & 5% Risk Simulator</title>
+    <meta name="description" content="GenY Paper Trading Simulator — Practice realistic virtual trading with ₹1,00,000 cash, live 5% risk engine compliance checks, and trade thesis recording.">
+    
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Compact 218px Sidebar Navigation -->
+        <aside class="sidebar" id="main-sidebar"></aside>
+
+        <main class="main">
+            <!-- Global Top Navigation Bar -->
+            <header class="topbar" id="main-topbar"></header>
+
+            <!-- Global Market Overview Strip -->
+            <div class="global-market-strip" id="global-market-strip"></div>
+
+            <div class="page-container">
+                
+                <!-- Page Title Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;">Paper Trading Desk</h1>
+                            <span class="card-tag tag-simulated">₹1,00,000 Virtual Capital</span>
+                            <span class="card-tag tag-live" id="sim-5pct-badge">5% Risk Enforced</span>
+                        </div>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Practice zero-risk trade execution with strict position sizing rules and mandatory trade thesis logs.</p>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button class="btn-secondary" onclick="GenYSimulatorDesk.resetWallet()" title="Reset virtual cash to ₹1,00,000">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Account
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Layout: 5-Col Order Ticket + 7-Col Book / Summary -->
+                <div class="dash-grid-layout">
+                    
+                    <!-- Left Column (5 Cols): Interactive Order Ticket -->
+                    <div class="col-5">
+                        <div class="card-box">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-receipt" style="color:var(--brand-soft);"></i>
+                                    <div>
+                                        <h3>Simulated Order Ticket</h3>
+                                        <p>Market, Limit & Stop-Loss execution</p>
+                                    </div>
+                                </div>
+                                <span class="card-tag" id="sim-cash-display">₹1,00,000.00 Cash</span>
+                            </div>
+
+                            <form id="sim-order-form" onsubmit="GenYSimulatorDesk.handlePlaceOrder(event)">
+                                
+                                <!-- Buy / Sell Segmented Switcher -->
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px; background:var(--bg-surface); padding:3px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                                    <button type="button" class="btn-primary" id="btn-side-buy" style="justify-content:center; padding:6px 0; background:var(--brand-primary); border-color:var(--brand-accent);" onclick="GenYSimulatorDesk.setSide('BUY')">
+                                        <i class="fa-solid fa-arrow-down"></i> BUY (Long)
+                                    </button>
+                                    <button type="button" class="btn-secondary" id="btn-side-sell" style="justify-content:center; padding:6px 0; color:var(--color-loss);" onclick="GenYSimulatorDesk.setSide('SELL')">
+                                        <i class="fa-solid fa-arrow-up"></i> SELL (Exit/Short)
+                                    </button>
+                                </div>
+
+                                <!-- Stock Selector -->
+                                <div style="margin-bottom:10px;">
+                                    <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Asset / Symbol</label>
+                                    <select id="order-symbol-select" class="form-input-dense" style="font-weight:700;" onchange="GenYSimulatorDesk.selectSymbol(this.value)">
+                                        <!-- Populated -->
+                                    </select>
+                                </div>
+
+                                <!-- Order Type & Execution Price -->
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                                    <div>
+                                        <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Order Type</label>
+                                        <select id="order-type" class="form-input-dense" onchange="GenYSimulatorDesk.handleTypeChange(this.value)">
+                                            <option value="MARKET">Market Order</option>
+                                            <option value="LIMIT">Limit Order</option>
+                                            <option value="STOP_LOSS">Stop-Loss</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Price (<span id="order-currency-label">₹</span>)</label>
+                                        <input type="number" id="order-price" class="form-input-dense" step="0.05" oninput="GenYSimulatorDesk.calculateOrderTotals()">
+                                    </div>
+                                </div>
+
+                                <!-- Quantity & Quick Shares -->
+                                <div style="margin-bottom:10px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                        <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Quantity (Shares)</label>
+                                        <div style="display:flex; gap:4px;">
+                                            <button type="button" class="btn-secondary" style="font-size:9.5px; padding:1px 5px;" onclick="GenYSimulatorDesk.setQuickQty(5)">5</button>
+                                            <button type="button" class="btn-secondary" style="font-size:9.5px; padding:1px 5px;" onclick="GenYSimulatorDesk.setQuickQty(10)">10</button>
+                                            <button type="button" class="btn-secondary" style="font-size:9.5px; padding:1px 5px;" onclick="GenYSimulatorDesk.setMaxRiskQty()">Max 5% Qty</button>
+                                        </div>
+                                    </div>
+                                    <input type="number" id="order-qty" class="form-input-dense" value="1" min="1" oninput="GenYSimulatorDesk.calculateOrderTotals()">
+                                </div>
+
+                                <!-- Trade Thesis Log (Learning Requirement) -->
+                                <div style="margin-bottom:12px;">
+                                    <label style="font-size:10.5px; font-weight:700; color:var(--brand-soft); text-transform:uppercase; display:flex; justify-content:space-between; margin-bottom:4px;">
+                                        <span>Trade Thesis / Reasoning</span>
+                                        <span style="font-weight:400; color:var(--text-muted); font-size:9.5px;">For Journal & AI Judge</span>
+                                    </label>
+                                    <input type="text" id="order-thesis" class="form-input-dense" placeholder="e.g. 50 EMA bounce with low P/E valuation...">
+                                </div>
+
+                                <!-- Live 5% Risk Engine Calculation Box -->
+                                <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary); margin-bottom:12px;">
+                                    <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
+                                        <span style="color:var(--text-muted);">Total Order Value:</span>
+                                        <strong style="color:var(--text-primary); font-family:var(--font-mono);" id="summary-trade-value">₹2,734.80</strong>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
+                                        <span style="color:var(--text-muted);">Portfolio Allocation %:</span>
+                                        <strong style="color:var(--brand-soft); font-family:var(--font-mono);" id="summary-risk-pct">2.73%</strong>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+                                        <span style="color:var(--text-muted);">Max Allowed 5% Cap:</span>
+                                        <strong style="color:var(--color-profit); font-family:var(--font-mono);" id="summary-5pct-limit">₹5,000.00</strong>
+                                    </div>
+                                </div>
+
+                                <!-- Risk Warning / Blocking Notification -->
+                                <div id="risk-warning-msg" style="display:none; padding:8px 10px; border-radius:var(--radius-sm); font-size:11.5px; line-height:1.45; background:rgba(239,68,68,0.1); border-left:3.5px solid var(--color-loss); color:var(--text-primary); margin-bottom:12px;">
+                                    <!-- Dynamic -->
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn-primary" id="btn-submit-order" style="width:100%; justify-content:center; padding:9px 0; font-size:13px;">
+                                    <i class="fa-solid fa-bolt"></i> Execute Simulated Trade
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right Column (7 Cols): Active Positions + Pending Orders + Trade History -->
+                    <div class="col-7" style="display:flex; flex-direction:column; gap:14px;">
+                        
+                        <!-- Mini Depth & Target Stock Overview -->
+                        <div class="card-box">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-chart-simple" style="color:var(--brand-soft);"></i>
+                                    <div>
+                                        <h3 id="target-stock-name">RELIANCE — Reliance Industries Ltd.</h3>
+                                        <p id="target-stock-sub">Current Market Quote & Valuation Ratio</p>
+                                    </div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-size:18px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary);" id="target-stock-price">₹2,734.80</div>
+                                    <div style="font-size:11.5px; font-weight:700; color:var(--color-profit);" id="target-stock-chg">+0.45%</div>
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
+                                <div style="background:var(--bg-surface); padding:6px 8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase;">P/E Valuation</span>
+                                    <div style="font-size:12px; font-weight:700; color:var(--text-primary); font-family:var(--font-mono);" id="target-pe">26.8</div>
+                                </div>
+                                <div style="background:var(--bg-surface); padding:6px 8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase;">RSI (14)</span>
+                                    <div style="font-size:12px; font-weight:700; color:var(--brand-soft); font-family:var(--font-mono);" id="target-rsi">54.2</div>
+                                </div>
+                                <div style="background:var(--bg-surface); padding:6px 8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase;">52W Range</span>
+                                    <div style="font-size:11px; font-weight:700; color:var(--text-secondary);" id="target-52w">₹2,220 - ₹3,024</div>
+                                </div>
+                                <div style="background:var(--bg-surface); padding:6px 8px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase;">Sector</span>
+                                    <div style="font-size:11.5px; font-weight:700; color:var(--text-primary);" id="target-sector">Energy</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pending Limit Orders -->
+                        <div class="card-box">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-clock-rotate-left" style="color:var(--brand-soft);"></i>
+                                    <div>
+                                        <h3>Pending Limit & Stop Orders</h3>
+                                        <p>Automatically fills when simulated price crosses target price</p>
+                                    </div>
+                                </div>
+                                <span class="card-tag" id="pending-count-badge">0 Active</span>
+                            </div>
+                            <div id="pending-orders-container" style="max-height:120px; overflow-y:auto;">
+                                <!-- Pending orders rendered -->
+                            </div>
+                        </div>
+
+                        <!-- Recent Executed Trades in Current Session -->
+                        <div class="card-box">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-list-check" style="color:var(--brand-soft);"></i>
+                                    <div>
+                                        <h3>Recent Paper Executions</h3>
+                                        <p>Log of simulated orders and trade reasoning</p>
+                                    </div>
+                                </div>
+                                <a href="portfolio.html?tab=journal" class="card-tag tag-ai" style="text-decoration:none;">Open Full Journal →</a>
+                            </div>
+
+                            <div class="table-wrapper" style="max-height:200px;">
+                                <table class="table-dense">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Side</th>
+                                            <th>Symbol</th>
+                                            <th style="text-align:right;">Qty @ Price</th>
+                                            <th style="text-align:right;">Total</th>
+                                            <th>Reasoning</th>
+                                            <th style="text-align:right;">Review</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sim-trades-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/simulator.js"></script>
+    <script src="../assets/js/risk-engine.js"></script>
+    <script src="../assets/js/ai.js"></script>
+    <script src="../assets/js/nav-component.js"></script>
+
+    <script>
+        const GenYSimulatorDesk = {
+            currentSide: 'BUY',
+            selectedSymbol: 'RELIANCE',
+
+            init() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const querySym = urlParams.get('symbol');
+                const queryAction = urlParams.get('action');
+
+                this.populateSymbols();
+
+                if (querySym) {
+                    this.selectedSymbol = querySym.toUpperCase().trim();
+                    document.getElementById('order-symbol-select').value = this.selectedSymbol;
+                }
+
+                if (queryAction === 'SELL') {
+                    this.setSide('SELL');
+                } else {
+                    this.setSide('BUY');
+                }
+
+                this.updateTargetStockInfo();
+                this.calculateOrderTotals();
+                this.renderPendingOrders();
+                this.renderRecentTrades();
+
+                window.addEventListener('geny_prices_updated', () => {
+                    this.updateTargetStockInfo();
+                    this.calculateOrderTotals();
+                });
+
+                window.addEventListener('geny_portfolio_updated', () => {
+                    this.updateCashDisplay();
+                    this.calculateOrderTotals();
+                    this.renderRecentTrades();
+                });
+            },
+
+            populateSymbols() {
+                const select = document.getElementById('order-symbol-select');
+                const prices = GenYSimulator.getPrices();
+                let html = '';
+                Object.keys(prices).forEach(s => {
+                    html += `<option value="${s}">${s} — ${prices[s].name}</option>`;
+                });
+                select.innerHTML = html;
+                select.value = this.selectedSymbol;
+            },
+
+            selectSymbol(sym) {
+                this.selectedSymbol = sym;
+                this.updateTargetStockInfo();
+                this.calculateOrderTotals();
+            },
+
+            setSide(side) {
+                this.currentSide = side;
+                const buyBtn = document.getElementById('btn-side-buy');
+                const sellBtn = document.getElementById('btn-side-sell');
+                const submitBtn = document.getElementById('btn-submit-order');
+
+                if (side === 'BUY') {
+                    buyBtn.className = 'btn-primary';
+                    buyBtn.style.background = 'var(--brand-primary)';
+                    buyBtn.style.borderColor = 'var(--brand-accent)';
+                    sellBtn.className = 'btn-secondary';
+                    sellBtn.style.color = 'var(--color-loss)';
+                    submitBtn.innerHTML = `<i class="fa-solid fa-arrow-down-to-bracket"></i> Execute Simulated BUY Order`;
+                    submitBtn.style.background = 'linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%)';
+                    submitBtn.style.borderColor = 'var(--brand-accent)';
+                } else {
+                    sellBtn.className = 'btn-primary';
+                    sellBtn.style.background = '#991B1B';
+                    sellBtn.style.borderColor = '#DC2626';
+                    buyBtn.className = 'btn-secondary';
+                    buyBtn.style.color = 'var(--text-secondary)';
+                    submitBtn.innerHTML = `<i class="fa-solid fa-arrow-up-from-bracket"></i> Execute Simulated SELL Order`;
+                    submitBtn.style.background = 'linear-gradient(135deg, #991B1B 0%, #DC2626 100%)';
+                    submitBtn.style.borderColor = '#EF4444';
+                }
+
+                this.calculateOrderTotals();
+            },
+
+            handleTypeChange(type) {
+                const priceInput = document.getElementById('order-price');
+                const stock = GenYSimulator.getStock(this.selectedSymbol);
+                if (type === 'MARKET') {
+                    priceInput.value = stock ? stock.price.toFixed(2) : 0;
+                    priceInput.disabled = true;
+                } else {
+                    priceInput.disabled = false;
+                }
+                this.calculateOrderTotals();
+            },
+
+            setQuickQty(qty) {
+                document.getElementById('order-qty').value = qty;
+                this.calculateOrderTotals();
+            },
+
+            setMaxRiskQty() {
+                const stock = GenYSimulator.getStock(this.selectedSymbol);
+                if (!stock) return;
+                const livePrices = GenYSimulator.getPrices();
+                const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+                const maxShares = Math.floor(stats.fivePercentLimit / stock.price);
+                document.getElementById('order-qty').value = Math.max(1, maxShares);
+                this.calculateOrderTotals();
+            },
+
+            updateTargetStockInfo() {
+                const stock = GenYSimulator.getStock(this.selectedSymbol);
+                if (!stock) return;
+                const curr = stock.currency === 'USD' ? '$' : '₹';
+                const isUp = stock.change >= 0;
+
+                document.getElementById('target-stock-name').textContent = `${stock.symbol} — ${stock.name}`;
+                document.getElementById('target-stock-price').textContent = `${curr}${stock.price.toFixed(2)}`;
+                document.getElementById('target-stock-chg').textContent = `${isUp ? '+' : ''}${stock.change.toFixed(2)}%`;
+                document.getElementById('target-stock-chg').style.color = isUp ? 'var(--color-profit)' : 'var(--color-loss)';
+                document.getElementById('target-pe').textContent = stock.pe || 'N/A';
+                document.getElementById('target-rsi').textContent = stock.rsi;
+                document.getElementById('target-52w').textContent = `${curr}${stock.low52} - ${curr}${stock.high52}`;
+                document.getElementById('target-sector').textContent = stock.sector;
+                document.getElementById('order-currency-label').textContent = curr;
+
+                const priceInput = document.getElementById('order-price');
+                if (document.getElementById('order-type').value === 'MARKET') {
+                    priceInput.value = stock.price.toFixed(2);
+                }
+            },
+
+            calculateOrderTotals() {
+                const stock = GenYSimulator.getStock(this.selectedSymbol);
+                const price = parseFloat(document.getElementById('order-price').value) || (stock ? stock.price : 0);
+                const qty = parseInt(document.getElementById('order-qty').value, 10) || 0;
+                const totalCost = price * qty;
+
+                const livePrices = GenYSimulator.getPrices();
+                const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+                const riskPct = stats.totalValue > 0 ? (totalCost / stats.totalValue) * 100 : 0;
+
+                document.getElementById('summary-trade-value').textContent = `₹${totalCost.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+                document.getElementById('summary-risk-pct').textContent = `${riskPct.toFixed(2)}%`;
+                document.getElementById('summary-5pct-limit').textContent = `₹${stats.fivePercentLimit.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+
+                const warningBox = document.getElementById('risk-warning-msg');
+                const submitBtn = document.getElementById('btn-submit-order');
+
+                if (this.currentSide === 'BUY' && totalCost > stats.fivePercentLimit) {
+                    const maxQty = Math.floor(stats.fivePercentLimit / (price || 1));
+                    warningBox.style.display = 'block';
+                    warningBox.innerHTML = `
+                        <strong>⚠️ 5% Risk Engine Warning:</strong> This purchase allocates <strong>${riskPct.toFixed(1)}%</strong> of your portfolio, exceeding your 5% single-trade limit cap (₹${stats.fivePercentLimit.toFixed(2)}). 
+                        <br><br>
+                        Max allowed shares for this trade: <strong>${maxQty} shares</strong>. 
+                        <a href="learning.html?lesson=risk-5percent-rule" style="color:var(--text-primary); font-weight:700; text-decoration:underline; display:block; margin-top:4px;">Learn about position sizing →</a>
+                    `;
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                    submitBtn.style.cursor = 'not-allowed';
+                } else if (this.currentSide === 'BUY' && totalCost > stats.wallet) {
+                    warningBox.style.display = 'block';
+                    warningBox.innerHTML = `<strong>❌ Insufficient Funds:</strong> You require ₹${totalCost.toFixed(2)} but only have ₹${stats.wallet.toFixed(2)} cash available.`;
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.5';
+                    submitBtn.style.cursor = 'not-allowed';
+                } else {
+                    warningBox.style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    submitBtn.style.cursor = 'pointer';
+                }
+            },
+
+            updateCashDisplay() {
+                const cash = GenYState.getWallet();
+                document.getElementById('sim-cash-display').textContent = `₹${cash.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})} Cash`;
+            },
+
+            handlePlaceOrder(e) {
+                e.preventDefault();
+                const qty = parseInt(document.getElementById('order-qty').value, 10);
+                const price = parseFloat(document.getElementById('order-price').value);
+                const type = document.getElementById('order-type').value;
+                const thesis = document.getElementById('order-thesis').value;
+                const symbol = this.selectedSymbol;
+
+                if (isNaN(qty) || qty <= 0) {
+                    GenYNav.showToast("Please enter a valid quantity.", "danger");
+                    return;
+                }
+
+                if (this.currentSide === 'BUY') {
+                    const riskCheck = GenYRiskEngine.checkTradeRisk(symbol, qty, price);
+                    if (!riskCheck.allowed) {
+                        GenYNav.showToast(riskCheck.reason, "danger");
+                        return;
+                    }
+
+                    if (type === 'MARKET') {
+                        const totalCost = qty * price;
+                        GenYState.updateWallet(-totalCost);
+                        const holdings = GenYState.getHoldings();
+                        if (!holdings[symbol]) holdings[symbol] = { symbol, quantity: 0, avgBuyPrice: 0 };
+                        const prev = holdings[symbol];
+                        const newQty = prev.quantity + qty;
+                        const newAvg = parseFloat((((prev.quantity * prev.avgBuyPrice) + totalCost) / newQty).toFixed(2));
+                        holdings[symbol] = { symbol, quantity: newQty, avgBuyPrice: newAvg };
+                        GenYState.saveHoldings(holdings);
+
+                        GenYState.addTransaction('BUY', symbol, qty, price, '5% Risk Value Entry', thesis);
+                        GenYNav.showToast(`✔ Order Executed: Bought ${qty} shares of ${symbol} at ₹${price.toFixed(2)}`, "success");
+                    } else {
+                        const pending = GenYState._loadState('pending_orders', []);
+                        pending.unshift({
+                            id: 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                            timestamp: new Date().toISOString(),
+                            type: 'BUY',
+                            symbol,
+                            quantity: qty,
+                            limitPrice: price,
+                            status: 'PENDING'
+                        });
+                        GenYState._saveState('pending_orders', pending);
+                        GenYNav.showToast(`⚡ Limit Order Placed for ${qty} shares of ${symbol} at target ₹${price.toFixed(2)}`, "info");
+                    }
+                } else {
+                    const holdings = GenYState.getHoldings();
+                    const held = holdings[symbol] ? holdings[symbol].quantity : 0;
+                    if (held < qty) {
+                        GenYNav.showToast(`Cannot sell ${qty} shares: You only own ${held} shares of ${symbol}.`, "danger");
+                        return;
+                    }
+
+                    if (type === 'MARKET') {
+                        const totalGain = qty * price;
+                        GenYState.updateWallet(totalGain);
+                        holdings[symbol].quantity -= qty;
+                        if (holdings[symbol].quantity === 0) delete holdings[symbol];
+                        GenYState.saveHoldings(holdings);
+
+                        GenYState.addTransaction('SELL', symbol, qty, price, 'Profit / Stop Execution', thesis);
+                        GenYNav.showToast(`✔ Order Executed: Sold ${qty} shares of ${symbol} at ₹${price.toFixed(2)}`, "success");
+                    } else {
+                        const pending = GenYState._loadState('pending_orders', []);
+                        pending.unshift({
+                            id: 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                            timestamp: new Date().toISOString(),
+                            type: 'SELL',
+                            symbol,
+                            quantity: qty,
+                            limitPrice: price,
+                            status: 'PENDING'
+                        });
+                        GenYState._saveState('pending_orders', pending);
+                        GenYNav.showToast(`⚡ Limit Order Placed for ${qty} shares of ${symbol} at target ₹${price.toFixed(2)}`, "info");
+                    }
+                }
+
+                this.renderPendingOrders();
+                this.renderRecentTrades();
+            },
+
+            renderPendingOrders() {
+                const container = document.getElementById('pending-orders-container');
+                const badge = document.getElementById('pending-count-badge');
+                const pending = GenYState._loadState('pending_orders', []);
+
+                badge.textContent = `${pending.length} Active`;
+
+                if (pending.length === 0) {
+                    container.innerHTML = `<div style="color:var(--text-muted); font-size:11px; padding:12px 0; text-align:center;">No pending limit orders.</div>`;
+                    return;
+                }
+
+                let html = '';
+                pending.forEach(o => {
+                    const isBuy = o.type === 'BUY';
+                    html += `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-subtle); margin-bottom:6px;">
+                            <div>
+                                <span style="font-size:10px; font-weight:800; color:${isBuy ? 'var(--color-profit)' : 'var(--color-loss)'};">${o.type}</span>
+                                <strong style="color:var(--text-primary); margin-left:6px;">${o.symbol}</strong>
+                                <span style="font-size:11px; color:var(--text-secondary); margin-left:4px;">${o.quantity} shares @ ₹${o.limitPrice.toFixed(2)}</span>
+                            </div>
+                            <button onclick="GenYSimulatorDesk.cancelOrder('${o.id}')" style="background:transparent; border:none; color:var(--color-loss); cursor:pointer; font-size:11px;">Cancel</button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            },
+
+            cancelOrder(id) {
+                let pending = GenYState._loadState('pending_orders', []);
+                pending = pending.filter(o => o.id !== id);
+                GenYState._saveState('pending_orders', pending);
+                this.renderPendingOrders();
+                GenYNav.showToast("Limit order cancelled.", "info");
+            },
+
+            renderRecentTrades() {
+                const tbody = document.getElementById('sim-trades-tbody');
+                const txs = GenYState.getTransactions();
+                if (txs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">No paper trades executed yet. Place an order above!</td></tr>`;
+                    return;
+                }
+
+                let html = '';
+                txs.slice(0, 8).forEach(t => {
+                    const isBuy = t.type === 'BUY';
+                    html += `
+                        <tr onclick="window.location.href='portfolio.html?tab=journal';" style="cursor:pointer;" title="Click to inspect in Trade Journal & AI Judge">
+                            <td style="font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted);">${t.id}</td>
+                            <td><span style="font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:3px; background:${isBuy ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)'}; color:${isBuy ? 'var(--color-profit)' : 'var(--color-loss)'};">${t.type}</span></td>
+                            <td><strong style="color:var(--text-primary);">${t.symbol}</strong></td>
+                            <td style="text-align:right; font-family:var(--font-mono);">${t.quantity} @ ₹${t.price.toFixed(2)}</td>
+                            <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">₹${t.total.toLocaleString('en-IN', {minimumFractionDigits:2})}</td>
+                            <td style="font-size:11px; color:var(--text-secondary); max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${t.thesis || t.strategy}">${t.thesis || t.strategy}</td>
+                            <td style="text-align:right; font-size:10.5px; color:var(--brand-soft); font-weight:700;">Review →</td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            },
+
+            resetWallet() {
+                if (confirm("Reset paper trading account to ₹1,00,000 cash balance and clear all holdings?")) {
+                    GenYState.resetAccountData();
+                    GenYNav.showToast("Account reset to ₹1,00,000 initial balance.", "success");
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => GenYSimulatorDesk.init());
+    </script>
+</body>
+</html>

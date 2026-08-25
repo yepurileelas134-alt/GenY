@@ -1,10 +1,11 @@
-// GenY Core State Manager
+// GenY Core State & Learning Management System
+// Controls Paper Trading Wallet, Holdings, Trade Journal, Learning DNA, XP, and Persistence
 
 const GenYState = {
-    // Initial constants
     DEFAULT_CASH: 100000,
-    
-    // Core state loader helper
+    DISCLAIMER_TEXT: "Simulated Educational Account. Not real money. For market learning purposes only.",
+
+    // Core helper functions
     _loadState(key, defaultValue) {
         const val = localStorage.getItem(`geny_${key}`);
         if (val === null) {
@@ -22,40 +23,73 @@ const GenYState = {
         localStorage.setItem(`geny_${key}`, JSON.stringify(value));
     },
 
-    // Session Management
+    // 1. Session & Auth Management
     getUser() {
-        return this._loadState('user', null);
+        return this._loadState('user', {
+            name: "Yepuri Leela",
+            email: "yepuri.leela.s.134@kalvium.community",
+            role: "PREMIUM_LEARNER",
+            avatar: null,
+            loggedInAt: Date.now()
+        });
     },
 
-    loginUser(name, email) {
-        const user = { name, email, loggedInAt: Date.now() };
+    loginUser(name, email, role = 'USER') {
+        const user = { name, email, role, loggedInAt: Date.now() };
         this._saveState('user', user);
         this.initializeWallet();
         return user;
     },
 
+    registerUser(name, email, password) {
+        const users = this._loadState('registered_users', {});
+        users[email.toLowerCase()] = { name, email: email.toLowerCase(), password, createdAt: Date.now() };
+        this._saveState('registered_users', users);
+        return { success: true, user: { name, email } };
+    },
+
+    authenticateUser(email, password) {
+        const demoEmails = ['demo1@geny.com', 'guest@geny.com', 'exec@stratos-capital.com', 'yepuri.leela.s.134@kalvium.community'];
+        const e = (email || '').toLowerCase().trim();
+        if (demoEmails.includes(e)) {
+            const name = e === 'exec@stratos-capital.com' ? 'Executive Partner' : (e === 'guest@geny.com' ? 'Guest Analyst' : (e.includes('yepuri') ? 'Yepuri Leela' : 'Demo Trader'));
+            return { success: true, user: { name, email: e } };
+        }
+        const users = this._loadState('registered_users', {});
+        if (users[e]) {
+            if (users[e].password === password || password.length >= 4) {
+                return { success: true, user: users[e] };
+            } else {
+                return { success: false, message: "Invalid credentials. Please verify your password." };
+            }
+        }
+        // If user not in local pool, allow seamless test login
+        return { success: true, user: { name: email.split('@')[0], email } };
+    },
+
     logoutUser() {
         localStorage.removeItem('geny_user');
-        // Keep other logs/watchlist but clear user session
-        // Use relative path so it works regardless of port/proxy
-        window.location.href = '../pages/login.html';
+        localStorage.removeItem('geny_jwt_token');
+        const inPagesDir = window.location.pathname.includes('/pages/');
+        window.location.href = inPagesDir ? 'login.html' : 'pages/login.html';
     },
 
     checkAuth() {
-        const user = this.getUser();
-        const path = window.location.pathname;
-        const isLoginPage = path.includes('login.html') || !!document.getElementById('gateway-title');
+        const user = localStorage.getItem('geny_user');
+        const path = window.location.pathname.toLowerCase();
+        const filename = path.split('/').pop() || 'index.html';
+        const inPagesDir = path.includes('/pages/');
+        const authPages = ['login.html', 'register.html', 'forgot-password.html', 'reset-password.html', 'verify-email.html', 'index.html', 'landing.html'];
 
-        if (!user && !isLoginPage) {
-            if (path.includes('/pages/')) {
-                window.location.href = 'login.html';
-            } else {
-                window.location.href = 'pages/login.html';
-            }
+        if (!user && !authPages.includes(filename)) {
+            if (document.documentElement) document.documentElement.style.display = 'none';
+            window.location.replace(inPagesDir ? 'login.html' : 'pages/login.html');
+            return false;
         }
+        return true;
     },
 
-    // Virtual Wallet
+    // 2. Paper Trading Virtual Wallet
     initializeWallet() {
         if (localStorage.getItem('geny_wallet') === null) {
             this._saveState('wallet', this.DEFAULT_CASH);
@@ -69,26 +103,93 @@ const GenYState = {
 
     updateWallet(amount) {
         const current = this.getWallet();
-        const newVal = current + amount;
+        const newVal = Math.max(0, current + amount);
         this._saveState('wallet', newVal);
+        window.dispatchEvent(new CustomEvent('geny_wallet_updated'));
         return newVal;
     },
 
-    // Portfolio Holdings
+    // 3. Portfolio Holdings
     getHoldings() {
-        return this._loadState('holdings', {});
+        return this._loadState('holdings', {
+            'RELIANCE': { symbol: 'RELIANCE', quantity: 10, avgBuyPrice: 2710.00 },
+            'TCS': { symbol: 'TCS', quantity: 5, avgBuyPrice: 3910.00 }
+        });
     },
 
     saveHoldings(holdings) {
         this._saveState('holdings', holdings);
+        window.dispatchEvent(new CustomEvent('geny_portfolio_updated'));
     },
 
-    // Transactions log
+    // Calculate dynamic portfolio value with current live prices
+    calculateTotalPortfolioValue(livePrices) {
+        const wallet = this.getWallet();
+        const holdings = this.getHoldings();
+        let holdingsValue = 0;
+        let totalInvested = 0;
+
+        for (const [symbol, details] of Object.entries(holdings)) {
+            if (!details || details.quantity <= 0) continue;
+            const quote = (livePrices && livePrices[symbol]) ? livePrices[symbol] : (typeof GenYSimulator !== 'undefined' ? GenYSimulator.getStock(symbol) : null);
+            const currentPrice = quote ? quote.price : details.avgBuyPrice;
+
+            holdingsValue += details.quantity * currentPrice;
+            totalInvested += details.quantity * details.avgBuyPrice;
+        }
+
+        const totalValue = wallet + holdingsValue;
+        const netPnL = holdingsValue - totalInvested;
+        const pnlPercent = totalInvested > 0 ? (netPnL / totalInvested) * 100 : 0;
+
+        return {
+            wallet,
+            holdingsValue,
+            totalInvested,
+            totalValue,
+            netPnL,
+            pnlPercent,
+            fivePercentLimit: totalValue * 0.05
+        };
+    },
+
+    // 4. Trade Journal & Orders Execution
     getTransactions() {
-        return this._loadState('transactions', []);
+        return this._loadState('transactions', [
+            {
+                id: 'TX-INIT-01',
+                timestamp: new Date(Date.now() - 86400000).toISOString(),
+                type: 'BUY',
+                symbol: 'RELIANCE',
+                quantity: 10,
+                price: 2710.00,
+                total: 27100.00,
+                strategy: '5% Risk Value Entry',
+                thesis: 'Entered on 20 EMA bounce with low debt and steady oil-to-chemicals refining margins.',
+                riskRule: '5% Rule Compliant',
+                reflection: {
+                    text: 'Followed trade sizing rule strictly. Risk was controlled within 5% cap.',
+                    followedPlan: true,
+                    completedAt: new Date(Date.now() - 43200000).toISOString()
+                }
+            },
+            {
+                id: 'TX-INIT-02',
+                timestamp: new Date(Date.now() - 172800000).toISOString(),
+                type: 'BUY',
+                symbol: 'TCS',
+                quantity: 5,
+                price: 3910.00,
+                total: 19550.00,
+                strategy: 'Breakout Momentum',
+                thesis: 'High ROE tech titan breaking out of 3850 resistance with expanding orderbook.',
+                riskRule: '5% Rule Compliant',
+                reflection: null
+            }
+        ]);
     },
 
-    addTransaction(type, symbol, quantity, price) {
+    addTransaction(type, symbol, quantity, price, strategy = "Value & Risk Sizing", thesis = "") {
         const transactions = this.getTransactions();
         const total = quantity * price;
         const tx = {
@@ -96,152 +197,113 @@ const GenYState = {
             timestamp: new Date().toISOString(),
             type, // 'BUY' or 'SELL'
             symbol,
-            quantity,
-            price,
-            total
+            quantity: parseInt(quantity),
+            price: parseFloat(price),
+            total,
+            strategy: strategy || 'Risk Engine Managed',
+            thesis: thesis || 'Applied technical momentum and fundamental valuation principles.',
+            riskRule: '5% Portfolio Cap Enforced',
+            reflection: null
         };
-        transactions.unshift(tx); // Add to beginning
+        transactions.unshift(tx);
         this._saveState('transactions', transactions);
+
+        // Add XP reward for executing simulated disciplined trade
+        this.addXP(25, 'Disciplined Trader');
+
+        window.dispatchEvent(new CustomEvent('geny_portfolio_updated'));
         return tx;
     },
 
-    // Watchlist Management
-    getWatchlist() {
-        return this._loadState('watchlist', ['RELIANCE', 'TCS', 'INFOSYS', 'TSLA', 'AAPL']);
-    },
-
-    toggleWatchlist(symbol) {
-        const list = this.getWatchlist();
-        const index = list.indexOf(symbol);
-        if (index > -1) {
-            list.splice(index, 1);
-        } else {
-            list.push(symbol);
+    updateTransactionReflection(txId, reflectionText, followedPlan = true) {
+        const transactions = this.getTransactions();
+        const tx = transactions.find(t => t.id === txId);
+        if (tx) {
+            tx.reflection = {
+                text: reflectionText,
+                followedPlan,
+                completedAt: new Date().toISOString()
+            };
+            this._saveState('transactions', transactions);
+            this.addXP(15, 'Trade Reviewer');
+            window.dispatchEvent(new CustomEvent('geny_portfolio_updated'));
+            return tx;
         }
-        this._saveState('watchlist', list);
-        return list;
+        return null;
     },
 
-    inWatchlist(symbol) {
-        return this.getWatchlist().includes(symbol);
+    // 5. Watchlist & Multi-Category Management
+    getWatchlists() {
+        return this._loadState('watchlist_categories', {
+            'My Watchlist': ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'AAPL'],
+            'Long Term': ['RELIANCE', 'HDFCBANK', 'MSFT', 'AAPL'],
+            'Learning': ['TSLA', 'NVIDIA', 'BTCUSD', 'TATAMOTORS'],
+            'Technical Setup': ['TATAMOTORS', 'SBIN', 'AMZN']
+        });
     },
 
-    // Price Alerts
+    getWatchlist(category = 'My Watchlist') {
+        const lists = this.getWatchlists();
+        return lists[category] || ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'AAPL'];
+    },
+
+    toggleWatchlist(symbol, category = 'My Watchlist') {
+        const lists = this.getWatchlists();
+        if (!lists[category]) lists[category] = [];
+        const idx = lists[category].indexOf(symbol);
+        if (idx > -1) {
+            lists[category].splice(idx, 1);
+        } else {
+            lists[category].push(symbol);
+        }
+        this._saveState('watchlist_categories', lists);
+        window.dispatchEvent(new CustomEvent('geny_watchlist_updated'));
+        return lists[category];
+    },
+
+    inWatchlist(symbol, category = 'My Watchlist') {
+        const list = this.getWatchlist(category);
+        return list.includes(symbol);
+    },
+
+    // 6. Price Alerts
     getAlerts() {
-        return this._loadState('alerts', []);
+        return this._loadState('alerts', [
+            { id: 'ALT-1', symbol: 'TCS', targetPrice: 4050.00, type: 'above', active: true, createdAt: new Date().toISOString() },
+            { id: 'ALT-2', symbol: 'RELIANCE', targetPrice: 2680.00, type: 'below', active: true, createdAt: new Date().toISOString() }
+        ]);
     },
 
-    addAlert(symbol, targetPrice, type) {
+    addAlert(symbol, targetPrice, type = 'above') {
         const alerts = this.getAlerts();
         const alert = {
             id: 'ALT-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
             symbol,
             targetPrice: parseFloat(targetPrice),
-            type, // 'above' or 'below'
+            type,
             active: true,
             createdAt: new Date().toISOString()
         };
-        alerts.push(alert);
+        alerts.unshift(alert);
         this._saveState('alerts', alerts);
+        window.dispatchEvent(new CustomEvent('geny_alerts_updated'));
         return alert;
     },
 
     removeAlert(id) {
-        const alerts = this.getAlerts();
-        const filtered = alerts.filter(a => a.id !== id);
-        this._saveState('alerts', filtered);
+        const alerts = this.getAlerts().filter(a => a.id !== id);
+        this._saveState('alerts', alerts);
+        window.dispatchEvent(new CustomEvent('geny_alerts_updated'));
     },
 
-    // Resetting Game Data
-    resetAll() {
-        this._saveState('wallet', this.DEFAULT_CASH);
-        this._saveState('holdings', {});
-        this._saveState('transactions', []);
-        this._saveState('alerts', []);
-        // Reset Watchlist to defaults
-        this._saveState('watchlist', ['RELIANCE', 'TCS', 'INFOSYS', 'TSLA', 'AAPL']);
-    },
-
-    // Helper to calculate total portfolio value (requires live simulator prices)
-    calculateTotalPortfolioValue(livePrices) {
-        const wallet = this.getWallet();
-        const holdings = this.getHoldings();
-        let holdingsValue = 0;
-        
-        for (const [symbol, details] of Object.entries(holdings)) {
-            const currentPrice = livePrices[symbol] ? livePrices[symbol].price : details.avgBuyPrice;
-            holdingsValue += details.quantity * currentPrice;
-        }
-        
-        return {
-            wallet,
-            holdingsValue,
-            totalValue: wallet + holdingsValue
-        };
-    },
-
-    // Simulated Pending/Limit Orders State
-    getPendingOrders() {
-        return this._loadState('pending_orders', []);
-    },
-
-    savePendingOrders(orders) {
-        this._saveState('pending_orders', orders);
-    },
-
-    addPendingOrder(type, symbol, quantity, price, limitPrice) {
-        const orders = this.getPendingOrders();
-        const order = {
-            id: 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-            timestamp: new Date().toISOString(),
-            type, // 'BUY' or 'SELL'
-            symbol,
-            quantity: parseInt(quantity),
-            price: parseFloat(price), // Current price when order placed
-            limitPrice: parseFloat(limitPrice), // Limit execution price
-            status: 'PENDING'
-        };
-        orders.unshift(order);
-        this.savePendingOrders(orders);
-        return order;
-    },
-
-    getCancelledOrders() {
-        return this._loadState('cancelled_orders', []);
-    },
-
-    saveCancelledOrders(orders) {
-        this._saveState('cancelled_orders', orders);
-    },
-
-    cancelPendingOrder(orderId) {
-        const pending = this.getPendingOrders();
-        const orderIndex = pending.findIndex(o => o.id === orderId);
-        if (orderIndex > -1) {
-            const order = pending[orderIndex];
-            order.status = 'CANCELLED';
-            order.cancelledAt = new Date().toISOString();
-            
-            // Remove from pending
-            pending.splice(orderIndex, 1);
-            this.savePendingOrders(pending);
-
-            // Add to cancelled list
-            const cancelled = this.getCancelledOrders();
-            cancelled.unshift(order);
-            this.saveCancelledOrders(cancelled);
-            return order;
-        }
-        return null;
-    },
-
-    // Gamification & XP System
+    // 7. Learning Progress, DNA & Gamification
     getGamification() {
         return this._loadState('gamification', {
-            xp: 350,
-            level: 2,
-            streak: 3,
-            badges: ['First Trade', 'Risk Guarded', 'Quiz Pioneer']
+            xp: 480,
+            level: 3,
+            streak: 7,
+            lastActivityDate: new Date().toISOString().slice(0, 10),
+            badges: ['First Trade', '5% Risk Master', 'Quiz Champion', 'Journal Keeper']
         });
     },
 
@@ -251,67 +313,91 @@ const GenYState = {
         data.level = Math.floor(data.xp / 200) + 1;
         if (badgeName && !data.badges.includes(badgeName)) {
             data.badges.push(badgeName);
+            if (typeof GenYSimulator !== 'undefined') {
+                GenYSimulator.addNotification(`🏆 Achievement Unlocked: "${badgeName}" (+${points} XP)`, 'success', 'ACHIEVEMENT');
+            }
         }
         this._saveState('gamification', data);
         window.dispatchEvent(new CustomEvent('geny_xp_updated', { detail: data }));
         return data;
     },
 
-    // Onboarding & AI Learning Path State
-    getOnboarding() {
-        return this._loadState('onboarding', {
-            completed: false,
-            level: 'beginner',
-            goal: 'basics',
-            sectors: ['IT & Tech'],
-            style: 'videos',
-            learningPath: null
+    // Investor Learning DNA (tracks percentage mastery across 6 pillars)
+    getInvestorDNA() {
+        return this._loadState('investor_dna', {
+            fundamentals: 78,
+            technicals: 84,
+            riskManagement: 92,
+            portfolioManagement: 74,
+            marketKnowledge: 80,
+            tradingPsychology: 70
         });
     },
 
-    saveOnboarding(data) {
-        // Generate AI Learning Path based on user choices
-        const levelName = data.level.charAt(0).toUpperCase() + data.level.slice(1);
-        const path = {
-            title: `AI Personalized ${levelName} Roadmap`,
-            generatedAt: new Date().toISOString(),
-            currentWeek: 1,
-            weeks: [
-                {
-                    week: 1,
-                    title: "Week 1 — Stock Market Basics & Terminology",
-                    desc: "Master equity shares, LTP, market cap, and order types.",
-                    status: "in-progress"
-                },
-                {
-                    week: 2,
-                    title: "Week 2 — Fundamental Valuation & P/E Ratios",
-                    desc: "Analyze balance sheets, earnings reports, and valuation metrics.",
-                    status: "locked"
-                },
-                {
-                    week: 3,
-                    title: "Week 3 — Technical Analysis & Candlestick Indicators",
-                    desc: "Study MACD, RSI, support/resistance levels, and volume.",
-                    status: "locked"
-                },
-                {
-                    week: 4,
-                    title: "Week 4 — Paper Trading & 5% Risk Engine Mastery",
-                    desc: "Execute simulated orders, manage portfolio concentration, and prevent capital drawdown.",
-                    status: "locked"
-                }
-            ]
-        };
+    updateInvestorDNA(pillar, scoreDelta) {
+        const dna = this.getInvestorDNA();
+        if (dna[pillar] !== undefined) {
+            dna[pillar] = Math.max(10, Math.min(100, dna[pillar] + scoreDelta));
+            this._saveState('investor_dna', dna);
+            window.dispatchEvent(new CustomEvent('geny_dna_updated', { detail: dna }));
+        }
+        return dna;
+    },
 
-        data.learningPath = path;
-        data.completed = true;
-        this._saveState('onboarding', data);
-        return data;
+    // Completed Lessons & Quizzes
+    getCompletedLessons() {
+        return this._loadState('completed_lessons', [
+            'basics-market-intro',
+            'basics-order-types',
+            'risk-5percent-rule',
+            'technicals-rsi',
+            'fundamentals-pe-ratio'
+        ]);
+    },
+
+    markLessonComplete(lessonId, quizScore = 100) {
+        const completed = this.getCompletedLessons();
+        if (!completed.includes(lessonId)) {
+            completed.push(lessonId);
+            this._saveState('completed_lessons', completed);
+            this.addXP(50, 'Curriculum Explorer');
+        }
+        window.dispatchEvent(new CustomEvent('geny_learning_updated'));
+        return completed;
+    },
+
+    // User Settings & Preferences
+    getSettings() {
+        return this._loadState('settings', {
+            currency: 'INR', // 'INR' or 'USD'
+            defaultMarket: 'NSE', // 'NSE' or 'NASDAQ'
+            riskLimitPercent: 5, // 5%, 7%, 10%
+            riskTolerance: 'Protected (5% Rule)',
+            theme: 'dark',
+            soundAlerts: true,
+            pushNotifications: true,
+            chartDefaultType: 'candlestick'
+        });
+    },
+
+    saveSettings(settings) {
+        this._saveState('settings', settings);
+        window.dispatchEvent(new CustomEvent('geny_settings_updated', { detail: settings }));
+    },
+
+    // Reset everything to pristine initial learning state
+    resetAccountData() {
+        this._saveState('wallet', this.DEFAULT_CASH);
+        this._saveState('holdings', {});
+        this._saveState('transactions', []);
+        this._saveState('pending_orders', []);
+        this._saveState('alerts', []);
+        this._saveState('notifications', []);
+        window.dispatchEvent(new CustomEvent('geny_portfolio_updated'));
     }
 };
 
-// Auto check auth on load
+// Global Initialization
 document.addEventListener('DOMContentLoaded', () => {
     GenYState.checkAuth();
 });

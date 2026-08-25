@@ -1,28 +1,34 @@
-// GenY Smart Risk Engine & Calculators
+// GenY Smart 5% Risk Engine & Portfolio Analytics
+// Implements mandatory 5% single-trade boundary protection and HHI concentration analysis
 
 const GenYRiskEngine = {
-    // 5% Risk Engine validation check
+    // 1. Mandatory 5% Single Trade Boundary Validation
     checkTradeRisk(symbol, quantity, price) {
-        const livePrices = GenYSimulator.getPrices();
-        const portfolioStats = GenYState.calculateTotalPortfolioValue(livePrices);
-        const totalPortfolioValue = portfolioStats.totalValue;
+        const livePrices = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getPrices() : {};
+        const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+        const totalPortfolioValue = stats.totalValue;
 
         const tradeValue = quantity * price;
-        const limitPercent = 0.05; // 5% Rule
+        const limitPercent = (GenYState.getSettings().riskLimitPercent || 5) / 100;
         const maxRiskLimit = totalPortfolioValue * limitPercent;
-
-        const riskPercentage = (tradeValue / totalPortfolioValue) * 100;
+        const riskPercentage = totalPortfolioValue > 0 ? (tradeValue / totalPortfolioValue) * 100 : 100;
 
         if (tradeValue > maxRiskLimit) {
             const maxAllowedQty = Math.floor(maxRiskLimit / price);
+            const excessAmount = tradeValue - maxRiskLimit;
             return {
                 allowed: false,
-                reason: `This trade risks ${riskPercentage.toFixed(2)}% of your portfolio, exceeding the mandatory 5% Risk Engine limit.`,
+                reason: `Trade value (₹${tradeValue.toLocaleString('en-IN', {minimumFractionDigits: 2})}) allocates ${riskPercentage.toFixed(1)}% of your capital, breaching the mandatory 5% Risk Engine limit (₹${maxRiskLimit.toLocaleString('en-IN', {minimumFractionDigits: 2})}).`,
                 tradeValue,
                 maxRiskLimit,
                 maxAllowedQty,
                 riskPercentage,
-                portfolioValue: totalPortfolioValue
+                excessAmount,
+                portfolioValue: totalPortfolioValue,
+                lessonRecommendation: {
+                    title: "Position Sizing & Capital Preservation",
+                    url: "learning.html?lesson=risk-5percent-rule"
+                }
             };
         }
 
@@ -31,188 +37,110 @@ const GenYRiskEngine = {
             tradeValue,
             maxRiskLimit,
             riskPercentage,
-            portfolioValue: totalPortfolioValue
+            portfolioValue: totalPortfolioValue,
+            remainingLimitAfterTrade: maxRiskLimit - tradeValue
         };
     },
 
-    // Evaluates portfolio state to compute diversification & risk advice
+    // 2. Comprehensive Portfolio Risk Assessment
     calculatePortfolioRiskMetrics() {
-        const livePrices = GenYSimulator.getPrices();
+        const livePrices = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getPrices() : {};
         const holdings = GenYState.getHoldings();
-        const portfolioStats = GenYState.calculateTotalPortfolioValue(livePrices);
-        const totalValue = portfolioStats.totalValue;
-        
-        let totalHoldingsValue = portfolioStats.holdingsValue;
+        const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+        const totalValue = stats.totalValue;
+        const totalHoldingsValue = stats.holdingsValue;
+
         if (totalHoldingsValue === 0) {
             return {
-                diversificationScore: 100, // starting state
-                concentrationRisk: 'Low (All Cash)',
+                diversificationScore: 100,
+                concentrationRisk: 'Low (100% Cash Buffer)',
                 volatilityScore: 'Low',
-                sectorAllocation: {},
-                advice: 'You are currently holding 100% Cash. Ready to build a diversified portfolio! Remember the 5% rule before placing orders.'
+                largestPosition: { symbol: 'CASH', percent: 100 },
+                sectorAllocation: { 'Cash': 100 },
+                hhi: 0,
+                fivePercentRuleStatus: 'Optimal Compliance',
+                advice: 'Your portfolio is currently 100% liquid cash. Ready to build a disciplined, diversified portfolio using the 5% Risk Rule!'
             };
         }
 
         const sectorAllocation = {};
         const stockWeights = [];
         let totalVolatilityWeight = 0;
+        let largestStock = { symbol: 'None', percent: 0 };
 
         for (const [symbol, details] of Object.entries(holdings)) {
-            const priceInfo = livePrices[symbol] || { price: details.avgBuyPrice, sector: 'Unknown', vol: 0.15 };
-            const currentVal = details.quantity * priceInfo.price;
-            const weight = currentVal / totalValue;
+            if (!details || details.quantity <= 0) continue;
+            const quote = (livePrices && livePrices[symbol]) ? livePrices[symbol] : (typeof GenYSimulator !== 'undefined' ? GenYSimulator.getStock(symbol) : null);
+            const currentPrice = quote ? quote.price : details.avgBuyPrice;
+            const posValue = details.quantity * currentPrice;
+            const weight = (posValue / totalValue) * 100;
 
-            // Group by sector
-            const sector = priceInfo.sector || 'Other';
-            sectorAllocation[sector] = (sectorAllocation[sector] || 0) + currentVal;
+            const sector = quote ? quote.sector : 'Other';
+            sectorAllocation[sector] = (sectorAllocation[sector] || 0) + posValue;
 
             stockWeights.push(weight);
-            totalVolatilityWeight += weight * (priceInfo.vol || 0.15);
+            totalVolatilityWeight += (weight / 100) * (quote ? (quote.vol || 0.15) : 0.15);
+
+            if (weight > largestStock.percent) {
+                largestStock = { symbol, percent: parseFloat(weight.toFixed(1)) };
+            }
         }
 
-        // Sector Allocation percentage
+        // Add cash weight
+        const cashWeight = (stats.wallet / totalValue) * 100;
+        if (cashWeight > 0.5) {
+            sectorAllocation['Cash Balance'] = stats.wallet;
+            stockWeights.push(cashWeight);
+        }
+
+        // Sector percentages
         const sectorAllocationPercentage = {};
         for (const [sector, value] of Object.entries(sectorAllocation)) {
             sectorAllocationPercentage[sector] = parseFloat(((value / totalValue) * 100).toFixed(1));
         }
 
-        // HHI Index calculation (concentration index)
-        // HHI = Sum of squares of asset weights
+        // Herfindahl-Hirschman Index (HHI)
         let hhi = 0;
         stockWeights.forEach(w => {
-            hhi += (w * 100) * (w * 100);
+            hhi += (w * w);
         });
 
-        // HHI value interpretation
-        let concentrationRisk = 'Low';
+        let concentrationRisk = 'Low (Diversified)';
         let divScore = 100;
-        if (hhi > 4000) {
-            concentrationRisk = 'High (Extremely Concentrated)';
-            divScore = Math.max(10, 100 - (hhi / 100));
-        } else if (hhi > 2000) {
-            concentrationRisk = 'Moderate (Moderately Concentrated)';
-            divScore = Math.max(30, 100 - (hhi / 120));
+
+        if (hhi > 3500) {
+            concentrationRisk = 'High (Over-Concentrated)';
+            divScore = Math.max(15, 100 - (hhi / 80));
+        } else if (hhi > 1800) {
+            concentrationRisk = 'Moderate (Balanced)';
+            divScore = Math.max(40, 100 - (hhi / 100));
         } else {
             concentrationRisk = 'Low (Well Diversified)';
-            divScore = 100 - (hhi / 200);
+            divScore = Math.min(100, Math.max(70, 100 - (hhi / 150)));
         }
 
-        // Volatility score interpretation
         let volatilityScore = 'Low';
-        if (totalVolatilityWeight > 0.25) {
-            volatilityScore = 'High';
-        } else if (totalVolatilityWeight > 0.15) {
-            volatilityScore = 'Medium';
-        }
+        if (totalVolatilityWeight > 0.25) volatilityScore = 'High';
+        else if (totalVolatilityWeight > 0.14) volatilityScore = 'Moderate';
 
-        // Generate advice based on metrics
-        let advice = 'Your portfolio risk profile looks healthy. Keep tracking!';
-        const maxSector = Object.entries(sectorAllocationPercentage).sort((a,b) => b[1]-a[1])[0];
-        
-        if (maxSector && maxSector[1] > 40) {
-            advice = `You have high exposure (${maxSector[1]}%) in the ${maxSector[0]} sector. Consider diversifying into other sectors to spread risk.`;
-        } else if (concentrationRisk.includes('High')) {
-            advice = 'Your capital is heavily concentrated in a few stocks. Try using the 5% Rule for new investments to build a wider basket.';
-        } else if (volatilityScore === 'High') {
-            advice = 'Your holdings consist of high-volatility assets (e.g. tech growth stocks/crypto). Consider balancing with low-beta financial or energy stocks.';
+        let advice = 'Your portfolio asset distribution is well balanced across sectors.';
+        const maxSector = Object.entries(sectorAllocationPercentage).filter(e => e[0] !== 'Cash Balance').sort((a,b) => b[1]-a[1])[0];
+
+        if (maxSector && maxSector[1] > 35) {
+            advice = `High exposure (${maxSector[1]}%) in ${maxSector[0]}. Consider balancing into other sectors like Banking or Energy.`;
+        } else if (largestStock.percent > 20) {
+            advice = `Largest holding ${largestStock.symbol} occupies ${largestStock.percent}% of portfolio. Trim to keep under 15% for optimal risk containment.`;
         }
 
         return {
             diversificationScore: Math.round(divScore),
             concentrationRisk,
             volatilityScore,
+            largestPosition: largestStock,
             sectorAllocation: sectorAllocationPercentage,
+            hhi: Math.round(hhi),
+            fivePercentRuleStatus: largestStock.percent > 15 ? 'Needs Attention' : 'Protected',
             advice
-        };
-    },
-
-    // Computes projected portfolio risk metrics *if* this trade is executed
-    calculateProjectedRiskMetrics(symbol, quantity, price, action = 'BUY') {
-        const livePrices = GenYSimulator.getPrices();
-        const holdings = JSON.parse(JSON.stringify(GenYState.getHoldings()));
-        
-        // Clone state and apply the hypothetical order
-        if (action === 'SELL') {
-            if (holdings[symbol]) {
-                holdings[symbol].quantity = Math.max(0, holdings[symbol].quantity - quantity);
-                if (holdings[symbol].quantity === 0) {
-                    delete holdings[symbol];
-                }
-            }
-        } else {
-            if (!holdings[symbol]) {
-                holdings[symbol] = { symbol, quantity: 0, avgBuyPrice: 0 };
-            }
-            holdings[symbol].quantity += quantity;
-            holdings[symbol].avgBuyPrice = price;
-        }
-
-        const wallet = GenYState.getWallet();
-        const totalValue = wallet + Object.entries(holdings).reduce((sum, [sym, details]) => {
-            const currentPrice = livePrices[sym] ? livePrices[sym].price : details.avgBuyPrice;
-            return sum + (details.quantity * currentPrice);
-        }, 0);
-
-        if (totalValue === 0) {
-            return {
-                diversificationScore: 100,
-                concentrationRisk: 'Low',
-                volatilityScore: 'Low',
-                sectorAllocation: {}
-            };
-        }
-
-        const sectorAllocation = {};
-        const stockWeights = [];
-        let totalVolatilityWeight = 0;
-
-        for (const [sym, details] of Object.entries(holdings)) {
-            const priceInfo = livePrices[sym] || { price: details.avgBuyPrice, sector: 'Unknown', vol: 0.15 };
-            const currentVal = details.quantity * priceInfo.price;
-            const weight = currentVal / totalValue;
-
-            const sector = priceInfo.sector || 'Other';
-            sectorAllocation[sector] = (sectorAllocation[sector] || 0) + currentVal;
-
-            stockWeights.push(weight);
-            totalVolatilityWeight += weight * (priceInfo.vol || 0.15);
-        }
-
-        const sectorAllocationPercentage = {};
-        for (const [sector, value] of Object.entries(sectorAllocation)) {
-            sectorAllocationPercentage[sector] = parseFloat(((value / totalValue) * 100).toFixed(1));
-        }
-
-        let hhi = 0;
-        stockWeights.forEach(w => {
-            hhi += (w * 100) * (w * 100);
-        });
-
-        let concentrationRisk = 'Low';
-        let divScore = 100;
-        if (hhi > 4000) {
-            concentrationRisk = 'High (Extremely Concentrated)';
-            divScore = Math.max(10, 100 - (hhi / 100));
-        } else if (hhi > 2000) {
-            concentrationRisk = 'Moderate (Moderately Concentrated)';
-            divScore = Math.max(30, 100 - (hhi / 120));
-        } else {
-            concentrationRisk = 'Low (Well Diversified)';
-            divScore = 100 - (hhi / 200);
-        }
-
-        let volatilityScore = 'Low';
-        if (totalVolatilityWeight > 0.25) {
-            volatilityScore = 'High';
-        } else if (totalVolatilityWeight > 0.15) {
-            volatilityScore = 'Medium';
-        }
-
-        return {
-            diversificationScore: Math.round(divScore),
-            concentrationRisk,
-            volatilityScore,
-            sectorAllocation: sectorAllocationPercentage
         };
     }
 };

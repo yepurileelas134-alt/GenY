@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email — GenY Terminal</title>
+    <meta name="description" content="Verify your email address to access your GenY stock learning account.">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #2e1065 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .verify-card {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 460px;
+            padding: 40px 32px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .verify-icon-box {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.15), rgba(236, 72, 153, 0.15));
+            color: #7c3aed;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 20px;
+            border: 2px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .verify-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .verify-desc {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .email-badge {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #7c3aed;
+            margin-bottom: 24px;
+            word-break: break-all;
+        }
+
+        .btn-action-primary {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .btn-action-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-action-secondary {
+            width: 100%;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-action-secondary:hover {
+            background: #f8fafc;
+            border-color: #7c3aed;
+            color: #7c3aed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="verify-card">
+    <div class="verify-icon-box">
+        <i class="fa-regular fa-paper-plane"></i>
+    </div>
+
+    <h2 class="verify-title">Verify Your Email ✉️</h2>
+    <p class="verify-desc">We've sent a verification link to your email address. Please click the link to activate your GenY account.</p>
+
+    <div class="email-badge" id="target-email-display">
+        yepuri.leela.s.134@kalvium.community
+    </div>
+
+    <button class="btn-action-primary" onclick="confirmVerification()">
+        <i class="fa-solid fa-circle-check"></i> I've Verified My Email — Continue
+    </button>
+
+    <button class="btn-action-secondary" id="btn-resend" onclick="resendVerificationLink()">
+        <i class="fa-solid fa-rotate"></i> Resend Verification Email
+    </button>
+
+    <div style="margin-top: 20px; font-size: 13px;">
+        <a href="login.html" style="color: #64748b; text-decoration: none; font-weight: 700;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Login
+        </a>
+    </div>
+</div>
+
+<script src="../assets/js/state.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const email = urlParams.get('email') || (GenYState.getUser() ? GenYState.getUser().email : 'user@geny.com');
+        document.getElementById('target-email-display').innerText = email;
+    });
+
+    function confirmVerification() {
+        GenYAuth.showToast("Email verified successfully! Redirecting to Dashboard...", "success");
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 1200);
+    }
+
+    function resendVerificationLink() {
+        const btn = document.getElementById('btn-resend');
+        btn.disabled = true;
+        btn.innerText = "Resending link...";
+
+        setTimeout(() => {
+            GenYAuth.showToast("A new verification link has been sent to your email.", "info");
+            let count = 30;
+            const timer = setInterval(() => {
+                btn.innerText = `Resend available in ${count}s`;
+                count--;
+                if (count < 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Resend Verification Email';
+                }
+            }, 1000);
+        }, 800);
+    }
+</script>
+</body>
+</html>

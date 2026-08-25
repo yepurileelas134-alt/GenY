@@ -1,622 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var user = localStorage.getItem('geny_user');
+                if (!user) {
+                    document.documentElement.style.display = 'none';
+                    window.location.replace('login.html');
+                }
+            } catch(e) {}
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenY — Settings Console</title>
-    <link rel="stylesheet" href="../assets/css/style.css?v=4">
+    <title>GenY — Preferences & Platform Settings</title>
+    <meta name="description" content="GenY Settings — Currency preferences, risk engine sensitivity threshold, default market, and virtual account reset.">
+    
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .settings-layout {
-            max-width: 680px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-        .config-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 0;
-            border-bottom: 1px solid var(--card-border);
-        }
-        .config-row:last-child {
-            border-bottom: none;
-        }
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 44px;
-            height: 24px;
-        }
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: rgba(15, 23, 42, 0.15);
-            transition: .3s;
-            border-radius: 24px;
-            border: 1px solid var(--card-border);
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 16px;
-            width: 16px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .3s;
-            border-radius: 50%;
-        }
-        input:checked + .slider {
-            background-color: var(--color-accent);
-        }
-        input:checked + .slider:before {
-            transform: translateX(20px);
-        }
-        /* Avatar Palette Swatches */
-        .color-swatch {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-        .color-swatch:hover, .color-swatch.active {
-            transform: scale(1.15);
-            border-color: white;
-            box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
-        }
-        /* 2FA QR Box */
-        .tfa-box {
-            background: rgba(15, 23, 42, 0.03);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 16px;
-            margin-top: 14px;
-            display: none;
-        }
-        /* Light Theme Overrides */
-        body.light-theme {
-            --bg-primary: #f8fafc;
-            --bg-secondary: #ffffff;
-            --card-bg: rgba(255, 255, 255, 0.85);
-            --card-border: rgba(203, 213, 225, 0.8);
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --text-muted: #64748b;
-        }
-    </style>
 </head>
 <body>
 
     <div class="app-container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-top">
-                <div class="brand">
-                    <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
-                    <div style="display: flex; flex-direction: column; line-height: 1.1;">
-                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">EQUITY</span>
-                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">TERMINAL</span>
-                    </div>
-                </div>
-                <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase;">Terminal V4</div>
-                <div style="font-size: 9px; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;">Institutional Access</div>
+        <!-- Compact 218px Sidebar Navigation -->
+        <aside class="sidebar" id="main-sidebar"></aside>
 
-                <div class="sb-user-card" style="display:none !important;">
-                    <div class="sb-user-top">
-                        <div class="avatar" id="sb-avatar-old">U</div>
-                        <div class="sb-user-info">
-                            <h4 id="sb-name-old" style="margin-bottom:0;">Loading…</h4>
-                        </div>
-                    </div>
-                    <div class="sb-wallet">
-                        <span class="sb-wallet-label">Virtual Cash</span>
-                        <span class="sb-wallet-val" id="sb-cash">₹1,00,000</span>
-                    </div>
-                </div>
-            </div>
+        <main class="main">
+            <!-- Global Top Navigation Bar -->
+            <header class="topbar" id="main-topbar"></header>
 
-            <!-- New Order button -->
-            <button class="new-order-btn" onclick="window.location.href='dashboard.html'">
-                <i class="fa-solid fa-plus"></i> New Order
-            </button>
+            <!-- Global Market Overview Strip -->
+            <div class="global-market-strip" id="global-market-strip"></div>
 
-            <nav class="nav-section">
-                <p class="nav-label">Core Systems</p>
-                <ul class="nav-links">
-                    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i>Dashboard</a></li>
-                    <li><a href="market.html"><i class="fa-solid fa-chart-bar"></i>Market Tracking</a></li>
-                    <li><a href="portfolio.html"><i class="fa-solid fa-briefcase"></i>Portfolio Manager</a></li>
-                    <li><a href="watchlist.html"><i class="fa-solid fa-star"></i>Watchlist &amp; Alerts</a></li>
-                </ul>
-
-                <p class="nav-label">Tools</p>
-                <ul class="nav-links">
-                    <li><a href="ai-assistant.html"><i class="fa-solid fa-robot"></i>AI Assistant <span class="nav-badge" style="margin-left: auto; background: var(--color-down, #ef4444); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;">AI</span></a></li>
-                    <li><a href="learning.html"><i class="fa-solid fa-graduation-cap"></i>Learning Center</a></li>
-                    <li><a href="research.html"><i class="fa-solid fa-magnifying-glass-chart"></i>News &amp; Research</a></li>
-                    <li><a href="social.html"><i class="fa-solid fa-users"></i>Social Feed</a></li>
-                    <li class="active"><a href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a></li>
-                </ul>
-            </nav>
-
-            <div class="sb-footer">
-                <div class="sb-user-profile" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 0 4px;">
-                    <div class="avatar" id="sb-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0;">Y</div>
-                    <div style="min-width: 0; flex-grow: 1;">
-                        <h4 id="sb-name" style="font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; text-align: left;">Yepuri</h4>
-                        <p id="sb-email" style="font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; text-align: left;">user@geny.com</p>
-                    </div>
-                </div>
-                <button class="logout-btn" onclick="GenYState.logoutUser()">
-                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-                </button>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <header class="header-container">
-                <div class="page-title">
-                    <h1>App Settings Desk</h1>
-                    <p>Customize user notifications, modify metadata, and reset practice trading parameters.</p>
-                </div>
-                <div class="notification-bell" onclick="window.location.href='dashboard.html'">
-                    <i class="fa-regular fa-bell"></i>
-                </div>
-            </header>
-
-            <div class="settings-layout">
-                <!-- 1. Profile Management -->
-                <div class="glass-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                        <div>
-                            <h3 style="margin:0;"><i class="fa-solid fa-user-gear" style="color:var(--color-accent);"></i> Profile Management</h3>
-                            <p style="font-size:12px; color:var(--text-muted); margin:2px 0 0 0;">Update account name, email, and avatar styling</p>
-                        </div>
-                        <div class="avatar" id="profile-preview-avatar" style="width:42px; height:42px; font-size:16px; font-weight:800;">Y</div>
-                    </div>
-
-                    <form onsubmit="saveProfileChanges(event)">
-                        <div class="form-group" style="margin-bottom:14px;">
-                            <label for="settings-name">Full Name</label>
-                            <input type="text" id="settings-name" required placeholder="Enter full name">
-                        </div>
-                        <div class="form-group" style="margin-bottom:16px;">
-                            <label for="settings-email">Email Address</label>
-                            <input type="email" id="settings-email" required placeholder="Enter email address">
-                        </div>
-
-                        <!-- Avatar Color Palette Selector -->
-                        <div class="form-group" style="margin-bottom:20px;">
-                            <label>Avatar Color Palette</label>
-                            <div style="display:flex; gap:12px; align-items:center; margin-top:6px;">
-                                <div class="color-swatch active" id="swatch-indigo" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6);" onclick="setAvatarPalette('indigo')"></div>
-                                <div class="color-swatch" id="swatch-emerald" style="background:linear-gradient(135deg,#10b981,#047857);" onclick="setAvatarPalette('emerald')"></div>
-                                <div class="color-swatch" id="swatch-amber" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="setAvatarPalette('amber')"></div>
-                                <div class="color-swatch" id="swatch-crimson" style="background:linear-gradient(135deg,#ef4444,#b91c1c);" onclick="setAvatarPalette('crimson')"></div>
-                                <div class="color-swatch" id="swatch-violet" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);" onclick="setAvatarPalette('violet')"></div>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary">Save Profile Details</button>
-                    </form>
+            <div class="page-container" style="max-width:800px;">
+                
+                <div style="margin-bottom:14px;">
+                    <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;">Preferences & Risk Settings</h1>
+                    <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Customize your simulated trading environment, risk engine guardrails, and display preferences.</p>
                 </div>
 
-                <!-- 2. Security Desk -->
-                <div class="glass-card">
-                    <h3><i class="fa-solid fa-shield-halved" style="color:var(--color-accent);"></i> Security & Authentication</h3>
-                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Manage account password and multi-factor protection</p>
+                <!-- Settings Card Box -->
+                <div class="card-box" style="display:flex; flex-direction:column; gap:16px;">
                     
-                    <!-- Change Password Form -->
-                    <form onsubmit="savePasswordChange(event)" style="margin-bottom:20px; border-bottom:1px solid var(--card-border); padding-bottom:20px;">
-                        <h4 style="font-size:13px; font-weight:700; margin-bottom:12px;">Change Password</h4>
-                        <div class="form-group" style="margin-bottom:12px;">
-                            <label for="pwd-current">Current Password</label>
-                            <input type="password" id="pwd-current" placeholder="••••••••" required>
-                        </div>
-                        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; margin-bottom:14px;">
-                            <div class="form-group" style="margin:0;">
-                                <label for="pwd-new">New Password</label>
-                                <input type="password" id="pwd-new" placeholder="••••••••" required minlength="6">
-                            </div>
-                            <div class="form-group" style="margin:0;">
-                                <label for="pwd-confirm">Confirm New Password</label>
-                                <input type="password" id="pwd-confirm" placeholder="••••••••" required minlength="6">
-                            </div>
-                        </div>
-                        <button type="submit" class="btn btn-secondary" style="padding:6px 14px; font-size:12px;">Update Password</button>
-                    </form>
-
-                    <!-- 2FA Toggle -->
-                    <div class="config-row">
-                        <div>
-                            <strong>Two-Factor Authentication (2FA)</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Protect account with TOTP authenticator code</div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:12px;">
-                            <span id="tfa-status-badge" style="font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:rgba(239,68,68,0.15); color:var(--color-down); border:1px solid rgba(239,68,68,0.3);">DISABLED</span>
-                            <label class="switch">
-                                <input type="checkbox" id="tfa-toggle" onchange="toggle2FA()">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="tfa-box" id="tfa-box">
-                        <div style="display:flex; align-items:center; gap:12px;">
-                            <div style="width:48px; height:48px; background:white; color:black; display:flex; align-items:center; justify-content:center; border-radius:8px; font-size:24px;">
-                                <i class="fa-solid fa-qrcode"></i>
-                            </div>
-                            <div>
-                                <strong style="font-size:13px; display:block;">TOTP Secret Key:</strong>
-                                <code style="font-size:12px; color:var(--color-accent); font-weight:700;">GENY-8934-SEC-2FA</code>
-                                <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Scan with Google Authenticator or Authy to complete setup.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Notification Preferences -->
-                <div class="glass-card">
-                    <h3><i class="fa-regular fa-bell" style="color:var(--color-accent);"></i> Notification Preferences</h3>
-                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Control which alert categories trigger push signals</p>
-                    
-                    <div class="config-row">
-                        <div>
-                            <strong>🎯 Price Target Hit Alerts</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Notify when stocks hit target prices or % thresholds</div>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" checked id="notif-target" onchange="saveNotifPref()">
-                            <span class="slider"></span>
+                    <!-- 1. Risk Engine Sensitivity -->
+                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                        <label style="font-size:12px; font-weight:700; color:var(--text-primary); display:block; margin-bottom:4px;">
+                            <i class="fa-solid fa-shield-halved" style="color:var(--color-profit); margin-right:6px;"></i>5% Risk Engine Sensitivity Threshold
                         </label>
-                    </div>
-
-                    <div class="config-row">
-                        <div>
-                            <strong>⚡ Order Execution Alerts</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Notify on limit order executions and trade fills</div>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" checked id="notif-orders" onchange="saveNotifPref()">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="config-row">
-                        <div>
-                            <strong>📰 Watched Stock News Broadcasts</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Notify when breaking news affects watched tickers</div>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" checked id="notif-news" onchange="saveNotifPref()">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="config-row">
-                        <div>
-                            <strong>🔔 Market Schedule Alerts</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Notify on Indian equity market open and close sessions</div>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" checked id="notif-market" onchange="saveNotifPref()">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="config-row">
-                        <div>
-                            <strong>📅 Economic Event Reminders</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Notify on central bank policies and earnings announcements</div>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" checked id="notif-event" onchange="saveNotifPref()">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- 4. Display Preferences -->
-                <div class="glass-card">
-                    <h3><i class="fa-solid fa-desktop" style="color:var(--color-accent);"></i> Display & UI Preferences</h3>
-                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Customize theme style and currency formatting</p>
-                    
-                    <div class="config-row">
-                        <div>
-                            <strong>Theme Mode</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;" id="theme-status-text">Dark Mode 🌙</div>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" id="theme-toggle" onchange="toggleThemeMode()">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="config-row">
-                        <div>
-                            <strong>Currency Symbol Formatting</strong>
-                            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Select primary display currency</div>
-                        </div>
-                        <select id="currency-select" onchange="changeCurrencySetting()" style="padding:6px 12px; font-size:12px; border-radius:6px; border:1px solid var(--card-border); background:var(--bg-primary); color:var(--text-primary); width:150px;">
-                            <option value="INR">₹ INR (Rupees)</option>
-                            <option value="USD">$ USD (Dollars)</option>
-                            <option value="EUR">€ EUR (Euros)</option>
-                            <option value="GBP">£ GBP (Pounds)</option>
+                        <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Sets the maximum allowable allocation percentage for any single trade. Institutional standard is 5%.</p>
+                        <select id="setting-risk-limit" class="form-input-dense" style="max-width:260px;" onchange="GenYSettingsPage.saveSettings()">
+                            <option value="5">5.0% (Institutional Standard - Recommended)</option>
+                            <option value="7">7.0% (Moderate Risk Tolerant)</option>
+                            <option value="10">10.0% (Aggressive Trading Mode)</option>
                         </select>
                     </div>
+
+                    <!-- 2. Display Currency -->
+                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                        <label style="font-size:12px; font-weight:700; color:var(--text-primary); display:block; margin-bottom:4px;">
+                            <i class="fa-solid fa-indian-rupee-sign" style="color:var(--brand-soft); margin-right:6px;"></i>Primary Portfolio Display Currency
+                        </label>
+                        <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Sets the benchmark currency for your virtual portfolio cash and aggregate P&L.</p>
+                        <select id="setting-currency" class="form-input-dense" style="max-width:260px;" onchange="GenYSettingsPage.saveSettings()">
+                            <option value="INR">INR (₹ — Indian Rupee)</option>
+                            <option value="USD">USD ($ — US Dollar)</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Default Market View -->
+                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                        <label style="font-size:12px; font-weight:700; color:var(--text-primary); display:block; margin-bottom:4px;">
+                            <i class="fa-solid fa-earth-americas" style="color:var(--brand-light); margin-right:6px;"></i>Default Market on Startup
+                        </label>
+                        <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Choose which asset catalog loads first upon entering Market Explorer.</p>
+                        <select id="setting-default-market" class="form-input-dense" style="max-width:260px;" onchange="GenYSettingsPage.saveSettings()">
+                            <option value="NSE">NSE India (Reliance, TCS, INFY, HDFC Bank, etc.)</option>
+                            <option value="US">US Tech (Apple, Tesla, Microsoft, Nvidia, etc.)</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. Virtual Account Reset -->
+                    <div>
+                        <label style="font-size:12px; font-weight:700; color:var(--color-loss); display:block; margin-bottom:4px;">
+                            <i class="fa-solid fa-triangle-exclamation" style="color:var(--color-loss); margin-right:6px;"></i>Reset Virtual Portfolio Data
+                        </label>
+                        <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Reset your virtual cash back to ₹1,00,000, clear all simulated holdings, and start your paper trading journey anew.</p>
+                        <button class="btn-secondary" style="color:var(--color-loss); border-color:rgba(239,68,68,0.4);" onclick="GenYSettingsPage.handleResetAccount()">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Account to ₹1,00,000
+                        </button>
+                    </div>
+
                 </div>
 
-                <!-- 5. Sandbox Portfolio Reset -->
-                <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.25);">
-                    <h3 style="color:var(--color-down);"><i class="fa-solid fa-arrows-rotate"></i> Reset Paper Trading Sandbox</h3>
-                    <p style="font-size:12px; color:var(--text-secondary); margin-bottom:20px; line-height:1.5;">Wipe all active stock holdings, complete transaction logs, price alert limits, and restore virtual wallet balance back to initial ₹1,00,000 sandbox cash. This action is irreversible.</p>
-                    
-                    <button class="btn btn-danger" onclick="triggerResetConfirm()">Reset Practice Capital (₹1,00,000)</button>
-                </div>
-
-                <!-- 6. Account Logout & Session Clear -->
-                <div class="glass-card">
-                    <h3><i class="fa-solid fa-right-from-bracket" style="color:var(--color-down);"></i> Sign Out & Session Clear</h3>
-                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Safely end active session and clear local credentials</p>
-                    
-                    <button class="btn btn-secondary" style="color:var(--color-down); border-color:rgba(239,68,68,0.3);" onclick="triggerLogoutConfirm()">
-                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out Securely
-                    </button>
-                </div>
             </div>
         </main>
-    </div>
-
-    <!-- Reset Confirmation Modal -->
-    <div class="modal-overlay" id="confirm-modal">
-        <div class="modal-content" style="border-color: var(--color-down);">
-            <div class="modal-header">
-                <h3>Confirm Capital Reset</h3>
-                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeConfirmModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body">
-                <p style="font-size:14px; line-height:1.5;">Are you sure you want to reset your practice trading capital? This will delete all assets and transactions in your sandbox account and set your virtual wallet balance back to ₹1,00,000.</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancel</button>
-                <button class="btn btn-danger" onclick="executePortfolioReset()">Wipe Portfolio Data</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Logout Confirmation Modal -->
-    <div class="modal-overlay" id="logout-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Confirm Sign Out</h3>
-                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeLogoutModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body">
-                <p style="font-size:14px; line-height:1.5;">Are you sure you want to sign out of your Equity Terminal session?</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeLogoutModal()">Cancel</button>
-                <button class="btn btn-primary" onclick="executeLogout()">Sign Out</button>
-            </div>
-        </div>
     </div>
 
     <!-- Core Scripts -->
     <script src="../assets/js/state.js"></script>
     <script src="../assets/js/simulator.js"></script>
+    <script src="../assets/js/risk-engine.js"></script>
+    <script src="../assets/js/ai.js"></script>
+    <script src="../assets/js/nav-component.js"></script>
 
-    <!-- Local Controller Script -->
     <script>
-        let currentPalette = 'indigo';
+        const GenYSettingsPage = {
+            init() {
+                const settings = GenYState.getSettings();
+                document.getElementById('setting-risk-limit').value = settings.riskLimitPct || '5';
+                document.getElementById('setting-currency').value = settings.currency || 'INR';
+                document.getElementById('setting-default-market').value = settings.defaultMarket || 'NSE';
+            },
 
-        document.addEventListener('DOMContentLoaded', () => {
-            loadUserProfile();
-            loadSettingsPreferences();
+            saveSettings() {
+                const riskLimitPct = parseInt(document.getElementById('setting-risk-limit').value, 10);
+                const currency = document.getElementById('setting-currency').value;
+                const defaultMarket = document.getElementById('setting-default-market').value;
 
-            // Listen for tick updates to sync wallet
-            window.addEventListener('geny_prices_updated', () => {
-                updateWalletDisplay();
-            });
-        });
+                GenYState.saveSettings({ riskLimitPct, currency, defaultMarket });
+                GenYNav.showToast("✔ Settings saved successfully.", "success");
+            },
 
-        function loadUserProfile() {
-            const user = GenYState.getUser();
-            if (user) {
-                document.getElementById('sb-name').textContent = user.name;
-                document.getElementById('sb-email').textContent = user.email;
-                
-                const initial = user.name.charAt(0).toUpperCase();
-                document.getElementById('sb-avatar').textContent = initial;
-                document.getElementById('profile-preview-avatar').textContent = initial;
-
-                // Fill inputs
-                document.getElementById('settings-name').value = user.name;
-                document.getElementById('settings-email').value = user.email;
-
-                updateWalletDisplay();
+            handleResetAccount() {
+                if (confirm("Are you sure you want to reset your virtual trading account to ₹1,00,000 cash and wipe current positions?")) {
+                    GenYState.resetAccountData();
+                    GenYNav.showToast("Account reset to ₹1,00,000.", "success");
+                }
             }
-        }
+        };
 
-        function loadSettingsPreferences() {
-            // Palette
-            const savedPalette = localStorage.getItem('geny_avatar_palette') || 'indigo';
-            setAvatarPalette(savedPalette, false);
-
-            // 2FA state
-            const tfaActive = localStorage.getItem('geny_2fa_enabled') === 'true';
-            document.getElementById('tfa-toggle').checked = tfaActive;
-            update2FAUI(tfaActive);
-
-            // Theme Mode
-            const isLight = localStorage.getItem('geny_theme_mode') === 'light';
-            document.getElementById('theme-toggle').checked = isLight;
-            applyTheme(isLight);
-
-            // Currency
-            const savedCurr = localStorage.getItem('geny_currency') || 'INR';
-            document.getElementById('currency-select').value = savedCurr;
-        }
-
-        function updateWalletDisplay() {
-            const livePrices = GenYSimulator.getPrices();
-            const stats = GenYState.calculateTotalPortfolioValue(livePrices);
-            const curr = localStorage.getItem('geny_currency') || 'INR';
-            const symbol = curr === 'USD' ? '$' : curr === 'EUR' ? '€' : curr === 'GBP' ? '£' : '₹';
-            document.getElementById('sb-cash').textContent = `${symbol}${stats.wallet.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-        }
-
-        function saveProfileChanges(e) {
-            e.preventDefault();
-            const newName = document.getElementById('settings-name').value.trim();
-            const newEmail = document.getElementById('settings-email').value.trim();
-
-            if (newName && newEmail) {
-                GenYState.loginUser(newName, newEmail);
-                localStorage.setItem('geny_avatar_palette', currentPalette);
-                loadUserProfile();
-                GenYSimulator.addNotification('✅ Profile details updated successfully.', 'success');
-            }
-        }
-
-        function setAvatarPalette(palette, notify = true) {
-            currentPalette = palette;
-            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
-            const activeSwatch = document.getElementById(`swatch-${palette}`);
-            if (activeSwatch) activeSwatch.classList.add('active');
-
-            const gradients = {
-                indigo: 'linear-gradient(135deg,#3b82f6,#8b5cf6)',
-                emerald: 'linear-gradient(135deg,#10b981,#047857)',
-                amber: 'linear-gradient(135deg,#f59e0b,#d97706)',
-                crimson: 'linear-gradient(135deg,#ef4444,#b91c1c)',
-                violet: 'linear-gradient(135deg,#ec4899,#8b5cf6)'
-            };
-
-            const selectedGrad = gradients[palette] || gradients.indigo;
-            document.getElementById('sb-avatar').style.background = selectedGrad;
-            document.getElementById('profile-preview-avatar').style.background = selectedGrad;
-
-            if (notify) {
-                localStorage.setItem('geny_avatar_palette', palette);
-                GenYSimulator.addNotification(`🎨 Avatar palette updated to ${palette.toUpperCase()}`, 'info');
-            }
-        }
-
-        // Security Functions
-        function savePasswordChange(e) {
-            e.preventDefault();
-            const current = document.getElementById('pwd-current').value;
-            const newP = document.getElementById('pwd-new').value;
-            const confP = document.getElementById('pwd-confirm').value;
-
-            if (newP !== confP) {
-                alert('New password and confirm password do not match.');
-                return;
-            }
-
-            document.getElementById('pwd-current').value = '';
-            document.getElementById('pwd-new').value = '';
-            document.getElementById('pwd-confirm').value = '';
-
-            GenYSimulator.addNotification('🔒 Account password updated successfully.', 'success');
-        }
-
-        function toggle2FA() {
-            const checked = document.getElementById('tfa-toggle').checked;
-            localStorage.setItem('geny_2fa_enabled', checked ? 'true' : 'false');
-            update2FAUI(checked);
-            GenYSimulator.addNotification(`🛡️ Two-Factor Authentication set to ${checked ? 'ACTIVE' : 'DISABLED'}`, 'info');
-        }
-
-        function update2FAUI(active) {
-            const badge = document.getElementById('tfa-status-badge');
-            const box = document.getElementById('tfa-box');
-
-            if (active) {
-                badge.textContent = 'ACTIVE';
-                badge.style.background = 'rgba(16,185,129,0.15)';
-                badge.style.color = 'var(--color-up)';
-                badge.style.borderColor = 'rgba(16,185,129,0.3)';
-                box.style.display = 'block';
-            } else {
-                badge.textContent = 'DISABLED';
-                badge.style.background = 'rgba(239,68,68,0.15)';
-                badge.style.color = 'var(--color-down)';
-                badge.style.borderColor = 'rgba(239,68,68,0.3)';
-                box.style.display = 'none';
-            }
-        }
-
-        function saveNotifPref() {
-            GenYSimulator.addNotification('🔔 Notification preferences updated.', 'info');
-        }
-
-        // Theme and Currency
-        function toggleThemeMode() {
-            const isLight = document.getElementById('theme-toggle').checked;
-            localStorage.setItem('geny_theme_mode', isLight ? 'light' : 'dark');
-            applyTheme(isLight);
-            GenYSimulator.addNotification(`🎨 Theme switched to ${isLight ? 'Light ☀️' : 'Dark 🌙'} mode`, 'info');
-        }
-
-        function applyTheme(isLight) {
-            const statusText = document.getElementById('theme-status-text');
-            if (isLight) {
-                document.body.classList.add('light-theme');
-                if (statusText) statusText.textContent = 'Light Mode ☀️';
-            } else {
-                document.body.classList.remove('light-theme');
-                if (statusText) statusText.textContent = 'Dark Mode 🌙';
-            }
-        }
-
-        function changeCurrencySetting() {
-            const val = document.getElementById('currency-select').value;
-            localStorage.setItem('geny_currency', val);
-            updateWalletDisplay();
-            GenYSimulator.addNotification(`💱 Primary currency set to ${val}`, 'info');
-        }
-
-        // Wipe Sandbox logic
-        function triggerResetConfirm() {
-            document.getElementById('confirm-modal').classList.add('active');
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirm-modal').classList.remove('active');
-        }
-
-        function executePortfolioReset() {
-            GenYState.resetAll();
-            closeConfirmModal();
-            loadUserProfile();
-            GenYSimulator.addNotification('🚨 Practice trading sandbox has been reset to initial ₹1,00,000.', 'success');
-        }
-
-        // Logout
-        function triggerLogoutConfirm() {
-            document.getElementById('logout-modal').classList.add('active');
-        }
-
-        function closeLogoutModal() {
-            document.getElementById('logout-modal').classList.remove('active');
-        }
-
-        function executeLogout() {
-            GenYState.logoutUser();
-        }
+        document.addEventListener('DOMContentLoaded', () => GenYSettingsPage.init());
     </script>
 </body>
 </html>

@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
     <script>
-        window.location.href = 'pages/login.html';
+        (function() {
+            var user = localStorage.getItem('geny_user');
+            if (user) {
+                window.location.replace('pages/dashboard.html');
+            } else {
+                window.location.replace('pages/login.html');
+            }
+        })();
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -821,8 +828,8 @@
             </ul>
 
             <div class="nav-cta">
-                <a href="pages/login.html" class="nav-signin">Sign In</a>
-                <a href="pages/login.html" class="btn-gradient-cta">Open Free Account →</a>
+                <a href="pages/login.html?mode=login" class="nav-signin">Sign In</a>
+                <a href="pages/login.html?mode=register" class="btn-gradient-cta">Open Account / Register →</a>
             </div>
         </div>
     </header>
@@ -843,11 +850,11 @@
             </p>
 
             <div class="hero-cta-group">
-                <a href="pages/login.html" class="btn-hero-primary">
-                    <i class="fa-solid fa-rocket"></i> Open Free Account / Login
+                <a href="pages/login.html?mode=login" class="btn-hero-secondary">
+                    <i class="fa-solid fa-lock"></i> Sign In
                 </a>
-                <a href="pages/dashboard.html" class="btn-hero-secondary">
-                    &gt;_ Launch Terminal Sandbox
+                <a href="pages/login.html?mode=register" class="btn-hero-primary">
+                    <i class="fa-solid fa-user-plus"></i> Create Register Account
                 </a>
             </div>
 

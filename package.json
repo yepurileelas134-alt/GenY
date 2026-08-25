@@ -1,11 +1,28 @@
 {
   "name": "geny-stock-market-app",
-  "version": "1.0.0",
-  "description": "AI-Powered Paper Trading Stock Market Application",
-  "main": "index.html",
+  "version": "1.1.0",
+  "description": "Production-Grade AI-Powered Paper Trading Stock Market Terminal",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "db:seed": "node scripts/seed.js",
+    "test": "node tests/api.test.js && node tests/riskEngine.test.js && node tests/marketData.test.js"
+
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.4.1",
+    "pino": "^9.1.0",
+    "pino-http": "^10.1.0",
+    "prom-client": "^15.1.2",
+    "ws": "^8.17.0"
   },
   "devDependencies": {
     "http-server": "^14.1.1"

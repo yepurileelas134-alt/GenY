@@ -1,1017 +1,379 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var user = localStorage.getItem('geny_user');
+                if (!user) {
+                    document.documentElement.style.display = 'none';
+                    window.location.replace('login.html');
+                }
+            } catch(e) {}
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenY — Watchlist & Alerts</title>
-    <link rel="stylesheet" href="../assets/css/style.css?v=4">
+    <title>GenY — Multi-Category Watchlists & Price Alerts</title>
+    <meta name="description" content="GenY Watchlist Desk — Track equities across custom categories and set threshold target price alerts.">
+    
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .watchlist-layout {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 24px;
-        }
-        .watchlist-section {
-            grid-column: span 8;
-        }
-        .alerts-section {
-            grid-column: span 4;
-        }
-        .risk-warning-box {
-            background: rgba(239, 68, 68, 0.08);
-            border: 1px solid rgba(239, 68, 68, 0.25);
-            padding: 12px;
-            border-radius: 10px;
-            color: var(--color-down);
-            font-size: 13px;
-            margin-bottom: 16px;
-            display: none;
-        }
-        .risk-ok-box {
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            padding: 12px;
-            border-radius: 10px;
-            color: var(--color-up);
-            font-size: 13px;
-            margin-bottom: 16px;
-            display: none;
-        }
-        .alert-row {
-            padding: 12px;
-            border: 1px solid var(--card-border);
-            border-radius: 10px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-        }
-        .alert-row.triggered {
-            border-color: var(--color-accent-glow);
-            background: rgba(99, 102, 241, 0.03);
-            opacity: 0.7;
-        }
-        /* Notification Hub Styles */
-        .cat-pill {
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            border: 1px solid var(--card-border);
-            background: transparent;
-            color: var(--text-secondary);
-            transition: all 0.2s;
-            white-space: nowrap;
-        }
-        .cat-pill:hover, .cat-pill.active {
-            background: var(--color-accent);
-            color: white;
-            border-color: var(--color-accent);
-        }
-        .notif-card {
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid var(--card-border);
-            background: rgba(15, 23, 42, 0.02);
-            font-size: 12.5px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .notif-badge {
-            font-size: 10px;
-            font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: inline-block;
-            width: fit-content;
-        }
-        .badge-target { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
-        .badge-order { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .badge-news { background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); }
-        .badge-market { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.3); }
-        .badge-event { background: rgba(236, 72, 153, 0.15); color: #ec4899; border: 1px solid rgba(236, 72, 153, 0.3); }
-    </style>
 </head>
 <body>
 
     <div class="app-container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-top">
-                <div class="brand">
-                    <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
-                    <div style="display: flex; flex-direction: column; line-height: 1.1;">
-                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">EQUITY</span>
-                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">TERMINAL</span>
-                    </div>
-                </div>
-                <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase;">Terminal V4</div>
-                <div style="font-size: 9px; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;">Institutional Access</div>
+        <!-- Compact 218px Sidebar Navigation -->
+        <aside class="sidebar" id="main-sidebar"></aside>
 
-                <div class="sb-user-card" style="display:none !important;">
-                    <div class="sb-user-top">
-                        <div class="avatar" id="sb-avatar-old">U</div>
-                        <div class="sb-user-info">
-                            <h4 id="sb-name-old" style="margin-bottom:0;">Loading…</h4>
-                        </div>
-                    </div>
-                    <div class="sb-wallet">
-                        <span class="sb-wallet-label">Virtual Cash</span>
-                        <span class="sb-wallet-val" id="sb-cash">₹1,00,000</span>
-                    </div>
-                </div>
-            </div>
+        <main class="main">
+            <!-- Global Top Navigation Bar -->
+            <header class="topbar" id="main-topbar"></header>
 
-            <!-- New Order button -->
-            <button class="new-order-btn" onclick="window.location.href='dashboard.html'">
-                <i class="fa-solid fa-plus"></i> New Order
-            </button>
+            <!-- Global Market Overview Strip -->
+            <div class="global-market-strip" id="global-market-strip"></div>
 
-            <nav class="nav-section">
-                <p class="nav-label">Core Systems</p>
-                <ul class="nav-links">
-                    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i>Dashboard</a></li>
-                    <li><a href="market.html"><i class="fa-solid fa-chart-bar"></i>Market Tracking</a></li>
-                    <li><a href="portfolio.html"><i class="fa-solid fa-briefcase"></i>Portfolio Manager</a></li>
-                    <li class="active"><a href="watchlist.html"><i class="fa-solid fa-star"></i>Watchlist &amp; Alerts</a></li>
-                </ul>
-
-                <p class="nav-label">Tools</p>
-                <ul class="nav-links">
-                    <li><a href="ai-assistant.html"><i class="fa-solid fa-robot"></i>AI Assistant <span class="nav-badge" style="margin-left: auto; background: var(--color-down, #ef4444); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;">AI</span></a></li>
-                    <li><a href="learning.html"><i class="fa-solid fa-graduation-cap"></i>Learning Center</a></li>
-                    <li><a href="research.html"><i class="fa-solid fa-magnifying-glass-chart"></i>News &amp; Research</a></li>
-                    <li><a href="social.html"><i class="fa-solid fa-users"></i>Social Feed</a></li>
-                    <li><a href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a></li>
-                </ul>
-            </nav>
-
-            <div class="sb-footer">
-                <div class="sb-user-profile" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 0 4px;">
-                    <div class="avatar" id="sb-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0;">Y</div>
-                    <div style="min-width: 0; flex-grow: 1;">
-                        <h4 id="sb-name" style="font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; text-align: left;">Yepuri</h4>
-                        <p id="sb-email" style="font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; text-align: left;">user@geny.com</p>
-                    </div>
-                </div>
-                <button class="logout-btn" onclick="GenYState.logoutUser()">
-                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-                </button>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <header class="header-container">
-                <div class="page-title">
-                    <h1>My Watchlist & Alerts</h1>
-                    <p>Monitor your favorite assets and configure price threshold alarms.</p>
-                </div>
-                <div class="notification-bell" onclick="window.location.href='dashboard.html'">
-                    <i class="fa-regular fa-bell"></i>
-                </div>
-            </header>
-
-            <div class="watchlist-layout">
-                <!-- Watchlist Table Section -->
-                <div class="glass-card watchlist-section">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
-                        <div>
-                            <h3 style="margin:0;">Watched Assets</h3>
-                            <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Real-time price feed and quick operations</p>
-                        </div>
-                        
-                        <!-- Add Stock ⭐ Quick Selector -->
-                        <div style="display:flex; gap:8px; align-items:center;">
-                            <select id="quick-add-stock" style="padding:6px 12px; font-size:12px; border-radius:6px; border:1px solid var(--card-border); background:var(--bg-primary); color:var(--text-primary); width:160px;">
-                                <option value="">Select stock to watch...</option>
-                            </select>
-                            <button class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="addStockToWatchlistFromDropdown()"><i class="fa-solid fa-star"></i> Add ⭐</button>
-                        </div>
-                    </div>
-                    
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Symbol</th>
-                                    <th>Company Name</th>
-                                    <th>Sector</th>
-                                    <th>Live Price</th>
-                                    <th>24h Change</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="watchlist-tbody">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Price Alert Engine Section -->
-                <div class="glass-card alerts-section">
-                    <h3>Configure Price & % Alert</h3>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Trigger instant push signals on price target or % move</p>
-                    
-                    <form onsubmit="createNewAlert(event)" style="margin-bottom: 24px;">
-                        <div class="form-group">
-                            <label for="alert-stock">Stock Symbol</label>
-                            <select id="alert-stock" required>
-                                <!-- Loaded dynamically -->
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="alert-mode">Alert Parameter</label>
-                            <select id="alert-mode" onchange="toggleAlertModeInput()" required>
-                                <option value="price">Target Price (₹)</option>
-                                <option value="percent">Daily % Change Threshold (%)</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="alert-condition" id="alert-condition-label">Trigger Condition</label>
-                            <select id="alert-condition" required>
-                                <option value="above">Price rises above (≥)</option>
-                                <option value="below">Price drops below (≤)</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="alert-price" id="alert-value-label">Target Price (₹)</label>
-                            <input type="number" id="alert-price" step="0.01" required placeholder="Enter target value">
-                        </div>
-
-                        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Alarm Trigger</button>
-                    </form>
-
-                    <h4 style="margin-bottom: 12px;">Active Threshold Monitors</h4>
-                    <div id="alerts-list-container" style="max-height: 250px; overflow-y: auto;">
-                        <!-- Alerts list loaded dynamically -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- Push Notification Hub Section (Flowchart Alert Types) -->
-            <div class="glass-card" style="margin-top: 24px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div class="page-container">
+                
+                <!-- Header -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
                     <div>
-                        <h3 style="margin:0;"><i class="fa-regular fa-bell" style="color:var(--color-accent);"></i> Push Notification Hub 🔔</h3>
-                        <p style="font-size: 12px; color: var(--text-muted); margin: 2px 0 0 0;">Filter live push signals by Alert Type category</p>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;">Watchlists & Price Alerts</h1>
+                            <span class="card-tag tag-live" id="wl-total-count">4 Watchlists</span>
+                        </div>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Organize target assets by strategy and set automated breakout price target notifications.</p>
                     </div>
 
-                    <!-- Test Trigger Actions -->
-                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px;" onclick="GenYSimulator.triggerMarketOpenCloseAlert('OPEN')">🔔 Simulate Market Open</button>
-                        <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px;" onclick="GenYSimulator.triggerMarketOpenCloseAlert('CLOSE')">🔔 Simulate Market Close</button>
-                        <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px;" onclick="GenYSimulator.triggerEconomicEventReminder()">📅 Economic Event Reminder</button>
-                        <button class="btn btn-secondary" style="font-size:11px; padding:5px 10px; color:var(--color-down);" onclick="GenYSimulator.clearNotifications()"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+                    <div class="page-tabs" style="margin-bottom:0;">
+                        <button class="page-tab-btn active" id="tab-btn-wl" onclick="GenYWatchlistPage.switchTab('watchlists')"><i class="fa-solid fa-bookmark"></i> Watchlists</button>
+                        <button class="page-tab-btn" id="tab-btn-alerts" onclick="GenYWatchlistPage.switchTab('alerts')"><i class="fa-solid fa-bell"></i> Price Target Alerts</button>
                     </div>
                 </div>
 
-                <!-- Category Filter Pills -->
-                <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:16px;">
-                    <button class="cat-pill active" id="pill-ALL" onclick="setNotifCategoryFilter('ALL')">All Notifications</button>
-                    <button class="cat-pill" id="pill-PRICE_TARGET" onclick="setNotifCategoryFilter('PRICE_TARGET')">🎯 Price Target Reached</button>
-                    <button class="cat-pill" id="pill-ORDER_EXECUTION" onclick="setNotifCategoryFilter('ORDER_EXECUTION')">⚡ Order Executed</button>
-                    <button class="cat-pill" id="pill-WATCHED_NEWS" onclick="setNotifCategoryFilter('WATCHED_NEWS')">📰 Watched Stock News</button>
-                    <button class="cat-pill" id="pill-MARKET_SCHEDULE" onclick="setNotifCategoryFilter('MARKET_SCHEDULE')">🔔 Market Open/Close</button>
-                    <button class="cat-pill" id="pill-ECONOMIC_EVENT" onclick="setNotifCategoryFilter('ECONOMIC_EVENT')">📅 Economic Event Reminder</button>
+                <!-- ==========================================================
+                     TAB 1: WATCHLISTS
+                     ========================================================== -->
+                <div id="view-wl-lists">
+                    
+                    <!-- Category Switcher Bar -->
+                    <div class="card-box" style="margin-bottom:14px; padding:10px 14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="wl-categories-pills">
+                                <!-- Dynamic category pills -->
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn-primary" onclick="GenYWatchlistPage.promptAddStock()" style="font-size:11px;">
+                                    <i class="fa-solid fa-plus"></i> Add Stock to List
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Watchlist Table -->
+                    <div class="card-box">
+                        <div class="card-head">
+                            <div class="card-title-wrap">
+                                <i class="fa-solid fa-list-check" style="color:var(--brand-soft);"></i>
+                                <div>
+                                    <h3 id="current-wl-title">My Watchlist</h3>
+                                    <p>Live quotes updated from simulated tick provider</p>
+                                </div>
+                            </div>
+                            <span class="card-tag tag-simulated">Real-Time Mock Ticks</span>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table class="table-dense">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Sector</th>
+                                        <th style="text-align:right;">Current Price</th>
+                                        <th style="text-align:right;">24H Return</th>
+                                        <th style="text-align:right;">52W Range</th>
+                                        <th style="text-align:right;">P/E</th>
+                                        <th style="text-align:right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wl-table-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Notification Cards Feed -->
-                <div id="push-notifications-feed" style="display:flex; flex-direction:column; gap:10px; max-height:300px; overflow-y:auto;">
-                    <!-- Loaded dynamically -->
+                <!-- ==========================================================
+                     TAB 2: PRICE TARGET ALERTS
+                     ========================================================== -->
+                <div id="view-wl-alerts" style="display:none;">
+                    <div class="dash-grid-layout">
+                        
+                        <!-- Left 5 Cols: Create Alert -->
+                        <div class="col-5">
+                            <div class="card-box">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-bell" style="color:var(--brand-soft);"></i>
+                                        <div>
+                                            <h3>Create Price Alert</h3>
+                                            <p>Triggers notification when simulated price crosses threshold</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <form onsubmit="GenYWatchlistPage.handleCreateAlert(event)">
+                                    <div style="margin-bottom:10px;">
+                                        <label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Asset</label>
+                                        <select id="alert-symbol-select" class="form-input-dense" style="font-weight:700;">
+                                            <!-- Populated -->
+                                        </select>
+                                    </div>
+
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                                        <div>
+                                            <label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Condition</label>
+                                            <select id="alert-condition" class="form-input-dense">
+                                                <option value="ABOVE">Price Goes Above (&gt;=)</option>
+                                                <option value="BELOW">Price Drops Below (&lt;=)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Target Price (₹)</label>
+                                            <input type="number" id="alert-target-price" class="form-input-dense" step="0.05" required placeholder="e.g. 2800">
+                                        </div>
+                                    </div>
+
+                                    <div style="margin-bottom:12px;">
+                                        <label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Alert Note / Trigger Reason</label>
+                                        <input type="text" id="alert-note" class="form-input-dense" placeholder="e.g. Breakout above 52W resistance level">
+                                    </div>
+
+                                    <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+                                        <i class="fa-solid fa-plus"></i> Set Price Alert
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Right 7 Cols: Active Alerts List -->
+                        <div class="col-7">
+                            <div class="card-box">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-list-check" style="color:var(--brand-soft);"></i>
+                                        <div>
+                                            <h3>Active Price Alerts</h3>
+                                            <p>Monitored continuously against tick feed</p>
+                                        </div>
+                                    </div>
+                                    <span class="card-tag tag-live" id="active-alert-count">0 Active</span>
+                                </div>
+
+                                <div id="active-alerts-container" style="max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+                                    <!-- Dynamic -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
+
             </div>
         </main>
-    </div>
-
-    <!-- Quick Trade Execution Modal -->
-    <div class="modal-overlay" id="trade-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="trade-modal-title">Quick Trade</h3>
-                <button class="btn btn-secondary" style="padding: 6px 12px;" onclick="closeTradeModal()"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="handleFormSubmit(event)">
-                <div class="modal-body">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                        <div>
-                            <h2 id="trade-stock-symbol">STOCK</h2>
-                            <p id="trade-stock-name" style="color:var(--text-secondary); font-size:12px;">Company Name</p>
-                        </div>
-                        <div style="text-align:right;">
-                            <h2 id="trade-stock-price">₹0.00</h2>
-                        </div>
-                    </div>
-
-                    <!-- STEP 1: SETUP VIEW -->
-                    <div id="trade-setup-view">
-                        <!-- Risk alert box -->
-                        <div class="risk-warning-box" id="trade-risk-warning"></div>
-                        <div class="risk-ok-box" id="trade-risk-ok"></div>
-
-                        <div class="form-group" style="margin-bottom: 12px;">
-                            <label>Action</label>
-                            <div style="display:flex; gap:12px;">
-                                <button type="button" class="btn btn-success" id="btn-action-buy" style="flex:1;" onclick="setTradeAction('BUY')">BUY</button>
-                                <button type="button" class="btn btn-secondary" id="btn-action-sell" style="flex:1;" onclick="setTradeAction('SELL')">SELL</button>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="trade-quantity">Quantity</label>
-                            <input type="number" id="trade-quantity" min="1" step="1" required placeholder="Enter shares quantity" oninput="validateTradeRisk()">
-                        </div>
-
-                        <div class="stat-group" style="margin-top:20px;">
-                            <div class="stat-box" style="background:rgba(11, 25, 46, 0.02)">
-                                <label>Estimated Total</label>
-                                <div class="value" id="trade-estimated-total">₹0.00</div>
-                            </div>
-                            <div class="stat-box" style="background:rgba(11, 25, 46, 0.02)">
-                                <label>Max Single Trade Limit (5%)</label>
-                                <div class="value" id="trade-max-limit" style="font-size: 15px;">₹0.00</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- STEP 2: CONFIRMATION RECEIPT VIEW -->
-                    <div id="trade-confirm-view" style="display:none; flex-direction:column; gap:16px;">
-                        <div style="background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.18); border-radius:12px; padding:16px; text-align:center;">
-                            <div style="font-size:11px; text-transform:uppercase; color:var(--text-secondary); font-weight:600; letter-spacing:0.5px; margin-bottom:4px;">Order Summary</div>
-                            <h2 style="font-size:22px; font-weight:800; color:var(--color-accent);" id="conf-order-type">BUY 50 RELIANCE</h2>
-                            <p style="font-size:13px; color:var(--text-muted); margin-top:4px;" id="conf-order-desc">Estimated Value: ₹0.00</p>
-                        </div>
-                        
-                        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
-                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
-                                <span style="color:var(--text-muted);">Execution Price</span>
-                                <strong id="conf-price">₹0.00</strong>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
-                                <span style="color:var(--text-muted);">Quantity</span>
-                                <strong id="conf-qty">0 shares</strong>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;">
-                                <span style="color:var(--text-muted);">Estimated Total Value</span>
-                                <strong id="conf-total">₹0.00</strong>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:6px;" id="conf-row-pnl">
-                                <span style="color:var(--text-muted);">Est. Profit / Loss</span>
-                                <strong id="conf-pnl" class="txt-up">+₹0.00</strong>
-                            </div>
-                            <div style="display:flex; justify-content:space-between; padding-bottom:4px;">
-                                <span style="color:var(--text-muted);">Risk Engine Impact</span>
-                                <strong id="conf-risk">0.00% of Portfolio</strong>
-                            </div>
-                            <div id="conf-projected-metrics-container" style="display:none; flex-direction:column; gap:8px; margin-top:12px; padding:12px; border-radius:8px; background:rgba(37,99,235,0.05); border:1px solid rgba(37,99,235,0.15);">
-                                <div style="font-weight:700; font-size:11px; text-transform:uppercase; color:var(--color-accent); letter-spacing:0.5px; margin-bottom:4px;">Projected Portfolio Risk Metrics</div>
-                                <div style="display:flex; justify-content:space-between; font-size:12px;">
-                                    <span style="color:var(--text-secondary);">Projected Volatility:</span>
-                                    <strong id="conf-proj-vol" style="color:var(--text-primary);">Low</strong>
-                                </div>
-                                <div style="display:flex; justify-content:space-between; font-size:12px;">
-                                    <span style="color:var(--text-secondary);">Diversification Impact:</span>
-                                    <strong id="conf-proj-div" style="color:var(--text-primary);">100/100 ➔ 100/100</strong>
-                                </div>
-                                <div style="display:flex; justify-content:space-between; font-size:12px;">
-                                    <span style="color:var(--text-secondary);">Sector Exposure Impact:</span>
-                                    <strong id="conf-proj-sector" style="color:var(--text-primary);">N/A</strong>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <p style="font-size:12px; color:var(--text-muted); text-align:center; line-height:1.4;">
-                            Please review the parameters above. Clicking "Confirm Trade" will process this virtual transaction.
-                        </p>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" id="trade-cancel-btn" onclick="closeTradeModal()">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="trade-submit-btn">Review Order</button>
-                </div>
-            </form>
-        </div>
     </div>
 
     <!-- Core Scripts -->
     <script src="../assets/js/state.js"></script>
     <script src="../assets/js/simulator.js"></script>
     <script src="../assets/js/risk-engine.js"></script>
+    <script src="../assets/js/ai.js"></script>
+    <script src="../assets/js/nav-component.js"></script>
 
-    <!-- Local Controller Script -->
     <script>
-        let selectedSymbol = '';
-        let currentTradeAction = 'BUY';
-        let currentNotifFilter = 'ALL';
+        const GenYWatchlistPage = {
+            currentCategory: 'My Watchlist',
+            currentTab: 'watchlists',
 
-        document.addEventListener('DOMContentLoaded', () => {
-            loadUserProfile();
-            loadWatchlistTable();
-            populateStocksDropdown();
-            populateQuickAddDropdown();
-            loadAlertsList();
-            renderPushNotificationHub();
+            init() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const queryTab = urlParams.get('tab');
 
-            // Listen for ticker ticks
-            window.addEventListener('geny_prices_updated', (e) => {
-                updateLiveWatchlist(e.detail.currentPrices, e.detail.updatedSymbols);
-                updateWalletDisplay();
-                
-                // If trade modal is active, update modal price too
-                const tradeModal = document.getElementById('trade-modal');
-                if (tradeModal.classList.contains('active')) {
-                    const price = e.detail.currentPrices[selectedSymbol].price;
-                    document.getElementById('trade-stock-price').textContent = `₹${price.toFixed(2)}`;
-                    validateTradeRisk();
-                }
-            });
+                if (queryTab === 'alerts') this.switchTab('alerts');
+                else this.switchTab('watchlists');
 
-            // Reload alert list on alert trigger notifications
-            window.addEventListener('geny_alerts_updated', () => {
-                loadAlertsList();
-            });
+                this.renderCategoryPills();
+                this.renderWatchlistTable();
+                this.populateAlertSymbols();
+                this.renderActiveAlerts();
 
-            // Reload push notifications feed
-            window.addEventListener('geny_notifications_updated', () => {
-                renderPushNotificationHub();
-            });
-        });
+                window.addEventListener('geny_prices_updated', () => {
+                    if (this.currentTab === 'watchlists') this.renderWatchlistTable();
+                });
+            },
 
-        function loadUserProfile() {
-            const user = GenYState.getUser();
-            if (user) {
-                document.getElementById('sb-name').textContent = user.name;
-                document.getElementById('sb-email').textContent = user.email;
-                document.getElementById('sb-avatar').textContent = user.name.charAt(0).toUpperCase();
-                updateWalletDisplay();
-            }
-        }
+            switchTab(tab) {
+                this.currentTab = tab;
+                document.getElementById('view-wl-lists').style.display = tab === 'watchlists' ? 'block' : 'none';
+                document.getElementById('view-wl-alerts').style.display = tab === 'alerts' ? 'block' : 'none';
 
-        function updateWalletDisplay() {
-            const livePrices = GenYSimulator.getPrices();
-            const stats = GenYState.calculateTotalPortfolioValue(livePrices);
-            document.getElementById('sb-cash').textContent = `₹${stats.wallet.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-        }
+                document.getElementById('tab-btn-wl').classList.toggle('active', tab === 'watchlists');
+                document.getElementById('tab-btn-alerts').classList.toggle('active', tab === 'alerts');
+            },
 
-        function populateStocksDropdown() {
-            const prices = GenYSimulator.getPrices();
-            const dropdown = document.getElementById('alert-stock');
-            dropdown.innerHTML = '';
-            
-            Object.keys(prices).sort().forEach(symbol => {
-                const opt = document.createElement('option');
-                opt.value = symbol;
-                opt.textContent = `${symbol} (₹${prices[symbol].price.toFixed(2)})`;
-                dropdown.appendChild(opt);
-            });
-        }
+            renderCategoryPills() {
+                const container = document.getElementById('wl-categories-pills');
+                const categories = GenYState.getWatchlistCategories();
 
-        function populateQuickAddDropdown() {
-            const prices = GenYSimulator.getPrices();
-            const watchlist = GenYState.getWatchlist();
-            const dropdown = document.getElementById('quick-add-stock');
-            dropdown.innerHTML = '<option value="">Select stock to watch...</option>';
-
-            Object.keys(prices).sort().forEach(symbol => {
-                if (!watchlist.includes(symbol)) {
-                    const opt = document.createElement('option');
-                    opt.value = symbol;
-                    opt.textContent = `⭐ ${symbol} — ${prices[symbol].name}`;
-                    dropdown.appendChild(opt);
-                }
-            });
-        }
-
-        function addStockToWatchlistFromDropdown() {
-            const dropdown = document.getElementById('quick-add-stock');
-            const symbol = dropdown.value;
-            if (!symbol) return;
-
-            GenYState.toggleWatchlist(symbol);
-            loadWatchlistTable();
-            populateQuickAddDropdown();
-            GenYSimulator.addNotification(`⭐ Added ${symbol} to your Watchlist.`, 'info');
-        }
-
-        function loadWatchlistTable() {
-            const prices = GenYSimulator.getPrices();
-            updateLiveWatchlist(prices, []);
-        }
-
-        function updateLiveWatchlist(prices, updatedSymbols = []) {
-            const watchlist = GenYState.getWatchlist();
-            const tbody = document.getElementById('watchlist-tbody');
-            tbody.innerHTML = '';
-
-            if (watchlist.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px 0;">Your watchlist is currently empty. Use the selector above to add assets!</td></tr>';
-                return;
-            }
-
-            watchlist.forEach(symbol => {
-                const stock = prices[symbol];
-                if (!stock) return;
-
-                const tr = document.createElement('tr');
-                if (updatedSymbols.includes(symbol)) {
-                    tr.className = stock.tickDirection === 'up' ? 'tick-up' : 'tick-down';
-                }
-
-                const changeClass = stock.change >= 0 ? 'txt-up' : 'txt-down';
-                const changePrefix = stock.change >= 0 ? '+' : '';
-
-                tr.innerHTML = `
-                    <td style="font-weight:600; color:var(--color-accent);">${symbol}</td>
-                    <td>${stock.name}</td>
-                    <td><span style="font-size:11px; padding:3px 6px; border-radius:4px; background:rgba(255,255,255,0.02);">${stock.sector}</span></td>
-                    <td>₹${stock.price.toFixed(2)}</td>
-                    <td class="${changeClass}">${changePrefix}${stock.change.toFixed(2)}%</td>
-                    <td>
-                        <div style="display:flex; gap:6px;">
-                            <button class="btn btn-success" style="padding:4px 8px; font-size:11px;" onclick="openTradeModal('${symbol}', 'BUY')">BUY</button>
-                            <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="openTradeModal('${symbol}', 'SELL')">SELL</button>
-                            <button class="btn btn-secondary" style="padding:4px 8px; font-size:11px; color:var(--color-down);" onclick="removeFromWatchlist('${symbol}')"><i class="fa-solid fa-trash-can"></i></button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function removeFromWatchlist(symbol) {
-            GenYState.toggleWatchlist(symbol);
-            loadWatchlistTable();
-            populateQuickAddDropdown();
-        }
-
-        // Toggle Alert Form Mode (Target Price vs Daily % Change)
-        function toggleAlertModeInput() {
-            const mode = document.getElementById('alert-mode').value;
-            const condDropdown = document.getElementById('alert-condition');
-            const valLabel = document.getElementById('alert-value-label');
-            const valInput = document.getElementById('alert-price');
-
-            condDropdown.innerHTML = '';
-            if (mode === 'price') {
-                condDropdown.innerHTML = `
-                    <option value="above">Price rises above (≥)</option>
-                    <option value="below">Price drops below (≤)</option>
-                `;
-                valLabel.textContent = 'Target Price (₹)';
-                valInput.placeholder = 'Enter target price (e.g. 3450)';
-                valInput.step = '0.01';
-            } else {
-                condDropdown.innerHTML = `
-                    <option value="change_above">Daily gain rises above (+%)</option>
-                    <option value="change_below">Daily loss drops below (-%)</option>
-                `;
-                valLabel.textContent = 'Daily % Change Threshold (%)';
-                valInput.placeholder = 'Enter target change % (e.g. 2.5)';
-                valInput.step = '0.1';
-            }
-        }
-
-        // Price & % Alert Operations
-        function createNewAlert(e) {
-            e.preventDefault();
-            const symbol = document.getElementById('alert-stock').value;
-            const mode = document.getElementById('alert-mode').value;
-            const cond = document.getElementById('alert-condition').value;
-            const val = parseFloat(document.getElementById('alert-price').value);
-
-            if (isNaN(val)) return;
-
-            const alerts = GenYState.getAlerts();
-            const alertObj = {
-                id: 'ALT-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-                symbol,
-                mode, // 'price' or 'percent'
-                type: cond, // 'above', 'below', 'change_above', 'change_below'
-                targetPrice: mode === 'price' ? val : 0,
-                targetValue: val,
-                active: true,
-                createdAt: new Date().toISOString()
-            };
-            alerts.push(alertObj);
-            localStorage.setItem('geny_alerts', JSON.stringify(alerts));
-
-            // Reset input
-            document.getElementById('alert-price').value = '';
-            
-            loadAlertsList();
-            
-            const descStr = mode === 'price' 
-                ? `${cond === 'above' ? '≥ ₹' : '≤ ₹'}${val.toFixed(2)}`
-                : `${cond === 'change_above' ? '≥ +' : '≤ '}${val.toFixed(2)}%`;
-            GenYSimulator.addNotification(`🔔 Alert Created: Alarm set for ${symbol} when ${descStr}`, 'info', 'PRICE_TARGET', symbol);
-        }
-
-        function loadAlertsList() {
-            const container = document.getElementById('alerts-list-container');
-            const alerts = GenYState.getAlerts();
-            container.innerHTML = '';
-
-            if (alerts.length === 0) {
-                container.innerHTML = '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:20px 0;">No active threshold triggers set.</div>';
-                return;
-            }
-
-            alerts.forEach(a => {
-                const div = document.createElement('div');
-                div.className = `alert-row ${!a.active ? 'triggered' : ''}`;
-                
-                let desc = '';
-                if (a.mode === 'percent' || a.type.startsWith('change_')) {
-                    const symbolStr = a.type === 'change_above' ? '≥ +' : '≤ ';
-                    desc = `change ${symbolStr}<strong>${a.targetValue.toFixed(2)}%</strong>`;
-                } else {
-                    const symbolStr = a.type === 'above' ? '≥ ₹' : '≤ ₹';
-                    const targetVal = a.targetPrice || a.targetValue;
-                    desc = `went ${symbolStr}<strong>${targetVal.toFixed(2)}</strong>`;
-                }
-
-                const statusBadge = a.active 
-                    ? `<span style="color:var(--color-accent); font-weight:600;">ACTIVE</span>`
-                    : `<span style="color:var(--text-muted); text-decoration:line-through;">HIT</span>`;
-
-                div.innerHTML = `
-                    <div>
-                        <strong>${a.symbol}</strong> ${desc}
-                        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Status: ${statusBadge}</div>
-                    </div>
-                    <button style="background:transparent; border:none; color:var(--color-down); cursor:pointer; padding:6px;" onclick="deleteAlert('${a.id}')"><i class="fa-regular fa-circle-xmark" style="font-size:16px;"></i></button>
-                `;
-                container.appendChild(div);
-            });
-        }
-
-        function deleteAlert(id) {
-            GenYState.removeAlert(id);
-            loadAlertsList();
-        }
-
-        // Push Notification Hub Filter & Renderer
-        window.setNotifCategoryFilter = function(category) {
-            currentNotifFilter = category;
-            
-            // Highlight active pill
-            document.querySelectorAll('.cat-pill').forEach(pill => pill.classList.remove('active'));
-            const activePill = document.getElementById(`pill-${category}`);
-            if (activePill) activePill.classList.add('active');
-
-            renderPushNotificationHub();
-        };
-
-        function renderPushNotificationHub() {
-            const feed = document.getElementById('push-notifications-feed');
-            if (!feed) return;
-
-            const notifications = GenYSimulator.getNotifications();
-            feed.innerHTML = '';
-
-            let filtered = notifications;
-            if (currentNotifFilter !== 'ALL') {
-                filtered = notifications.filter(n => (n.category || 'PRICE_TARGET') === currentNotifFilter);
-            }
-
-            if (filtered.length === 0) {
-                feed.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:12.5px;">No notifications found under this category.</div>';
-                return;
-            }
-
-            filtered.forEach(n => {
-                const card = document.createElement('div');
-                card.className = 'notif-card';
-
-                const dateStr = new Date(n.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                
-                // Determine Category Badge & Style
-                const cat = n.category || 'PRICE_TARGET';
-                let badgeClass = 'badge-target';
-                let badgeLabel = '🎯 Price Target';
-
-                if (cat === 'ORDER_EXECUTION') {
-                    badgeClass = 'badge-order';
-                    badgeLabel = '⚡ Order Executed';
-                } else if (cat === 'WATCHED_NEWS') {
-                    badgeClass = 'badge-news';
-                    badgeLabel = '📰 Watched News';
-                } else if (cat === 'MARKET_SCHEDULE') {
-                    badgeClass = 'badge-market';
-                    badgeLabel = '🔔 Market Schedule';
-                } else if (cat === 'ECONOMIC_EVENT') {
-                    badgeClass = 'badge-event';
-                    badgeLabel = '📅 Economic Event';
-                }
-
-                card.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span class="notif-badge ${badgeClass}">${badgeLabel}</span>
-                        <span style="font-size:10px; color:var(--text-muted);">${dateStr}</span>
-                    </div>
-                    <div style="color:var(--text-primary); font-weight:500; margin-top:2px;">${n.text}</div>
-                `;
-                feed.appendChild(card);
-            });
-        }
-
-        let isConfirming = false;
-
-        // Quick Trading Modal controls (mirroring market/portfolio page)
-        function openTradeModal(symbol, action) {
-            selectedSymbol = symbol;
-            const prices = GenYSimulator.getPrices();
-            const stock = prices[symbol];
-            if (!stock) return;
-
-            document.getElementById('trade-stock-symbol').textContent = symbol;
-            document.getElementById('trade-stock-name').textContent = stock.name;
-            document.getElementById('trade-stock-price').textContent = `₹${stock.price.toFixed(2)}`;
-
-            document.getElementById('trade-quantity').value = '';
-            document.getElementById('trade-estimated-total').textContent = '₹0.00';
-
-            const maxLimit = GenYState.calculateTotalPortfolioValue(prices).totalValue * 0.05;
-            document.getElementById('trade-max-limit').textContent = `₹${maxLimit.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-
-            setTradeAction(action);
-            showOrderSetup();
-            document.getElementById('trade-modal').classList.add('active');
-        }
-
-        function setTradeAction(action) {
-            currentTradeAction = action;
-            const buyBtn = document.getElementById('btn-action-buy');
-            const sellBtn = document.getElementById('btn-action-sell');
-
-            if (action === 'BUY') {
-                buyBtn.className = 'btn btn-success';
-                sellBtn.className = 'btn btn-secondary';
-            } else {
-                buyBtn.className = 'btn btn-secondary';
-                sellBtn.className = 'btn btn-danger';
-            }
-            validateTradeRisk();
-        }
-
-        function closeTradeModal() {
-            document.getElementById('trade-modal').classList.remove('active');
-        }
-
-        function showOrderSetup() {
-            isConfirming = false;
-            document.getElementById('trade-setup-view').style.display = 'block';
-            document.getElementById('trade-confirm-view').style.display = 'none';
-            
-            const cancelBtn = document.getElementById('trade-cancel-btn');
-            cancelBtn.textContent = 'Cancel';
-            cancelBtn.onclick = closeTradeModal;
-            
-            document.getElementById('trade-submit-btn').textContent = 'Review Order';
-            validateTradeRisk();
-        }
-
-        function showOrderConfirmation() {
-            const quantity = parseInt(document.getElementById('trade-quantity').value) || 0;
-            if (quantity <= 0) return;
-            
-            const prices = GenYSimulator.getPrices();
-            const stock = prices[selectedSymbol];
-            if (!stock) return;
-            const currentPrice = stock.price;
-            const estTotal = quantity * currentPrice;
-            
-            const stats = GenYState.calculateTotalPortfolioValue(prices);
-            
-            if (currentTradeAction === 'BUY') {
-                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, currentPrice);
-                if (!riskCheck.allowed) return;
-                
-                const walletCash = GenYState.getWallet();
-                if (estTotal > walletCash) return;
-                
-                document.getElementById('conf-order-type').textContent = `BUY ${quantity} ${selectedSymbol}`;
-                document.getElementById('conf-order-desc').textContent = `Est. Value: ₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-                document.getElementById('conf-row-pnl').style.display = 'none';
-                
-                const riskPct = (estTotal / stats.totalValue) * 100;
-                document.getElementById('conf-risk').textContent = `${riskPct.toFixed(2)}% of Portfolio`;
-            } else {
-                const holdings = GenYState.getHoldings();
-                const heldStock = holdings[selectedSymbol];
-                if (!heldStock || heldStock.quantity < quantity) return;
-                
-                document.getElementById('conf-order-type').textContent = `SELL ${quantity} ${selectedSymbol}`;
-                document.getElementById('conf-order-desc').textContent = `Est. Value: ₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-                
-                // Calculate P&L
-                const buyValue = quantity * heldStock.avgBuyPrice;
-                const sellValue = estTotal;
-                const pnl = sellValue - buyValue;
-                const pnlPct = buyValue > 0 ? (pnl / buyValue) * 100 : 0;
-                
-                const pnlEl = document.getElementById('conf-pnl');
-                document.getElementById('conf-row-pnl').style.display = 'flex';
-                if (pnl >= 0) {
-                    pnlEl.className = 'txt-up';
-                    pnlEl.textContent = `+₹${pnl.toLocaleString('en-IN', {minimumFractionDigits: 2})} (+${pnlPct.toFixed(2)}%)`;
-                } else {
-                    pnlEl.className = 'txt-down';
-                    pnlEl.textContent = `-₹${Math.abs(pnl).toLocaleString('en-IN', {minimumFractionDigits: 2})} (${pnlPct.toFixed(2)}%)`;
-                }
-                
-                document.getElementById('conf-risk').textContent = 'N/A (Liquidating asset)';
-            }
-            
-            document.getElementById('conf-price').textContent = `₹${currentPrice.toFixed(2)}`;
-            document.getElementById('conf-qty').textContent = `${quantity} shares`;
-            document.getElementById('conf-total').textContent = `₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-            
-            // Compute projected risk metrics
-            const currentMetrics = GenYRiskEngine.calculatePortfolioRiskMetrics();
-            const projectedMetrics = GenYRiskEngine.calculateProjectedRiskMetrics(selectedSymbol, quantity, currentPrice, currentTradeAction);
-            
-            document.getElementById('conf-proj-vol').textContent = `${projectedMetrics.volatilityScore}`;
-            document.getElementById('conf-proj-div').textContent = `${currentMetrics.diversificationScore}/100 ➔ ${projectedMetrics.diversificationScore}/100`;
-            
-            const sector = stock.sector || 'Other';
-            const curSectorPct = currentMetrics.sectorAllocation[sector] || 0;
-            const projSectorPct = projectedMetrics.sectorAllocation[sector] || 0;
-            document.getElementById('conf-proj-sector').textContent = `${sector} (${curSectorPct.toFixed(1)}% ➔ ${projSectorPct.toFixed(1)}%)`;
-            
-            document.getElementById('conf-projected-metrics-container').style.display = 'flex';
-            
-            isConfirming = true;
-            document.getElementById('trade-setup-view').style.display = 'none';
-            document.getElementById('trade-confirm-view').style.display = 'flex';
-            
-            const cancelBtn = document.getElementById('trade-cancel-btn');
-            cancelBtn.textContent = 'Back';
-            cancelBtn.onclick = showOrderSetup;
-            
-            document.getElementById('trade-submit-btn').textContent = 'Confirm Trade';
-        }
-
-        function handleFormSubmit(e) {
-            e.preventDefault();
-            if (!isConfirming) {
-                showOrderConfirmation();
-            } else {
-                executeTrade();
-            }
-        }
-
-        function validateTradeRisk() {
-            const quantity = parseInt(document.getElementById('trade-quantity').value) || 0;
-            const warningBox = document.getElementById('trade-risk-warning');
-            const okBox = document.getElementById('trade-risk-ok');
-            const submitBtn = document.getElementById('trade-submit-btn');
-
-            warningBox.style.display = 'none';
-            okBox.style.display = 'none';
-            submitBtn.disabled = false;
-
-            if (quantity <= 0) {
-                document.getElementById('trade-estimated-total').textContent = '₹0.00';
-                submitBtn.disabled = true;
-                return;
-            }
-
-            const prices = GenYSimulator.getPrices();
-            const currentPrice = prices[selectedSymbol].price;
-            const estTotal = quantity * currentPrice;
-
-            document.getElementById('trade-estimated-total').textContent = `₹${estTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-
-            if (currentTradeAction === 'BUY') {
-                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, currentPrice);
-                
-                if (!riskCheck.allowed) {
-                    const suggestedTradeVal = riskCheck.maxAllowedQty * currentPrice;
-                    warningBox.innerHTML = `
-                        <strong>🚫 Trade Blocked (5% Risk Engine Limit Exceeded)</strong><br>
-                        ${riskCheck.reason}<br><br>
-                        <strong>Risk Breakdown:</strong><br>
-                        • Risk % of Portfolio: <strong>${riskCheck.riskPercentage.toFixed(2)}%</strong> (Threshold: 5.00%)<br>
-                        • Max Safe Quantity: <strong>${riskCheck.maxAllowedQty} shares</strong><br>
-                        • Suggested Trade Size: <strong>₹${suggestedTradeVal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong><br>
-                        
-                        <div style="margin-top: 14px; display: flex; gap: 8px;">
-                            <button type="button" style="font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: none; background: var(--color-accent); color: white; transition: background 0.2s;" onclick="adjustToSafeQty(${riskCheck.maxAllowedQty})">Adjust to Safe Qty</button>
-                            <button type="button" style="font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 1px solid rgba(239, 68, 68, 0.3); background: transparent; color: var(--color-down); transition: all 0.2s;" onclick="closeTradeModal()">Cancel Trade</button>
-                        </div>
+                let html = '';
+                Object.keys(categories).forEach(cat => {
+                    const isCur = cat === this.currentCategory;
+                    html += `
+                        <button class="page-tab-btn ${isCur ? 'active' : ''}" onclick="GenYWatchlistPage.selectCategory('${cat}')">
+                            ${cat} (${categories[cat].length})
+                        </button>
                     `;
-                    warningBox.style.display = 'block';
-                    submitBtn.disabled = true;
-                } else {
-                    const cash = GenYState.getWallet();
-                    if (estTotal > cash) {
-                        warningBox.innerHTML = `
-                            <strong>🚫 Insufficient Balance</strong><br>
-                            Trade value is ₹${estTotal.toLocaleString('en-IN')} but you only have ₹${cash.toLocaleString('en-IN')} virtual cash.
-                        `;
-                        warningBox.style.display = 'block';
-                        submitBtn.disabled = true;
-                    } else {
-                        okBox.innerHTML = `
-                            <strong>✅ Safe Order Cleared</strong><br>
-                            This order risks ${riskCheck.riskPercentage.toFixed(2)}% of portfolio value. (Safe limit is 5.00%).
-                        `;
-                        okBox.style.display = 'block';
+                });
+                container.innerHTML = html;
+            },
+
+            selectCategory(cat) {
+                this.currentCategory = cat;
+                document.getElementById('current-wl-title').textContent = cat;
+                this.renderCategoryPills();
+                this.renderWatchlistTable();
+            },
+
+            renderWatchlistTable() {
+                const tbody = document.getElementById('wl-table-tbody');
+                const categories = GenYState.getWatchlistCategories();
+                const symbols = categories[this.currentCategory] || [];
+                const livePrices = GenYSimulator.getPrices();
+
+                if (symbols.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">No stocks added to this category yet. Click "Add Stock to List" above!</td></tr>`;
+                    return;
+                }
+
+                let html = '';
+                symbols.forEach(sym => {
+                    const s = livePrices[sym] || { name: sym, sector: 'Equities', price: 0, change: 0, low52: 0, high52: 0, currency: 'INR' };
+                    const isUp = s.change >= 0;
+                    const curr = s.currency === 'USD' ? '$' : '₹';
+
+                    html += `
+                        <tr onclick="window.location.href='market.html?symbol=${sym}';" style="cursor:pointer;">
+                            <td><strong style="color:var(--text-primary);">${sym}</strong><div style="font-size:10px; color:var(--text-muted);">${s.name}</div></td>
+                            <td><span style="font-size:9.5px; background:var(--bg-surface); padding:1px 5px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">${s.sector}</span></td>
+                            <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${curr}${s.price.toFixed(2)}</td>
+                            <td style="text-align:right; font-weight:700; color:${isUp ? 'var(--color-profit)' : 'var(--color-loss)'};">${isUp ? '+' : ''}${s.change.toFixed(2)}%</td>
+                            <td style="text-align:right; font-size:10.5px; color:var(--text-muted);">${curr}${s.low52} - ${curr}${s.high52}</td>
+                            <td style="text-align:right; font-family:var(--font-mono);">${s.pe || 'N/A'}</td>
+                            <td style="text-align:right;">
+                                <a href="simulator.html?symbol=${sym}" class="btn-primary" style="font-size:10px; padding:2px 7px; text-decoration:none;" onclick="event.stopPropagation();">Trade</a>
+                                <button class="btn-secondary" style="font-size:10px; padding:2px 6px; color:var(--color-loss);" onclick="event.stopPropagation(); GenYWatchlistPage.removeStock('${sym}')"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            },
+
+            promptAddStock() {
+                const sym = prompt("Enter stock symbol to add to '" + this.currentCategory + "' (e.g. RELIANCE, TCS, AAPL, NVDA):");
+                if (sym) {
+                    const symbol = sym.toUpperCase().trim();
+                    const prices = GenYSimulator.getPrices();
+                    if (!prices[symbol]) {
+                        GenYNav.showToast(`Symbol '${symbol}' is not in catalog.`, "danger");
+                        return;
                     }
+                    GenYState.addToWatchlistCategory(this.currentCategory, symbol);
+                    GenYNav.showToast(`✔ Added ${symbol} to ${this.currentCategory}`, "success");
+                    this.renderCategoryPills();
+                    this.renderWatchlistTable();
                 }
-            } else {
-                const holdings = GenYState.getHoldings();
-                const held = holdings[selectedSymbol];
-                
-                if (!held || held.quantity < quantity) {
-                    const maxQty = held ? held.quantity : 0;
-                    warningBox.innerHTML = `
-                        <strong>🚫 Quantity Violation</strong><br>
-                        You do not own enough shares. (Owned: ${maxQty}, Sell Requested: ${quantity}).
-                    `;
-                    warningBox.style.display = 'block';
-                    submitBtn.disabled = true;
-                } else {
-                    okBox.innerHTML = `
-                        <strong>✅ Validation Cleared</strong><br>
-                        Proceed to sell ${quantity} shares at market value.
-                    `;
-                    okBox.style.display = 'block';
-                }
-            }
-        }
+            },
 
-        window.adjustToSafeQty = function(qty) {
-            const qtyInput = document.getElementById('trade-quantity');
-            if (qtyInput) {
-                qtyInput.value = qty;
-                validateTradeRisk();
+            removeStock(sym) {
+                GenYState.removeFromWatchlistCategory(this.currentCategory, sym);
+                GenYNav.showToast(`Removed ${sym} from ${this.currentCategory}`, "info");
+                this.renderCategoryPills();
+                this.renderWatchlistTable();
+            },
+
+            populateAlertSymbols() {
+                const select = document.getElementById('alert-symbol-select');
+                const prices = GenYSimulator.getPrices();
+                let html = '';
+                Object.keys(prices).forEach(s => {
+                    html += `<option value="${s}">${s} (Current: ₹${prices[s].price.toFixed(2)})</option>`;
+                });
+                select.innerHTML = html;
+            },
+
+            handleCreateAlert(e) {
+                e.preventDefault();
+                const symbol = document.getElementById('alert-symbol-select').value;
+                const condition = document.getElementById('alert-condition').value;
+                const targetPrice = parseFloat(document.getElementById('alert-target-price').value);
+                const note = document.getElementById('alert-note').value;
+
+                if (isNaN(targetPrice) || targetPrice <= 0) {
+                    GenYNav.showToast("Please enter a valid price target.", "danger");
+                    return;
+                }
+
+                GenYState.addAlert(symbol, condition, targetPrice, note);
+                GenYNav.showToast(`✔ Alert configured for ${symbol} @ ₹${targetPrice.toFixed(2)}`, "success");
+                document.getElementById('alert-target-price').value = '';
+                document.getElementById('alert-note').value = '';
+                this.renderActiveAlerts();
+            },
+
+            renderActiveAlerts() {
+                const container = document.getElementById('active-alerts-container');
+                const badge = document.getElementById('active-alert-count');
+                const alerts = GenYState.getAlerts();
+
+                badge.textContent = `${alerts.length} Active`;
+
+                if (alerts.length === 0) {
+                    container.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:24px;">No active price alerts. Create one on the left!</div>`;
+                    return;
+                }
+
+                let html = '';
+                alerts.forEach(a => {
+                    const isAbove = a.condition === 'ABOVE';
+                    html += `
+                        <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <strong style="color:var(--text-primary); font-size:12.5px;">${a.symbol}</strong>
+                                    <span style="font-size:10px; font-weight:700; color:${isAbove ? 'var(--color-profit)' : 'var(--color-loss)'};">
+                                        ${isAbove ? '▲ CROSSES ABOVE' : '▼ DROPS BELOW'} ₹${a.targetPrice.toFixed(2)}
+                                    </span>
+                                </div>
+                                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${a.note || 'No custom note attached.'}</div>
+                            </div>
+                            <button class="btn-secondary" style="font-size:10px; color:var(--color-loss); padding:2px 6px;" onclick="GenYWatchlistPage.removeAlert('${a.id}')"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            },
+
+            removeAlert(id) {
+                GenYState.removeAlert(id);
+                GenYNav.showToast("Alert removed.", "info");
+                this.renderActiveAlerts();
             }
         };
 
-        function executeTrade() {
-            const quantity = parseInt(document.getElementById('trade-quantity').value);
-            const prices = GenYSimulator.getPrices();
-            const currentPrice = prices[selectedSymbol].price;
-            const totalCost = quantity * currentPrice;
-
-            if (currentTradeAction === 'BUY') {
-                const riskCheck = GenYRiskEngine.checkTradeRisk(selectedSymbol, quantity, currentPrice);
-                if (!riskCheck.allowed) return;
-
-                GenYState.updateWallet(-totalCost);
-                
-                const holdings = GenYState.getHoldings();
-                if (!holdings[selectedSymbol]) {
-                    holdings[selectedSymbol] = { symbol: selectedSymbol, quantity: 0, avgBuyPrice: 0 };
-                }
-                const oldHoldings = holdings[selectedSymbol];
-                const newQty = oldHoldings.quantity + quantity;
-                const newAvg = parseFloat((((oldHoldings.quantity * oldHoldings.avgBuyPrice) + totalCost) / newQty).toFixed(2));
-                
-                holdings[selectedSymbol] = {
-                    symbol: selectedSymbol,
-                    quantity: newQty,
-                    avgBuyPrice: newAvg
-                };
-                GenYState.saveHoldings(holdings);
-
-                GenYState.addTransaction('BUY', selectedSymbol, quantity, currentPrice);
-                GenYSimulator.addNotification(`✅ BOUGHT ${quantity} shares of ${selectedSymbol} at ₹${currentPrice.toFixed(2)}`, 'success');
-            } else {
-                const holdings = GenYState.getHoldings();
-                const oldHoldings = holdings[selectedSymbol];
-                
-                const newQty = oldHoldings.quantity - quantity;
-                
-                if (newQty === 0) {
-                    delete holdings[selectedSymbol];
-                } else {
-                    holdings[selectedSymbol].quantity = newQty;
-                }
-                GenYState.saveHoldings(holdings);
-
-                GenYState.updateWallet(totalCost);
-
-                GenYState.addTransaction('SELL', selectedSymbol, quantity, currentPrice);
-                GenYSimulator.addNotification(`✅ SOLD ${quantity} shares of ${selectedSymbol} at ₹${currentPrice.toFixed(2)}`, 'success');
-            }
-
-            closeTradeModal();
-            loadWatchlistTable();
-            updateWalletDisplay();
-        }
+        document.addEventListener('DOMContentLoaded', () => GenYWatchlistPage.init());
     </script>
 </body>
 </html>

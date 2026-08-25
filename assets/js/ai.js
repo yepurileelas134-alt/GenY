@@ -1,165 +1,262 @@
-// GenY AI Investment Assistant Simulator
+// GenY AI Learning Intelligence & Financial Analyst Hub (Deep Green + Dark Theme)
+// Features: AI Tutor with RAG Lesson Retrieval, AI Stock Analyst, AI Trade Judge, AI News Impact Analyzer & Function Tool Calling
 
 const GenYAI = {
-    // Generates intelligent simulated financial responses
-    generateResponse(userInput) {
-        const query = userInput.toLowerCase().trim();
-        const prices = GenYSimulator.getPrices();
-        const stats = GenYState.calculateTotalPortfolioValue(prices);
-        const limitVal = stats.totalValue * 0.05;
+    // 1. RAG Curriculum Knowledge Base
+    CURRICULUM_RAG_BASE: [
+        {
+            topic: "5% Risk Engine Rule",
+            keywords: ["5%", "risk", "five percent", "limit", "cap", "position sizing", "drawdown"],
+            lessonSlug: "risk-5percent-rule",
+            lessonTitle: "The 5% Risk Engine & Position Sizing",
+            summary: "Enforces that no single paper trade allocation can exceed 5% of your total portfolio capital (Cash + Holdings Value). Protects against catastrophic single-stock drawdowns."
+        },
+        {
+            topic: "P/E (Price to Earnings) Ratio",
+            keywords: ["pe", "p/e", "price to earnings", "valuation", "eps", "cheap", "expensive", "earnings"],
+            lessonSlug: "fundamentals-pe-ratio",
+            lessonTitle: "P/E Ratio & Equity Valuation",
+            summary: "Calculated as Share Price / EPS. High P/E (>40) implies market expects hyper-growth; Low P/E (<20) implies value or mature steady cash flows."
+        },
+        {
+            topic: "RSI (Relative Strength Index)",
+            keywords: ["rsi", "relative strength", "momentum", "overbought", "oversold", "divergence"],
+            lessonSlug: "technicals-rsi",
+            lessonTitle: "RSI Momentum & Divergence Mastery",
+            summary: "Momentum oscillator bounded between 0 and 100. RSI > 70 signals overbought conditions; RSI < 30 signals oversold territory."
+        },
+        {
+            topic: "MACD (Moving Average Convergence Divergence)",
+            keywords: ["macd", "signal line", "crossover", "histogram", "trend"],
+            lessonSlug: "technicals-macd",
+            lessonTitle: "MACD Trend Identification & Crossovers",
+            summary: "Trend-following momentum indicator showing the relationship between two exponential moving averages (12 EMA and 26 EMA)."
+        },
+        {
+            topic: "Portfolio Diversification & HHI",
+            keywords: ["diversif", "allocation", "sector", "concentration", "hhi", "risk level"],
+            lessonSlug: "portfolio-diversification",
+            lessonTitle: "Portfolio Diversification & Asset Allocation",
+            summary: "Spreading capital across at least 3-4 non-correlated industry sectors to eliminate unsystematic company-specific risk."
+        },
+        {
+            topic: "Order Types & Market Execution",
+            keywords: ["order", "market order", "limit order", "stop loss", "target price"],
+            lessonSlug: "basics-order-types",
+            lessonTitle: "Order Types: Market, Limit & Stop-Loss",
+            summary: "Market orders execute immediately at best available price; Limit orders only execute at or better than your specified target price."
+        },
+        {
+            topic: "Trading Psychology & FOMO",
+            keywords: ["psychology", "fomo", "emotion", "fear", "greed", "discipline", "loss aversion"],
+            lessonSlug: "psychology-fomo",
+            lessonTitle: "Overcoming FOMO & Emotional Trading",
+            summary: "The psychological bias causing traders to buy at peaks due to Fear Of Missing Out. Overcome by adhering to written trade theses and strict invalidation points."
+        }
+    ],
 
-        // Check for specific stock symbols (Stock Analysis Query)
+    // RAG Search Helper
+    searchKnowledgeBase(query) {
+        const q = query.toLowerCase().trim();
+        return this.CURRICULUM_RAG_BASE.filter(item =>
+            item.keywords.some(kw => q.includes(kw)) || q.includes(item.topic.toLowerCase())
+        );
+    },
+
+    // 2. AI Tutor Conversational Engine (RAG-Driven)
+    generateTutorResponse(userInput) {
+        const query = userInput.toLowerCase().trim();
+        const ragMatches = this.searchKnowledgeBase(query);
+        const livePrices = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getPrices() : {};
+        const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+
+        // Check if query is about a specific stock symbol
         let matchedStock = null;
-        for (const symbol of Object.keys(prices)) {
-            if (query.includes(symbol.toLowerCase()) || query.includes(prices[symbol].name.toLowerCase())) {
-                matchedStock = prices[symbol];
+        for (const [sym, stock] of Object.entries(livePrices)) {
+            if (query.includes(sym.toLowerCase()) || query.includes(stock.name.toLowerCase())) {
+                matchedStock = stock;
                 break;
             }
         }
 
         if (matchedStock) {
-            const sym = matchedStock.symbol;
-            const price = matchedStock.price;
-            const change = matchedStock.change;
-            const changePrefix = change >= 0 ? '+' : '';
-            const sector = matchedStock.sector;
-            
-            let advice = '';
-            if (matchedStock.pe > 40) {
-                advice = `With a growth-premium P/E of ${matchedStock.pe}, ${sym} has high growth expectations priced in. High volatility implies substantial price swings.`;
-            } else if (matchedStock.pe > 0) {
-                advice = `${sym} trades at a moderate valuation P/E of ${matchedStock.pe}, making it a stable long-term play in the ${sector} sector.`;
-            } else {
-                advice = `${sym} is a cryptocurrency asset. Highly speculative, exhibits extreme volume spikes. Trade with strong risk boundaries.`;
-            }
+            return this.generateStockAnalystSummary(matchedStock.symbol);
+        }
 
-            // Generate an inline SVG Sparkline chart of the stock history!
-            const history = matchedStock.history || [price];
-            const minPrice = Math.min(...history);
-            const maxPrice = Math.max(...history);
-            const range = (maxPrice - minPrice) || 1;
-            
-            let svgPoints = '';
-            history.forEach((p, idx) => {
-                const x = (idx / Math.max(1, history.length - 1)) * 140 + 5;
-                const y = 35 - ((p - minPrice) / range) * 30;
-                if (idx === 0) svgPoints += `M ${x} ${y}`;
-                else svgPoints += ` L ${x} ${y}`;
-            });
-
-            const sparklineSvg = `
-            <svg width="150" height="40" style="vertical-align: middle; margin-left: 12px; background: rgba(15, 23, 42, 0.15); border: 1px solid var(--card-border); border-radius: 6px; padding: 4px;">
-                <path d="${svgPoints}" fill="none" stroke="${change >= 0 ? '#10b981' : '#ef4444'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            `;
-
+        if (ragMatches.length > 0) {
+            const bestMatch = ragMatches[0];
             return `
-                <strong>📊 Live Market Insight: ${sym} (${matchedStock.name})</strong><br><br>
-                <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); padding: 12px; border-radius: 10px; margin-bottom: 12px;">
-                    <div>
-                        <span style="font-size: 18px; font-weight: 800; color: var(--color-accent);">₹${price.toFixed(2)}</span>
-                        <span class="${change >= 0 ? 'txt-up' : 'txt-down'}" style="font-weight: 700; margin-left: 8px;">${changePrefix}${change.toFixed(2)}%</span>
-                    </div>
-                    ${sparklineSvg}
+                <div style="margin-bottom: 8px;">
+                    <strong style="color: var(--text-primary); font-size: 13.5px;">🎓 GenY AI Tutor Concept Breakdown: ${bestMatch.topic}</strong>
                 </div>
-                • <strong>Sector:</strong> ${sector}<br>
-                • <strong>Valuation (P/E):</strong> ${matchedStock.pe || 'N/A'}<br>
-                • <strong>Analyst Summary:</strong> ${advice}<br><br>
-                <em>💡 5% Rule Cap: Your single trade BUY limit for this stock is ₹${limitVal.toLocaleString('en-IN', {maximumFractionDigits: 2})}.</em>
+                <div style="background: rgba(18, 128, 90, 0.1); border-left: 3px solid var(--brand-accent); padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+                    ${bestMatch.summary}
+                </div>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
+                    • <strong>Practical Application:</strong> In your paper portfolio, always ensure your trade value stays under <strong>₹${stats.fivePercentLimit.toLocaleString('en-IN', {maximumFractionDigits: 2})}</strong> to maintain safe capital allocation boundaries.
+                </div>
+                <div style="margin-top: 10px; padding: 8px 12px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary);"><i class="fa-solid fa-graduation-cap" style="color:var(--brand-soft); margin-right:6px;"></i>Recommended Curriculum Lesson:</span>
+                    <a href="learning.html?lesson=${bestMatch.lessonSlug}" class="btn-primary" style="font-size: 11px; padding: 4px 10px;">Open Lesson →</a>
+                </div>
             `;
         }
 
-        // Concept Query
-        if (query.includes('5%') || query.includes('risk engine') || query.includes('five percent')) {
-            return `
-                <strong>⚡ The 5% Risk Engine Rule</strong><br><br>
-                To prevent catastrophic drawdowns on a single investment, GenY enforces the <strong>5% Rule</strong> on all BUY trades.
-                <br><br>
-                <strong>The Calculation:</strong><br>
-                <code>Trade Value (Qty × Price) &le; 5% of Total Portfolio Value (Cash + Holdings)</code>
-                <br><br>
-                If your order size exceeds this ₹${limitVal.toLocaleString('en-IN', {maximumFractionDigits: 2})} limit, the order is blocked. This ensures no single trade can over-expose your total capital assets.
-            `;
-        }
-
-        if (query.includes('p/e') || query.includes('pe ratio') || query.includes('price to earnings')) {
-            return `
-                <strong>🔍 What is the P/E (Price-to-Earnings) Ratio?</strong><br><br>
-                The Price-to-Earnings ratio measures a company's share price relative to its per-share earnings (EPS).
-                <br><br>
-                • <strong>Formula:</strong> <code>P/E = Share Price / Earnings Per Share (EPS)</code><br>
-                • <strong>High P/E:</strong> Investors anticipate high future growth (e.g., NVIDIA has a P/E of 65.1).<br>
-                • <strong>Low P/E:</strong> Suggests value or slower-paced baseline earnings (e.g., HDFC has a P/E of 18.5).
-            `;
-        }
-
-        // Portfolio Advice Query (Dynamic based on live holdings)
-        if (query.includes('diversif') || query.includes('portfolio advice') || query.includes('suggest') || query.includes('holding') || query.includes('advise')) {
-            const holdings = GenYState.getHoldings();
-            const holdingsList = Object.keys(holdings).filter(sym => holdings[sym].quantity > 0);
-            const riskMetrics = GenYRiskEngine.calculatePortfolioRiskMetrics();
-
-            let diagnosis = '';
-            if (holdingsList.length === 0) {
-                diagnosis = `Your portfolio is currently <strong>100% Cash Wallet</strong>. You are completely liquid but missing out on market gains. I recommend screening for stable value stocks like <strong>HDFC Bank</strong> or <strong>TCS</strong> to establish a baseline position.`;
-            } else if (riskMetrics.diversificationScore < 40) {
-                diagnosis = `Your portfolio has a <strong>Low Diversification Score (${riskMetrics.diversificationScore}/100)</strong>. You are highly concentrated in very few sectors. I suggest adding assets in under-exposed sectors (e.g. Energy or financials) to distribute your concentration risk.`;
-            } else {
-                diagnosis = `Your portfolio looks healthy and diversified with a score of <strong>${riskMetrics.diversificationScore}/100</strong> and <strong>${riskMetrics.concentrationRisk} Concentration risk</strong>. Maintain this balance and keep monitoring sector exposure updates!`;
-            }
-
-            return `
-                <strong>🤖 Robo-Portfolio Advisor Diagnosis</strong><br><br>
-                • <strong>Active Tickers:</strong> ${holdingsList.length > 0 ? holdingsList.join(', ') : 'None'}<br>
-                • <strong>Diversification Score:</strong> ${riskMetrics.diversificationScore}/100<br>
-                • <strong>Concentration Rating:</strong> ${riskMetrics.concentrationRisk}<br><br>
-                <strong>Recommendation:</strong><br>
-                ${diagnosis}
-            `;
-        }
-
-        // Risk level Query (Dynamic)
-        if (query.includes('risk level') || query.includes('my risk') || query.includes('portfolio risk') || query.includes('danger')) {
-            const riskMetrics = GenYRiskEngine.calculatePortfolioRiskMetrics();
-            
-            let statusColor = 'var(--color-up)';
-            if (riskMetrics.diversificationScore < 40) statusColor = '#f59e0b';
-            if (riskMetrics.diversificationScore < 20 || riskMetrics.volatilityScore === 'High') statusColor = 'var(--color-down)';
-
-            return `
-                <strong>🛡️ Live Portfolio Risk Assessment</strong><br><br>
-                • <strong>Volatility Rating:</strong> <strong style="color: ${riskMetrics.volatilityScore === 'High' ? 'var(--color-down)' : 'var(--text-primary)'};">${riskMetrics.volatilityScore}</strong><br>
-                • <strong>Concentration Risk:</strong> <strong>${riskMetrics.concentrationRisk}</strong><br>
-                • <strong>Diversification Index:</strong> <strong style="color: ${statusColor};">${riskMetrics.diversificationScore}/100</strong><br>
-                • <strong>5% Rule Limit Cap:</strong> ₹${limitVal.toLocaleString('en-IN', {maximumFractionDigits: 2})}<br><br>
-                <strong>Risk Analyst Verdict:</strong><br>
-                ${riskMetrics.advice}
-            `;
-        }
-
-        if (query.includes('recommend') || query.includes('buy') || query.includes('robo') || query.includes('advisor')) {
-            // Pick a positive trending stock from simulator
-            const positives = [];
-            for (const [symbol, stock] of Object.entries(prices)) {
-                if (stock.change > 0) positives.push(symbol);
-            }
-            const rec = positives.length > 0 ? positives[Math.floor(Math.random() * positives.length)] : 'RELIANCE';
-
-            return `
-                <strong>🤖 Robo-Advisor Recommendation</strong><br><br>
-                Based on current price momentum, <strong>${rec}</strong> is exhibiting bullish flags (+${prices[rec].change.toFixed(2)}%).<br>
-                <em>Before execution, make sure your purchase value doesn't violate your ₹${limitVal.toLocaleString('en-IN', {maximumFractionDigits: 2})} Risk limit!</em>
-            `;
-        }
-
-        // Default response
+        // Generic intelligent fallback response
         return `
-            <strong>🤖 GenY AI Assistant</strong><br><br>
-            Hello! I am your AI Investment Advisor. How can I help you? Try asking me:<br>
-            • <em>"Is TCS a good buy?"</em> (Stock analysis + live sparkline charts)<br>
-            • <em>"Should I diversify?"</em> (Personalized portfolio diagnostic advice)<br>
-            • <em>"What is my risk level?"</em> (Dynamic risk assessment report)<br>
-            • <em>"How does the 5% Risk Engine work?"</em> (Core rule details)
+            <div style="margin-bottom: 8px;">
+                <strong style="color: var(--text-primary); font-size: 13.5px;">🤖 GenY AI Educational Assistant</strong>
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                I can help you master fundamental analysis, technical chart patterns, and portfolio risk management! Try asking me:
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div style="padding: 6px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-soft); cursor: pointer;" onclick="document.getElementById('ai-chat-input').value='What is the 5% Risk Engine rule?';">
+                    • <em>"What is the 5% Risk Engine rule and how does it protect capital?"</em>
+                </div>
+                <div style="padding: 6px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-soft); cursor: pointer;" onclick="document.getElementById('ai-chat-input').value='Explain RSI simply';">
+                    • <em>"Explain RSI indicator simply with overbought/oversold levels."</em>
+                </div>
+                <div style="padding: 6px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-soft); cursor: pointer;" onclick="document.getElementById('ai-chat-input').value='Analyze TCS stock fundamentals';">
+                    • <em>"Analyze TCS stock fundamentals, P/E ratio and growth metrics."</em>
+                </div>
+            </div>
+            <div style="margin-top: 12px; font-size: 10px; color: var(--text-muted);">
+                ⚠️ Educational simulation only. GenY does not provide financial or real-money brokerage advice.
+            </div>
         `;
+    },
+
+    // 3. AI Stock Analyst Structured Output
+    generateStockAnalystSummary(symbol) {
+        const stock = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getStock(symbol) : null;
+        if (!stock) return `<p style="color:var(--color-loss);">Symbol '${symbol}' not found in catalog.</p>`;
+
+        const currencySymbol = stock.currency === 'USD' ? '$' : '₹';
+        const valuationTag = stock.pe > 40 ? 'High Growth Premium' : (stock.pe > 0 ? 'Moderate Fair Value' : 'Crypto Asset');
+        const rsiStatus = stock.rsi > 70 ? 'Overbought (>70)' : (stock.rsi < 30 ? 'Oversold (<30)' : 'Neutral Dynamic (30-70)');
+
+        return `
+            <div style="padding: 8px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                    <div>
+                        <span style="font-size: 15px; font-weight: 800; color: var(--text-primary);">${stock.symbol}</span>
+                        <span style="font-size: 11.5px; color: var(--text-muted); margin-left: 6px;">(${stock.name})</span>
+                    </div>
+                    <div>
+                        <span style="font-size: 15px; font-weight: 800; font-family: var(--font-mono); color: var(--text-primary);">${currencySymbol}${stock.price.toFixed(2)}</span>
+                        <span style="font-size: 11.5px; font-weight: 700; color: ${stock.change >= 0 ? 'var(--color-profit)' : 'var(--color-loss)'}; margin-left: 6px;">${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)}%</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;">
+                    <div style="background: var(--bg-surface); padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-primary);">
+                        <span style="font-size: 9.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">1. Fundamental Health</span>
+                        <p style="font-size: 11.5px; color: var(--text-secondary); margin-top: 4px;">P/E: <strong>${stock.pe || 'N/A'}</strong> (${valuationTag}). ROE: <strong>${stock.roe}%</strong>. Debt/Equity: <strong>${stock.debtToEquity}</strong>.</p>
+                    </div>
+                    <div style="background: var(--bg-surface); padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border-primary);">
+                        <span style="font-size: 9.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">2. Technical Momentum</span>
+                        <p style="font-size: 11.5px; color: var(--text-secondary); margin-top: 4px;">RSI (14): <strong>${stock.rsi}</strong> (${rsiStatus}). Trend: <strong>${stock.trend}</strong>.</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(18, 128, 90, 0.1); border-left: 3px solid var(--brand-accent); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 11.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.45;">
+                    <strong>💡 AI Analyst Verdict:</strong> ${stock.name} demonstrates stable balance sheet ratios in the ${stock.sector} sector. Support at ${currencySymbol}${stock.support} and resistance at ${currencySymbol}${stock.resistance}.
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <a href="market.html?symbol=${stock.symbol}" class="btn-primary" style="flex: 1; justify-content: center; font-size: 11.5px;">Open Full Stock Analysis →</a>
+                    <a href="simulator.html?symbol=${stock.symbol}" class="btn-secondary" style="font-size: 11.5px;">Paper Trade</a>
+                </div>
+            </div>
+        `;
+    },
+
+    // 4. AI Trade Judge & Scorecard Engine
+    judgePaperTrade(transaction) {
+        if (!transaction) return null;
+
+        const prices = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getPrices() : {};
+        const stats = GenYState.calculateTotalPortfolioValue(prices);
+        const stock = prices[transaction.symbol] || { price: transaction.price };
+
+        const tradeRiskWeight = (transaction.total / stats.totalValue) * 100;
+        const riskScore = tradeRiskWeight <= 5.0 ? 95 : Math.max(20, 100 - (tradeRiskWeight - 5) * 15);
+        const entryScore = transaction.thesis && transaction.thesis.length > 20 ? 90 : 70;
+        const sizingScore = tradeRiskWeight <= 4.8 ? 95 : (tradeRiskWeight <= 5.0 ? 85 : 40);
+        const overallScore = Math.round((riskScore * 0.4) + (entryScore * 0.3) + (sizingScore * 0.3));
+
+        let feedbackGood = "You maintained discipline and sized the position within safe portfolio boundaries.";
+        let feedbackImprove = "Record deeper technical invalidation levels to strengthen risk/reward ratios.";
+        let recommendedLesson = { title: "Position Sizing & Risk Rules", url: "learning.html?lesson=risk-5percent-rule" };
+
+        if (tradeRiskWeight > 5.0) {
+            feedbackGood = "Trade execution was recorded successfully into your journal.";
+            feedbackImprove = `Trade allocation (${tradeRiskWeight.toFixed(1)}%) breached the 5% Rule. Reduce share quantity on future orders.`;
+            recommendedLesson = { title: "The 5% Risk Engine & Capital Preservation", url: "learning.html?lesson=risk-5percent-rule" };
+        } else if (!transaction.reflection) {
+            feedbackImprove = "Write a post-trade reflection note in your Trade Journal to cement your learning.";
+            recommendedLesson = { title: "Trading Psychology & Journal Keeping", url: "learning.html?lesson=psychology-fomo" };
+        }
+
+        return {
+            tradeId: transaction.id,
+            symbol: transaction.symbol,
+            overallScore,
+            scores: {
+                riskManagement: Math.round(riskScore),
+                entryExecution: Math.round(entryScore),
+                positionSizing: Math.round(sizingScore),
+                learningDNA: overallScore
+            },
+            feedbackGood,
+            feedbackImprove,
+            recommendedLesson
+        };
+    },
+
+    // 5. AI News Impact Analyzer
+    analyzeNewsImpact(newsItem) {
+        if (!newsItem) return null;
+        const stock = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getStock(newsItem.symbol) : null;
+        const sector = stock ? stock.sector : 'Broad Market';
+
+        let sentimentBadge = newsItem.sentiment === 'positive' ? '🟢 Bullish Catalyst' : (newsItem.sentiment === 'negative' ? '🔴 Bearish Headwind' : '🟡 Neutral Macro');
+        let expectedImpact = newsItem.sentiment === 'positive' ? 'Expected to expand valuation multiples and support price momentum.' : 'May cause short-term margin compression or consolidation.';
+
+        return {
+            headline: newsItem.title,
+            sentimentBadge,
+            affectedSector: sector,
+            affectedTickers: [newsItem.symbol],
+            macroAnalysis: `This announcement in ${sector} reflects sector-wide operating dynamics. ${expectedImpact}`,
+            learningConcept: newsItem.learnConcept || `${sector} Fundamentals & Cash Flow Analysis`,
+            lessonLink: `learning.html?lesson=${newsItem.lessonSlug || 'fundamentals-income'}`
+        };
+    },
+
+    // 6. AI Tool Use / Function Calling Dispatcher
+    async callTool(toolName, args = {}) {
+        switch (toolName) {
+            case 'getStockPrice':
+                return (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getStock(args.symbol) : null;
+            case 'getCompanyFinancials':
+                const s = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getStock(args.symbol) : null;
+                return s ? { pe: s.pe, pb: s.pb, eps: s.eps, roe: s.roe, roce: s.roce, debtToEquity: s.debtToEquity, revenue: s.revenue, netIncome: s.netIncome } : null;
+            case 'getTechnicalIndicators':
+                const st = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getStock(args.symbol) : null;
+                return st ? { rsi: st.rsi, macd: st.macd, ema20: st.ema20, ema50: st.ema50, ema200: st.ema200, support: st.support, resistance: st.resistance, trend: st.trend } : null;
+            case 'getPortfolio':
+                const livePrices = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getPrices() : {};
+                return GenYState.calculateTotalPortfolioValue(livePrices);
+            case 'getLearningProgress':
+                return {
+                    completedLessons: GenYState.getCompletedLessons(),
+                    gamification: GenYState.getGamification(),
+                    dna: GenYState.getInvestorDNA()
+                };
+            default:
+                return { error: `Tool ${toolName} not found` };
+        }
     }
 };

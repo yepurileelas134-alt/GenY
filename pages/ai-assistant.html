@@ -1,240 +1,203 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var user = localStorage.getItem('geny_user');
+                if (!user) {
+                    document.documentElement.style.display = 'none';
+                    window.location.replace('login.html');
+                }
+            } catch(e) {}
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenY — AI Research Desk</title>
-    <link rel="stylesheet" href="../assets/css/style.css?v=4">
+    <title>GenY — AI Tutor & Stock Analyst Desk</title>
+    <meta name="description" content="GenY AI Assistant — RAG-driven curriculum tutor and institutional stock valuation analyst with real-time tool calling.">
+    
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .chat-section {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        .mic-btn {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid var(--card-border);
-            color: var(--text-secondary);
-            cursor: pointer;
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            transition: var(--transition-fast);
-        }
-        .mic-btn.listening {
-            background: var(--color-down-glow);
-            color: var(--color-down);
-            border-color: var(--color-down);
-            animation: pulse-glow 1.5s infinite;
-        }
-        @keyframes pulse-glow {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-        }
-        .sample-chips {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 16px;
-        }
-        .chip {
-            background: rgba(255,255,255,0.02);
-            border: 1px solid var(--card-border);
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 12px;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: var(--transition-fast);
-        }
-        .chip:hover {
-            border-color: var(--color-accent);
-            color: var(--text-primary);
-            background: var(--color-accent-glow);
-        }
-        /* Voice Wave Animation styles */
-        .voice-bar {
-            display: inline-block;
-            transform-origin: bottom;
-        }
-        @keyframes bounce-wave {
-            0%, 100% { transform: scaleY(1); }
-            50% { transform: scaleY(2.2); }
-        }
-        /* Mode Segment selector styles */
-        .mode-toggle-container {
-            display: flex;
-            gap: 4px;
-            background: rgba(15,23,42,0.04);
-            border-radius: 8px;
-            padding: 3px;
-            border: 1px solid var(--card-border);
-        }
-        .mode-toggle-btn {
-            border: none;
-            background: transparent;
-            color: var(--text-secondary);
-            font-size: 11px;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .mode-toggle-btn.active {
-            background: var(--color-accent);
-            color: white !important;
-            box-shadow: 0 2px 8px rgba(37,99,235,0.25);
-        }
-    </style>
 </head>
 <body>
 
     <div class="app-container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-top">
-                <div class="brand">
-                    <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
-                    <div style="display: flex; flex-direction: column; line-height: 1.1;">
-                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">EQUITY</span>
-                        <span class="brand-name" style="font-size: 18px; font-weight: 800; color: var(--color-accent); background: none; -webkit-text-fill-color: initial;">TERMINAL</span>
-                    </div>
-                </div>
-                <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; text-transform: uppercase;">Terminal V4</div>
-                <div style="font-size: 9px; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: 2px; text-transform: uppercase;">Institutional Access</div>
+        <!-- Compact 218px Sidebar Navigation -->
+        <aside class="sidebar" id="main-sidebar"></aside>
 
-                <div class="sb-user-card" style="display:none !important;">
-                    <div class="sb-user-top">
-                        <div class="avatar" id="sb-avatar-old">U</div>
-                        <div class="sb-user-info">
-                            <h4 id="sb-name-old" style="margin-bottom:0;">Loading…</h4>
+        <main class="main">
+            <!-- Global Top Navigation Bar -->
+            <header class="topbar" id="main-topbar"></header>
+
+            <!-- Global Market Overview Strip -->
+            <div class="global-market-strip" id="global-market-strip"></div>
+
+            <div class="page-container">
+                
+                <!-- Main Header & Switcher -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;">AI Financial Intelligence Hub</h1>
+                            <span class="card-tag tag-ai">GenY Neural Engine V4</span>
                         </div>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Ask curriculum concept questions with RAG verification or generate deep valuation reports on any tracked ticker.</p>
                     </div>
-                    <div class="sb-wallet">
-                        <span class="sb-wallet-label">Virtual Cash</span>
-                        <span class="sb-wallet-val" id="sb-cash">₹1,00,000</span>
-                    </div>
-                </div>
-            </div>
 
-            <!-- New Order button -->
-            <button class="new-order-btn" onclick="window.location.href='dashboard.html'">
-                <i class="fa-solid fa-plus"></i> New Order
-            </button>
-
-            <nav class="nav-section">
-                <p class="nav-label">Core Systems</p>
-                <ul class="nav-links">
-                    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i>Dashboard</a></li>
-                    <li><a href="market.html"><i class="fa-solid fa-chart-bar"></i>Market Tracking</a></li>
-                    <li><a href="portfolio.html"><i class="fa-solid fa-briefcase"></i>Portfolio Manager</a></li>
-                    <li><a href="watchlist.html"><i class="fa-solid fa-star"></i>Watchlist &amp; Alerts</a></li>
-                </ul>
-
-                <p class="nav-label">Tools</p>
-                <ul class="nav-links">
-                    <li class="active"><a href="ai-assistant.html"><i class="fa-solid fa-robot"></i>AI Assistant <span class="nav-badge" style="margin-left: auto; background: var(--color-down, #ef4444); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 100px;">AI</span></a></li>
-                    <li><a href="learning.html"><i class="fa-solid fa-graduation-cap"></i>Learning Center</a></li>
-                    <li><a href="research.html"><i class="fa-solid fa-magnifying-glass-chart"></i>News &amp; Research</a></li>
-                    <li><a href="social.html"><i class="fa-solid fa-users"></i>Social Feed</a></li>
-                    <li><a href="settings.html"><i class="fa-solid fa-gear"></i>Settings</a></li>
-                </ul>
-            </nav>
-
-            <div class="sb-footer">
-                <div class="sb-user-profile" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 0 4px;">
-                    <div class="avatar" id="sb-avatar" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: white; flex-shrink: 0;">Y</div>
-                    <div style="min-width: 0; flex-grow: 1;">
-                        <h4 id="sb-name" style="font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px; text-align: left;">Yepuri</h4>
-                        <p id="sb-email" style="font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; text-align: left;">user@geny.com</p>
-                    </div>
-                </div>
-                <button class="logout-btn" onclick="GenYState.logoutUser()">
-                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-                </button>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <header class="header-container">
-                <div class="page-title">
-                    <h1>AI & Voice Research Desk</h1>
-                    <p>Query live simulated metrics, risk strategies, and learn concepts via natural conversation.</p>
-                </div>
-                <div class="notification-bell" onclick="window.location.href='dashboard.html'">
-                    <i class="fa-regular fa-bell"></i>
-                </div>
-            </header>
-
-            <div class="chat-section">
-                <!-- Input Mode Panel Selector -->
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                    <div style="font-size: 13.5px; font-weight: 700; color: var(--text-secondary);">Input Mode Interface</div>
-                    <div class="mode-toggle-container">
-                        <button id="mode-text-btn" class="mode-toggle-btn active" onclick="setInputMode('text')">
-                            <i class="fa-solid fa-keyboard"></i> 💬 Text Chat
-                        </button>
-                        <button id="mode-voice-btn" class="mode-toggle-btn" onclick="setInputMode('voice')">
-                            <i class="fa-solid fa-microphone"></i> 🎙️ Voice AI Assistant
-                        </button>
+                    <div class="page-tabs" style="margin-bottom:0;">
+                        <button class="page-tab-btn active" id="tab-btn-tutor" onclick="GenYAIPage.switchMode('tutor')"><i class="fa-solid fa-robot"></i> 1. AI Concept Tutor (RAG)</button>
+                        <button class="page-tab-btn" id="tab-btn-analyst" onclick="GenYAIPage.switchMode('analyst')"><i class="fa-solid fa-microchip"></i> 2. AI Stock Analyst</button>
                     </div>
                 </div>
 
-                <div class="glass-card">
-                    <div class="chat-container">
-                        <!-- Chat Hist Container -->
-                        <div class="chat-history" id="chat-box">
-                            <div class="chat-message assistant">
-                                <strong>🤖 GenY AI Agent</strong><br>
-                                Hello! I am your AI Investment Assistant. You can ask me about stock quotes (e.g. <em>"Is TCS a good buy?"</em>), trading rules (e.g. <em>"Explain the 5% Risk Engine"</em>), portfolio advice (e.g. <em>"Should I diversify?"</em>), or risk questions (e.g. <em>"What is my risk level?"</em>).
+                <!-- ==========================================================
+                     MODE 1: AI CONCEPT TUTOR (RAG-DRIVEN)
+                     ========================================================== -->
+                <div id="view-ai-tutor">
+                    <div class="dash-grid-layout">
+                        
+                        <!-- Left 8 Cols: Interactive Chat Window -->
+                        <div class="col-8">
+                            <div class="card-box" style="display:flex; flex-direction:column; height:520px; padding:0; overflow:hidden;">
+                                
+                                <div class="modal-head" style="padding:10px 16px; background:var(--bg-surface);">
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <i class="fa-solid fa-robot" style="color:var(--brand-soft);"></i>
+                                        <h3 style="font-size:13px; font-weight:700;">GenY AI Educational Mentor</h3>
+                                    </div>
+                                    <span class="card-tag tag-live">RAG Active</span>
+                                </div>
+
+                                <!-- Chat Messages Body -->
+                                <div id="ai-chat-messages" style="flex:1; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+                                    <div style="display:flex; gap:10px; max-width:85%;">
+                                        <div style="width:28px; height:28px; border-radius:var(--radius-full); background:linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; flex-shrink:0;">
+                                            <i class="fa-solid fa-robot"></i>
+                                        </div>
+                                        <div style="background:var(--bg-surface); border:1px solid var(--border-primary); padding:10px 14px; border-radius:var(--radius-lg); font-size:12px; line-height:1.5; color:var(--text-primary);">
+                                            Hello! I am your <strong>GenY AI Concept Tutor</strong>. I am trained on the complete financial curriculum and your personal paper portfolio data.
+                                            <br><br>
+                                            Ask me anything about market mechanics, the 5% risk engine, technical indicators like RSI and MACD, or balance sheet fundamentals!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Chat Input Box -->
+                                <div style="padding:12px 16px; background:var(--bg-surface); border-top:1px solid var(--border-subtle); display:flex; gap:8px;">
+                                    <input type="text" id="ai-chat-input" class="form-input-dense" placeholder="Ask a financial concept question (e.g. 'Why is the 5% risk rule mandatory?')..." 
+                                        style="flex:1; height:36px;" onkeydown="if(event.key==='Enter') GenYAIPage.sendChatMessage()">
+                                    <button class="btn-primary" onclick="GenYAIPage.sendChatMessage()" style="padding:0 16px; height:36px;">
+                                        <i class="fa-solid fa-paper-plane"></i> Ask
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Voice wave indicator (displayed only when listening) -->
-                        <div id="voice-wave-container" style="display: none; align-items: center; justify-content: center; gap: 4px; padding: 12px; margin: 10px 16px; background: rgba(37, 99, 235, 0.06); border-radius: 10px; border: 1px solid rgba(37,99,235,0.18);">
-                            <span style="font-size: 11.5px; color: var(--color-accent); font-weight: 700; margin-right: 8px; letter-spacing: 0.5px;">VOICE ASSISTANT IS LISTENING</span>
-                            <span class="voice-bar" style="width: 3px; height: 10px; background: var(--color-accent); border-radius: 2px; animation: bounce-wave 0.8s ease-in-out infinite;"></span>
-                            <span class="voice-bar" style="width: 3px; height: 18px; background: var(--color-accent); border-radius: 2px; animation: bounce-wave 0.8s ease-in-out infinite 0.15s;"></span>
-                            <span class="voice-bar" style="width: 3px; height: 12px; background: var(--color-accent); border-radius: 2px; animation: bounce-wave 0.8s ease-in-out infinite 0.3s;"></span>
-                            <span class="voice-bar" style="width: 3px; height: 22px; background: var(--color-accent); border-radius: 2px; animation: bounce-wave 0.8s ease-in-out infinite 0.45s;"></span>
-                            <span class="voice-bar" style="width: 3px; height: 8px; background: var(--color-accent); border-radius: 2px; animation: bounce-wave 0.8s ease-in-out infinite 0.6s;"></span>
+                        <!-- Right 4 Cols: Suggested Prompts & Knowledge Base Stats -->
+                        <div class="col-4">
+                            <div class="card-box" style="margin-bottom:14px;">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-lightbulb" style="color:var(--brand-soft);"></i>
+                                        <div><h3>Quick Concept Prompts</h3></div>
+                                    </div>
+                                </div>
+                                <div style="display:flex; flex-direction:column; gap:6px;">
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('What is the 5% Risk Engine rule?')">
+                                        • What is the 5% Risk Engine rule?
+                                    </button>
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Explain RSI momentum indicator with overbought levels')">
+                                        • Explain RSI momentum & overbought levels
+                                    </button>
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Why is sector diversification important?')">
+                                        • Why is sector diversification important?
+                                    </button>
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Difference between Market Order and Limit Order')">
+                                        • Difference between Market & Limit Orders
+                                    </button>
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('How do I calculate P/E ratio for TCS?')">
+                                        • How do I calculate P/E ratio for TCS?
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card-box">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-shield-halved" style="color:var(--color-profit);"></i>
+                                        <div><h3>AI Safety Guardrails</h3></div>
+                                    </div>
+                                </div>
+                                <p style="font-size:11px; color:var(--text-muted); line-height:1.45;">
+                                    • Prompt injection defense layer active.<br>
+                                    • Grounded strictly in educational theory.<br>
+                                    • No real-money investment advice offered.
+                                </p>
+                            </div>
                         </div>
 
-                        <!-- Typing Indicator -->
-                        <div id="typing-indicator" style="display:none; padding:10px 24px; font-size:12px; color:var(--text-muted);">
-                            <i class="fa-solid fa-spinner fa-spin-pulse"></i> GenY AI is scanning market data...
-                        </div>
-
-                        <!-- Action inputs -->
-                        <div class="chat-input-bar">
-                            <!-- Voice Input mic button -->
-                            <button type="button" class="mic-btn" id="mic-trigger" onclick="toggleVoiceSearch()" title="Start Voice Listening">
-                                <i class="fa-solid fa-microphone"></i>
-                            </button>
-                            <input type="text" id="chat-input-text" placeholder="Type a question about markets..." onkeydown="if(event.key === 'Enter') sendTextMessage()">
-                            <button type="button" class="btn btn-primary" id="btn-send-message" onclick="sendTextMessage()" style="padding:12px 20px;">
-                                <i class="fa-solid fa-paper-plane"></i>
-                            </button>
-                        </div>
                     </div>
                 </div>
 
-                <div class="sample-chips">
-                    <div class="chip" onclick="askPredefined('Is TCS a good buy?')">Is TCS a good buy?</div>
-                    <div class="chip" onclick="askPredefined('How does the 5% risk engine work?')">Explain the 5% Risk Engine</div>
-                    <div class="chip" onclick="askPredefined('Should I diversify my portfolio?')">Get Robo-Portfolio Advice</div>
-                    <div class="chip" onclick="askPredefined('What is my risk level?')">Assess Portfolio Risk Level</div>
+                <!-- ==========================================================
+                     MODE 2: AI STOCK ANALYST
+                     ========================================================== -->
+                <div id="view-ai-analyst" style="display:none;">
+                    <div class="dash-grid-layout">
+                        
+                        <!-- Left 4 Cols: Stock Selection & Criteria -->
+                        <div class="col-4">
+                            <div class="card-box">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-chart-pie" style="color:var(--brand-soft);"></i>
+                                        <div>
+                                            <h3>Select Ticker for Analysis</h3>
+                                            <p>Synthesizes fundamentals and technical indicators</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom:12px;">
+                                    <label style="font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Stock Asset</label>
+                                    <select id="analyst-stock-select" class="form-input-dense" style="font-weight:700;" onchange="GenYAIPage.generateStockReport(this.value)">
+                                        <!-- Populated -->
+                                    </select>
+                                </div>
+
+                                <button class="btn-primary" onclick="GenYAIPage.generateStockReport(document.getElementById('analyst-stock-select').value)" style="width:100%; justify-content:center;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Valuation Report
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right 8 Cols: Generated Report -->
+                        <div class="col-8">
+                            <div class="card-box">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-file-lines" style="color:var(--brand-soft);"></i>
+                                        <div>
+                                            <h3 id="analyst-report-title">Algorithmic Valuation Synthesis</h3>
+                                            <p>Multi-factor risk and growth report</p>
+                                        </div>
+                                    </div>
+                                    <span class="card-tag tag-ai">AI Analyst V4</span>
+                                </div>
+
+                                <div id="analyst-report-container" style="font-size:12px; line-height:1.5;">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
+
             </div>
         </main>
     </div>
@@ -242,190 +205,103 @@
     <!-- Core Scripts -->
     <script src="../assets/js/state.js"></script>
     <script src="../assets/js/simulator.js"></script>
+    <script src="../assets/js/risk-engine.js"></script>
     <script src="../assets/js/ai.js"></script>
+    <script src="../assets/js/nav-component.js"></script>
 
-    <!-- Local Controller Script -->
     <script>
-        let recognition = null;
-        let isListening = false;
-        let currentInputMode = 'text';
+        const GenYAIPage = {
+            currentMode: 'tutor',
 
-        document.addEventListener('DOMContentLoaded', () => {
-            loadUserProfile();
-            initSpeechRecognition();
+            init() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const queryMode = urlParams.get('mode');
+                const querySym = urlParams.get('symbol');
 
-            // Listen for tick updates to sync wallet
-            window.addEventListener('geny_prices_updated', () => {
-                updateWalletDisplay();
-            });
-        });
+                this.populateAnalystSelector();
 
-        function loadUserProfile() {
-            const user = GenYState.getUser();
-            if (user) {
-                document.getElementById('sb-name').textContent = user.name;
-                document.getElementById('sb-email').textContent = user.email;
-                document.getElementById('sb-avatar').textContent = user.name.charAt(0).toUpperCase();
-                updateWalletDisplay();
-            }
-        }
-
-        function updateWalletDisplay() {
-            const livePrices = GenYSimulator.getPrices();
-            const stats = GenYState.calculateTotalPortfolioValue(livePrices);
-            document.getElementById('sb-cash').textContent = `₹${stats.wallet.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-        }
-
-        function setInputMode(mode) {
-            currentInputMode = mode;
-            const textBtn = document.getElementById('mode-text-btn');
-            const voiceBtn = document.getElementById('mode-voice-btn');
-            const chatInput = document.getElementById('chat-input-text');
-
-            if (mode === 'text') {
-                textBtn.classList.add('active');
-                voiceBtn.classList.remove('active');
-                chatInput.placeholder = "Type a question about markets...";
-                if (isListening && recognition) {
-                    recognition.stop();
-                }
-            } else {
-                voiceBtn.classList.add('active');
-                textBtn.classList.remove('active');
-                chatInput.placeholder = "Speak now or click mic to stop...";
-                if (!isListening && recognition) {
-                    recognition.start();
-                }
-            }
-        }
-
-        // Send Text Query
-        function sendTextMessage() {
-            const input = document.getElementById('chat-input-text');
-            const text = input.value.trim();
-            if (!text) return;
-
-            input.value = '';
-            processQuery(text);
-        }
-
-        function askPredefined(text) {
-            processQuery(text);
-        }
-
-        function appendMessage(text, sender) {
-            const box = document.getElementById('chat-box');
-            const msg = document.createElement('div');
-            msg.className = `chat-message ${sender}`;
-            msg.innerHTML = text;
-            box.appendChild(msg);
-            
-            // Scroll to bottom
-            box.scrollTop = box.scrollHeight;
-        }
-
-        function processQuery(text) {
-            // Append User Question
-            appendMessage(text, 'user');
-
-            // Show Typing indicator
-            const indicator = document.getElementById('typing-indicator');
-            indicator.style.display = 'block';
-
-            setTimeout(() => {
-                indicator.style.display = 'none';
-
-                // Fetch response
-                const response = GenYAI.generateResponse(text);
-                
-                // Append AI Response
-                appendMessage(response, 'assistant');
-
-                // If user asked in Voice Assistant mode, speak it back!
-                if (currentInputMode === 'voice') {
-                    speakBack(response);
-                }
-            }, 800);
-        }
-
-        // Speech Recognition Setup
-        function initSpeechRecognition() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                console.warn('Web Speech API (Speech Recognition) not supported in this browser.');
-                document.getElementById('mic-trigger').title = 'Voice recognition not supported';
-                return;
-            }
-
-            recognition = new SpeechRecognition();
-            recognition.continuous = false;
-            recognition.interimResults = false;
-            recognition.lang = 'en-US';
-
-            recognition.onstart = () => {
-                isListening = true;
-                document.getElementById('voice-wave-container').style.display = 'flex';
-                const mic = document.getElementById('mic-trigger');
-                mic.className = 'mic-btn listening';
-                document.getElementById('chat-input-text').placeholder = "Listening... Speak now...";
-            };
-
-            recognition.onend = () => {
-                isListening = false;
-                document.getElementById('voice-wave-container').style.display = 'none';
-                const mic = document.getElementById('mic-trigger');
-                mic.className = 'mic-btn';
-                if (currentInputMode === 'voice') {
-                    document.getElementById('chat-input-text').placeholder = "Click mic to speak again...";
+                if (queryMode === 'analyst' || querySym) {
+                    this.switchMode('analyst');
+                    if (querySym) {
+                        document.getElementById('analyst-stock-select').value = querySym.toUpperCase().trim();
+                        this.generateStockReport(querySym.toUpperCase().trim());
+                    } else {
+                        this.generateStockReport('RELIANCE');
+                    }
                 } else {
-                    document.getElementById('chat-input-text').placeholder = "Type a question about markets...";
+                    this.switchMode('tutor');
                 }
-            };
+            },
 
-            recognition.onresult = (e) => {
-                const transcript = e.results[0][0].transcript;
-                processQuery(transcript);
-            };
+            switchMode(mode) {
+                this.currentMode = mode;
+                document.getElementById('view-ai-tutor').style.display = mode === 'tutor' ? 'block' : 'none';
+                document.getElementById('view-ai-analyst').style.display = mode === 'analyst' ? 'block' : 'none';
 
-            recognition.onerror = (e) => {
-                console.error('Speech Recognition Error:', e.error);
-                recognition.stop();
-            };
-        }
+                document.getElementById('tab-btn-tutor').classList.toggle('active', mode === 'tutor');
+                document.getElementById('tab-btn-analyst').classList.toggle('active', mode === 'analyst');
+            },
 
-        function toggleVoiceSearch() {
-            if (!recognition) {
-                alert('Speech Recognition is not supported in this browser. Please use Chrome/Edge.');
-                return;
+            triggerPrompt(text) {
+                document.getElementById('ai-chat-input').value = text;
+                this.sendChatMessage();
+            },
+
+            sendChatMessage() {
+                const input = document.getElementById('ai-chat-input');
+                const text = (input.value || '').trim();
+                if (!text) return;
+
+                const container = document.getElementById('ai-chat-messages');
+
+                // User message
+                const userDiv = document.createElement('div');
+                userDiv.style.cssText = "display:flex; justify-content:flex-end; margin-left:auto; max-width:80%;";
+                userDiv.innerHTML = `
+                    <div style="background:var(--brand-primary); border:1px solid var(--brand-accent); padding:10px 14px; border-radius:var(--radius-lg); font-size:12px; line-height:1.5; color:#ffffff; font-weight:500;">
+                        ${text}
+                    </div>
+                `;
+                container.appendChild(userDiv);
+                input.value = '';
+                container.scrollTop = container.scrollHeight;
+
+                // AI Mentor response
+                setTimeout(() => {
+                    const aiResponseHtml = GenYAI.generateTutorResponse(text);
+                    const aiDiv = document.createElement('div');
+                    aiDiv.style.cssText = "display:flex; gap:10px; max-width:85%;";
+                    aiDiv.innerHTML = `
+                        <div style="width:28px; height:28px; border-radius:var(--radius-full); background:linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; flex-shrink:0;">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div style="background:var(--bg-surface); border:1px solid var(--border-primary); padding:12px 14px; border-radius:var(--radius-lg); font-size:12px; line-height:1.5; color:var(--text-primary); width:100%;">
+                            ${aiResponseHtml}
+                        </div>
+                    `;
+                    container.appendChild(aiDiv);
+                    container.scrollTop = container.scrollHeight;
+                }, 300);
+            },
+
+            populateAnalystSelector() {
+                const select = document.getElementById('analyst-stock-select');
+                const prices = GenYSimulator.getPrices();
+                let html = '';
+                Object.keys(prices).forEach(s => {
+                    html += `<option value="${s}">${s} — ${prices[s].name}</option>`;
+                });
+                select.innerHTML = html;
+            },
+
+            generateStockReport(symbol) {
+                const container = document.getElementById('analyst-report-container');
+                document.getElementById('analyst-report-title').textContent = `${symbol} Institutional Algorithmic Report`;
+                container.innerHTML = GenYAI.generateStockAnalystSummary(symbol);
             }
+        };
 
-            if (isListening) {
-                recognition.stop();
-            } else {
-                recognition.start();
-            }
-        }
-
-        // Voice speech synthesis readback
-        function speakBack(htmlText) {
-            if (!window.speechSynthesis) return;
-
-            // Strip HTML tags to make voice text clear
-            const temp = document.createElement('div');
-            temp.innerHTML = htmlText;
-            const text = temp.innerText || temp.textContent;
-
-            // Shorten speech text for voice synthesis clarity
-            const sentence = text.split('\n')[0] + ' ' + (text.split('\n')[1] || '') + ' ' + (text.split('\n')[2] || '');
-
-            const utterance = new SpeechSynthesisUtterance(sentence);
-            utterance.rate = 1.0;
-            utterance.pitch = 1.0;
-            
-            // Cancel current reading to avoid overlap
-            window.speechSynthesis.cancel();
-            window.speechSynthesis.speak(utterance);
-        }
+        document.addEventListener('DOMContentLoaded', () => GenYAIPage.init());
     </script>
 </body>
 </html>

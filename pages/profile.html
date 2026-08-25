@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function() {
+            try {
+                var user = localStorage.getItem('geny_user');
+                if (!user) {
+                    document.documentElement.style.display = 'none';
+                    window.location.replace('login.html');
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenY — User Profile & Learning DNA</title>
+    <meta name="description" content="GenY Profile — Level, XP progression, 7-day streak, 6-pillar Investor DNA, and discipline milestones.">
+    
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Compact 218px Sidebar Navigation -->
+        <aside class="sidebar" id="main-sidebar"></aside>
+
+        <main class="main">
+            <!-- Global Top Navigation Bar -->
+            <header class="topbar" id="main-topbar"></header>
+
+            <!-- Global Market Overview Strip -->
+            <div class="global-market-strip" id="global-market-strip"></div>
+
+            <div class="page-container">
+                
+                <!-- Profile Banner Card -->
+                <div class="card-box" style="margin-bottom:14px; background: var(--bg-card);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+                        <div style="display:flex; align-items:center; gap:14px;">
+                            <div style="width:54px; height:54px; border-radius:var(--radius-full); background:linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); border:2px solid var(--brand-accent); color:#ffffff; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center;" id="prof-avatar">
+                                U
+                            </div>
+                            <div>
+                                <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;" id="prof-name">Yepuri Leela</h1>
+                                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="prof-email">yepuri.leela.s.134@kalvium.community</div>
+                                <div style="display:flex; gap:6px; margin-top:6px;">
+                                    <span class="card-tag tag-live" id="prof-badge-level">Level 3: Explorer</span>
+                                    <span class="card-tag tag-ai" id="prof-badge-streak">🔥 7-Day Active Streak</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:10px;">
+                            <div style="background:var(--bg-surface); padding:8px 14px; border-radius:var(--radius-md); border:1px solid var(--border-primary); text-align:center;">
+                                <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Total Gamification XP</span>
+                                <div style="font-size:18px; font-weight:800; font-family:var(--font-mono); color:var(--brand-soft);" id="prof-xp">240 XP</div>
+                            </div>
+                            <div style="background:var(--bg-surface); padding:8px 14px; border-radius:var(--radius-md); border:1px solid var(--border-primary); text-align:center;">
+                                <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Lessons Completed</span>
+                                <div style="font-size:18px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary);" id="prof-lessons">4 / 10</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Layout -->
+                <div class="dash-grid-layout">
+                    
+                    <!-- Left 7 Cols: 6-Pillar Investor DNA Breakdown -->
+                    <div class="col-7">
+                        <div class="card-box">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-dna" style="color:var(--brand-soft);"></i>
+                                    <div>
+                                        <h3>6-Pillar Investor Learning DNA</h3>
+                                        <p>Evaluates proficiency across core disciplines</p>
+                                    </div>
+                                </div>
+                                <a href="learning.html" class="card-tag tag-live" style="text-decoration:none;">Improve Score →</a>
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:14px;" id="profile-dna-bars">
+                                <!-- DNA Bars populated -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right 5 Cols: Discipline Stats & Milestone Badges -->
+                    <div class="col-5" style="display:flex; flex-direction:column; gap:14px;">
+                        
+                        <div class="card-box">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-medal" style="color:var(--color-warning);"></i>
+                                    <div>
+                                        <h3>Earned Discipline Badges</h3>
+                                        <p>Milestones rewarded for following risk management</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:rgba(34,197,94,0.15); color:var(--color-profit); display:flex; align-items:center; justify-content:center; font-size:14px;">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </div>
+                                    <div>
+                                        <strong style="font-size:12px; color:var(--text-primary);">5% Risk Master</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted);">Never breached the 5% single-trade limit cap</div>
+                                    </div>
+                                </div>
+
+                                <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:rgba(25,169,116,0.15); color:var(--brand-soft); display:flex; align-items:center; justify-content:center; font-size:14px;">
+                                        <i class="fa-solid fa-graduation-cap"></i>
+                                    </div>
+                                    <div>
+                                        <strong style="font-size:12px; color:var(--text-primary);">Curriculum Pioneer</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted);">Completed quizzes across 3 different curriculum tracks</div>
+                                    </div>
+                                </div>
+
+                                <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:rgba(57,201,138,0.15); color:var(--brand-light); display:flex; align-items:center; justify-content:center; font-size:14px;">
+                                        <i class="fa-solid fa-pen-nib"></i>
+                                    </div>
+                                    <div>
+                                        <strong style="font-size:12px; color:var(--text-primary);">Reflective Trader</strong>
+                                        <div style="font-size:10.5px; color:var(--text-muted);">Recorded written reasoning for all executed trades</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-box">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-arrow-trend-up" style="color:var(--brand-soft);"></i>
+                                    <div>
+                                        <h3>Discipline Performance Rate</h3>
+                                        <p>Risk engine adherence score</p>
+                                    </div>
+                                </div>
+                                <span class="card-tag tag-live">100% Sizing Adherence</span>
+                            </div>
+                            <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.5;">
+                                Your execution history shows 100% adherence to maximum 5% position sizing parameters. Keep logging trade reflections to build long-term trading psychology mastery.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../assets/js/state.js"></script>
+    <script src="../assets/js/simulator.js"></script>
+    <script src="../assets/js/risk-engine.js"></script>
+    <script src="../assets/js/ai.js"></script>
+    <script src="../assets/js/nav-component.js"></script>
+
+    <script>
+        const GenYProfilePage = {
+            init() {
+                const user = GenYState.getUser();
+                document.getElementById('prof-name').textContent = user.name;
+                document.getElementById('prof-email').textContent = user.email;
+                document.getElementById('prof-avatar').textContent = (user.name || "U").charAt(0).toUpperCase();
+
+                const gamification = GenYState.getGamification();
+                document.getElementById('prof-xp').textContent = `${gamification.xp} XP`;
+                document.getElementById('prof-badge-level').textContent = `Level ${gamification.level}: ${gamification.levelName}`;
+                document.getElementById('prof-badge-streak').textContent = `🔥 ${gamification.streakDays}-Day Active Streak`;
+
+                const completed = GenYState.getCompletedLessons();
+                document.getElementById('prof-lessons').textContent = `${completed.length} / 10`;
+
+                this.renderDNABars();
+            },
+
+            renderDNABars() {
+                const container = document.getElementById('profile-dna-bars');
+                const dna = GenYState.getInvestorDNA();
+                const labels = {
+                    riskManagement: "Risk Management & 5% Position Sizing",
+                    technicals: "Technical Analysis & Oscillators (RSI, MACD)",
+                    fundamentals: "Fundamental Valuation & P/E Multiples",
+                    portfolioManagement: "Asset Allocation & Sector Diversification",
+                    marketKnowledge: "Market Structure & Order Execution",
+                    tradingPsychology: "Trading Psychology & Emotional Control"
+                };
+
+                let html = '';
+                Object.entries(dna).forEach(([k, val]) => {
+                    html += `
+                        <div class="dna-bar-item">
+                            <div class="dna-bar-head">
+                                <span style="color:var(--text-primary); font-size:12px;">${labels[k] || k}</span>
+                                <strong style="color:var(--brand-soft); font-family:var(--font-mono);">${val}%</strong>
+                            </div>
+                            <div class="dna-track" style="height:8px;"><div class="dna-fill" style="width:${val}%;"></div></div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => GenYProfilePage.init());
+    </script>
+</body>
+</html>
