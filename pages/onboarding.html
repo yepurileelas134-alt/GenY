@@ -23,20 +23,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg-page-outer); padding:20px;">
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg-app); padding:20px;">
 
     <div style="width:100%; max-width:640px;">
         
         <div class="card-box" style="padding:28px;">
             <!-- Brand Header -->
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; border-bottom:1px solid var(--border-subtle); padding-bottom:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; border-bottom:1px solid var(--border-primary); padding-bottom:14px;">
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <div style="width:36px; height:36px; border-radius:var(--radius-md); background:linear-gradient(135deg, var(--brand-primary), var(--brand-accent)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px;">
+                    <div style="width:36px; height:36px; border-radius:var(--radius-sm); background:var(--brand-primary); display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px;">
                         <i class="fa-solid fa-chart-simple"></i>
                     </div>
                     <div>
                         <h1 style="font-size:16px; font-weight:800; color:var(--text-primary);">Trader Onboarding Setup</h1>
-                        <span style="font-size:11px; color:var(--brand-soft);">Personalize your learning & simulated trading roadmap</span>
+                        <span style="font-size:11px; color:var(--purple-primary); font-weight:700;">Personalize your learning & simulated trading roadmap</span>
                     </div>
                 </div>
                 <span class="card-tag tag-live" id="onboarding-step-badge">Step 1 of 3</span>
@@ -48,7 +48,7 @@
                 <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:14px;">We'll tailor your recommended curriculum tracks and simulated sizing.</p>
 
                 <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
-                    <div class="track-card" onclick="GenYOnboarding.selectExp('beginner', this)" style="border-color:var(--brand-accent); background:var(--bg-elevated);">
+                    <div class="track-card" onclick="GenYOnboarding.selectExp('beginner', this)" style="border-color:var(--brand-primary); background:var(--brand-very-light);">
                         <strong style="font-size:12.5px; color:var(--text-primary);">🌱 Absolute Beginner</strong>
                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">New to stock markets. Focus on market mechanics, order types, and basic valuation.</p>
                     </div>
@@ -73,7 +73,7 @@
                 <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:14px;">You can access all markets anytime from the global terminal.</p>
 
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
-                    <div class="track-card" style="border-color:var(--brand-accent); background:var(--bg-elevated);">
+                    <div class="track-card" style="border-color:var(--brand-primary); background:var(--brand-very-light);">
                         <strong style="font-size:12.5px; color:var(--text-primary);">🇮🇳 NSE India Equities (₹)</strong>
                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Reliance, TCS, Infosys, HDFC Bank, Tata Motors, SBI.</p>
                     </div>
@@ -94,10 +94,10 @@
                 <h3 style="font-size:14px; font-weight:700; color:var(--text-primary); margin-bottom:6px;">Your 5% Risk Engine Guardrail is Active</h3>
                 <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:14px;">Your ₹1,00,000 virtual trading account is protected by mandatory position sizing rules.</p>
 
-                <div style="padding:12px; background:var(--bg-surface); border-radius:var(--radius-md); border:1px solid var(--border-primary); margin-bottom:20px;">
+                <div style="padding:12px 14px; background:var(--bg-surface); border-radius:var(--radius-btn); border:1px solid var(--border-primary); margin-bottom:20px;">
                     <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
                         <span style="color:var(--text-muted);">Initial Virtual Balance:</span>
-                        <strong style="color:var(--brand-soft); font-family:var(--font-mono);">₹1,00,000.00</strong>
+                        <strong style="color:var(--brand-primary); font-family:var(--font-mono);">₹1,00,000.00</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
                         <span style="color:var(--text-muted);">Max Single-Trade Cap (5%):</span>
@@ -129,11 +129,11 @@
             selectExp(exp, el) {
                 this.selectedExperience = exp;
                 el.parentElement.querySelectorAll('.track-card').forEach(c => {
-                    c.style.borderColor = 'var(--border-subtle)';
+                    c.style.borderColor = 'var(--border-primary)';
                     c.style.background = 'var(--bg-surface)';
                 });
-                el.style.borderColor = 'var(--brand-accent)';
-                el.style.background = 'var(--bg-elevated)';
+                el.style.borderColor = 'var(--brand-primary)';
+                el.style.background = 'var(--brand-very-light)';
             },
 
             nextStep(step) {

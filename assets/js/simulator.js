@@ -610,6 +610,10 @@ const GenYSimulator = {
         return JSON.parse(localStorage.getItem('geny_news') || '[]');
     },
 
+    getCalendarEvents() {
+        return this.CALENDAR_EVENTS || [];
+    },
+
     getNotifications() {
         return JSON.parse(localStorage.getItem('geny_notifications') || '[]');
     },
@@ -707,9 +711,10 @@ const GenYSimulator = {
         if (pending.length === 0) return;
 
         let changed = false;
-        const completed = JSON.parse(localStorage.getItem('geny_transactions') || '[]');
-        const holdings = JSON.parse(localStorage.getItem('geny_holdings') || '{}');
-        let wallet = JSON.parse(localStorage.getItem('geny_wallet') || '100000');
+        const hasState = (typeof GenYState !== 'undefined');
+        const completed = hasState ? GenYState.getTransactions() : JSON.parse(localStorage.getItem('geny_transactions') || '[]');
+        const holdings = hasState ? GenYState.getHoldings() : JSON.parse(localStorage.getItem('geny_holdings') || '{}');
+        let wallet = hasState ? GenYState.getWallet() : JSON.parse(localStorage.getItem('geny_wallet') || '100000');
         const stillPending = [];
 
         for (const order of pending) {
@@ -729,6 +734,7 @@ const GenYSimulator = {
                 if (order.type === 'BUY') {
                     if (totalCost <= wallet) {
                         wallet -= totalCost;
+                        if (hasState) GenYState.updateWallet(-totalCost);
                         if (!holdings[order.symbol]) {
                             holdings[order.symbol] = { symbol: order.symbol, quantity: 0, avgBuyPrice: 0 };
                         }
@@ -736,10 +742,15 @@ const GenYSimulator = {
                         const newQty = prev.quantity + order.quantity;
                         const newAvg = parseFloat((((prev.quantity * prev.avgBuyPrice) + totalCost) / newQty).toFixed(2));
                         holdings[order.symbol] = { symbol: order.symbol, quantity: newQty, avgBuyPrice: newAvg };
-                        order.status = 'COMPLETED';
-                        order.executedPrice = stock.price;
-                        order.executedAt = new Date().toISOString();
-                        completed.unshift(order);
+                        if (hasState) {
+                            GenYState.saveHoldings(holdings);
+                            GenYState.addTransaction('BUY', order.symbol, order.quantity, stock.price, 'Limit Order Fill', order.thesis || 'Automated limit order fill.');
+                        } else {
+                            order.status = 'COMPLETED';
+                            order.executedPrice = stock.price;
+                            order.executedAt = new Date().toISOString();
+                            completed.unshift(order);
+                        }
                         this.addNotification(`⚡ Limit Order Executed: Bought ${order.quantity} shares of ${order.symbol} @ ₹${stock.price.toFixed(2)}`, 'success', 'ORDER_EXECUTION', order.symbol);
                     } else {
                         order.status = 'CANCELLED';
@@ -749,12 +760,18 @@ const GenYSimulator = {
                     const held = holdings[order.symbol];
                     if (held && held.quantity >= order.quantity) {
                         wallet += totalCost;
+                        if (hasState) GenYState.updateWallet(totalCost);
                         held.quantity -= order.quantity;
                         if (held.quantity === 0) delete holdings[order.symbol];
-                        order.status = 'COMPLETED';
-                        order.executedPrice = stock.price;
-                        order.executedAt = new Date().toISOString();
-                        completed.unshift(order);
+                        if (hasState) {
+                            GenYState.saveHoldings(holdings);
+                            GenYState.addTransaction('SELL', order.symbol, order.quantity, stock.price, 'Limit / Stop Fill', order.thesis || 'Automated limit/stop exit fill.');
+                        } else {
+                            order.status = 'COMPLETED';
+                            order.executedPrice = stock.price;
+                            order.executedAt = new Date().toISOString();
+                            completed.unshift(order);
+                        }
                         this.addNotification(`⚡ Limit Order Executed: Sold ${order.quantity} shares of ${order.symbol} @ ₹${stock.price.toFixed(2)}`, 'success', 'ORDER_EXECUTION', order.symbol);
                     } else {
                         order.status = 'CANCELLED';
@@ -768,9 +785,11 @@ const GenYSimulator = {
 
         if (changed) {
             localStorage.setItem('geny_pending_orders', JSON.stringify(stillPending));
-            localStorage.setItem('geny_transactions', JSON.stringify(completed));
-            localStorage.setItem('geny_holdings', JSON.stringify(holdings));
-            localStorage.setItem('geny_wallet', JSON.stringify(wallet));
+            if (!hasState) {
+                localStorage.setItem('geny_transactions', JSON.stringify(completed));
+                localStorage.setItem('geny_holdings', JSON.stringify(holdings));
+                localStorage.setItem('geny_wallet', JSON.stringify(wallet));
+            }
             window.dispatchEvent(new CustomEvent('geny_portfolio_updated'));
         }
     },

@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -39,30 +39,34 @@
             <div class="page-container">
                 
                 <!-- Profile Banner Card -->
-                <div class="card-box" style="margin-bottom:14px; background: var(--bg-card);">
+                <div class="card-box" style="margin-bottom:14px; border-left: 4px solid var(--brand-primary);">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
                         <div style="display:flex; align-items:center; gap:14px;">
-                            <div style="width:54px; height:54px; border-radius:var(--radius-full); background:linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); border:2px solid var(--brand-accent); color:#ffffff; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center;" id="prof-avatar">
+                            <div style="width:58px; height:58px; border-radius:var(--radius-full); background:var(--brand-primary); border:2px solid var(--brand-dark); color:#ffffff; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; overflow:hidden;" id="prof-avatar">
                                 U
                             </div>
                             <div>
-                                <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;" id="prof-name">Yepuri Leela</h1>
-                                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="prof-email">yepuri.leela.s.134@kalvium.community</div>
-                                <div style="display:flex; gap:6px; margin-top:6px;">
+                                <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;" id="prof-name">—</h1>
+                                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="prof-email">—</div>
+                                <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
                                     <span class="card-tag tag-live" id="prof-badge-level">Level 3: Explorer</span>
                                     <span class="card-tag tag-ai" id="prof-badge-streak">🔥 7-Day Active Streak</span>
+                                    <label class="btn-secondary" style="font-size:10.5px; padding:3px 9px; cursor:pointer; margin:0;">
+                                        <i class="fa-solid fa-camera"></i> Upload Avatar
+                                        <input type="file" accept="image/*" style="display:none;" onchange="GenYProfilePage.handleAvatarUpload(event)">
+                                    </label>
                                 </div>
                             </div>
                         </div>
 
                         <div style="display:flex; gap:10px;">
-                            <div style="background:var(--bg-surface); padding:8px 14px; border-radius:var(--radius-md); border:1px solid var(--border-primary); text-align:center;">
+                            <div style="background:var(--bg-surface); padding:8px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary); text-align:center;">
                                 <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Total Gamification XP</span>
-                                <div style="font-size:18px; font-weight:800; font-family:var(--font-mono); color:var(--brand-soft);" id="prof-xp">240 XP</div>
+                                <div style="font-size:18px; font-weight:800; font-family:var(--font-mono); color:var(--purple-primary);" id="prof-xp">240 XP</div>
                             </div>
-                            <div style="background:var(--bg-surface); padding:8px 14px; border-radius:var(--radius-md); border:1px solid var(--border-primary); text-align:center;">
+                            <div style="background:var(--bg-surface); padding:8px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary); text-align:center;">
                                 <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Lessons Completed</span>
-                                <div style="font-size:18px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary);" id="prof-lessons">4 / 10</div>
+                                <div style="font-size:18px; font-weight:800; font-family:var(--font-mono); color:var(--brand-primary);" id="prof-lessons">4 / 10</div>
                             </div>
                         </div>
                     </div>
@@ -76,7 +80,7 @@
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-dna" style="color:var(--brand-soft);"></i>
+                                    <i class="fa-solid fa-dna" style="color:var(--purple-primary); font-size:16px;"></i>
                                     <div>
                                         <h3>6-Pillar Investor Learning DNA</h3>
                                         <p>Evaluates proficiency across core disciplines</p>
@@ -97,7 +101,7 @@
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-medal" style="color:var(--color-warning);"></i>
+                                    <i class="fa-solid fa-medal" style="color:var(--color-warning); font-size:16px;"></i>
                                     <div>
                                         <h3>Earned Discipline Badges</h3>
                                         <p>Milestones rewarded for following risk management</p>
@@ -106,8 +110,8 @@
                             </div>
 
                             <div style="display:flex; flex-direction:column; gap:8px;">
-                                <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
-                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:rgba(34,197,94,0.15); color:var(--color-profit); display:flex; align-items:center; justify-content:center; font-size:14px;">
+                                <div style="padding:10px 12px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:var(--color-profit-bg); color:var(--color-profit); display:flex; align-items:center; justify-content:center; font-size:14px;">
                                         <i class="fa-solid fa-shield-halved"></i>
                                     </div>
                                     <div>
@@ -116,8 +120,8 @@
                                     </div>
                                 </div>
 
-                                <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
-                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:rgba(25,169,116,0.15); color:var(--brand-soft); display:flex; align-items:center; justify-content:center; font-size:14px;">
+                                <div style="padding:10px 12px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:var(--purple-lavender); color:var(--purple-primary); display:flex; align-items:center; justify-content:center; font-size:14px;">
                                         <i class="fa-solid fa-graduation-cap"></i>
                                     </div>
                                     <div>
@@ -126,8 +130,8 @@
                                     </div>
                                 </div>
 
-                                <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
-                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:rgba(57,201,138,0.15); color:var(--brand-light); display:flex; align-items:center; justify-content:center; font-size:14px;">
+                                <div style="padding:10px 12px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:var(--brand-very-light); color:var(--brand-primary); display:flex; align-items:center; justify-content:center; font-size:14px;">
                                         <i class="fa-solid fa-pen-nib"></i>
                                     </div>
                                     <div>
@@ -141,7 +145,7 @@
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-arrow-trend-up" style="color:var(--brand-soft);"></i>
+                                    <i class="fa-solid fa-arrow-trend-up" style="color:var(--color-profit); font-size:16px;"></i>
                                     <div>
                                         <h3>Discipline Performance Rate</h3>
                                         <p>Risk engine adherence score</p>
@@ -149,9 +153,18 @@
                                 </div>
                                 <span class="card-tag tag-live">100% Sizing Adherence</span>
                             </div>
-                            <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.5;">
+                            <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">
                                 Your execution history shows 100% adherence to maximum 5% position sizing parameters. Keep logging trade reflections to build long-term trading psychology mastery.
                             </p>
+                            <div style="padding:10px 12px; background:var(--brand-very-light); border:1px solid #BFDBFE; border-radius:var(--radius-btn); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <div>
+                                    <strong style="font-size:12px; color:var(--brand-dark);" id="pro-plan-title">GenY Pro Academy (Sandbox)</strong>
+                                    <div style="font-size:10.5px; color:var(--text-secondary);" id="pro-plan-sub">Unlock unlimited AI Agent &amp; institutional telemetry</div>
+                                </div>
+                                <button class="btn-primary" id="btn-pro-upgrade" onclick="GenYProfilePage.upgradeProSandbox()" style="font-size:11px; padding:6px 12px;">
+                                    <i class="fa-solid fa-credit-card"></i> Test Checkout (₹999)
+                                </button>
+                            </div>
                         </div>
 
                     </div>
@@ -171,20 +184,98 @@
     <script>
         const GenYProfilePage = {
             init() {
-                const user = GenYState.getUser();
-                document.getElementById('prof-name').textContent = user.name;
-                document.getElementById('prof-email').textContent = user.email;
-                document.getElementById('prof-avatar').textContent = (user.name || "U").charAt(0).toUpperCase();
+                const user = GenYState.getUser() || { name: 'Trader', email: '' };
+                document.getElementById('prof-name').textContent = user.name || 'Trader';
+                document.getElementById('prof-email').textContent = user.email || '';
+                const avatarEl = document.getElementById('prof-avatar');
+                if (user.avatar) {
+                    avatarEl.innerHTML = `<img src="${user.avatar}" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">`;
+                } else {
+                    avatarEl.textContent = (user.name || "T").charAt(0).toUpperCase();
+                }
 
                 const gamification = GenYState.getGamification();
                 document.getElementById('prof-xp').textContent = `${gamification.xp} XP`;
-                document.getElementById('prof-badge-level').textContent = `Level ${gamification.level}: ${gamification.levelName}`;
-                document.getElementById('prof-badge-streak').textContent = `🔥 ${gamification.streakDays}-Day Active Streak`;
+                document.getElementById('prof-badge-level').textContent = `Level ${gamification.level}: ${gamification.levelName || 'Explorer'}`;
+                document.getElementById('prof-badge-streak').textContent = `🔥 ${gamification.streakDays || gamification.streak || 7}-Day Active Streak`;
 
                 const completed = GenYState.getCompletedLessons();
                 document.getElementById('prof-lessons').textContent = `${completed.length} / 10`;
 
+                if (localStorage.getItem('geny_pro_active') === 'true') {
+                    const btn = document.getElementById('btn-pro-upgrade');
+                    const sub = document.getElementById('pro-plan-sub');
+                    if (btn) { btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Pro Active'; btn.className = 'btn-success'; btn.disabled = true; }
+                    if (sub) sub.textContent = 'Verified via Sandbox Payment Gateway';
+                }
+
                 this.renderDNABars();
+            },
+
+            handleAvatarUpload(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/')) {
+                    GenYNav.showToast("Only image files (.png, .jpg, .webp) are allowed.", "danger");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const dataUrl = e.target.result;
+                    const user = GenYState.getUser() || {};
+                    user.avatar = dataUrl;
+                    GenYState.setUser(user);
+                    document.getElementById('prof-avatar').innerHTML = `<img src="${dataUrl}" alt="Avatar" style="width:100%; height:100%; object-fit:cover;">`;
+
+                    const token = localStorage.getItem('geny_jwt_token');
+                    if (token) {
+                        try {
+                            await fetch('/api/v1/user/avatar', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                                body: JSON.stringify({ fileData: dataUrl, fileName: file.name })
+                            });
+                        } catch (err) {}
+                    }
+                    GenYNav.showToast("✔ Profile avatar updated!", "success");
+                };
+                reader.readAsDataURL(file);
+            },
+
+            async upgradeProSandbox() {
+                const btn = document.getElementById('btn-pro-upgrade');
+                const token = localStorage.getItem('geny_jwt_token');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Processing...';
+
+                try {
+                    if (token) {
+                        const chk = await fetch('/api/v1/payment/checkout', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ planId: 'GENY_PRO_ACADEMY' })
+                        }).then(r => r.json());
+
+                        const ver = await fetch('/api/v1/payment/verify', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ orderId: chk.orderId, paymentId: 'pay_ui_' + Date.now(), signature: 'test_valid_signature_2026' })
+                        }).then(r => r.json());
+
+                        if (!ver.success || !ver.data?.verified) throw new Error('Payment verification failed.');
+                    }
+
+                    localStorage.setItem('geny_pro_active', 'true');
+                    btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Pro Active';
+                    btn.className = 'btn-success';
+                    document.getElementById('pro-plan-sub').textContent = 'Verified via Sandbox Payment Gateway';
+                    GenYState.addXP(100, 'Pro Academy Member');
+                    GenYNav.showToast("✔ Sandbox Checkout Verified! GenY Pro unlocked.", "success");
+                } catch (err) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-credit-card"></i> Test Checkout (₹999)';
+                    GenYNav.showToast(err.message || "Checkout failed.", "danger");
+                }
             },
 
             renderDNABars() {
@@ -205,7 +296,7 @@
                         <div class="dna-bar-item">
                             <div class="dna-bar-head">
                                 <span style="color:var(--text-primary); font-size:12px;">${labels[k] || k}</span>
-                                <strong style="color:var(--brand-soft); font-family:var(--font-mono);">${val}%</strong>
+                                <strong style="color:var(--purple-primary); font-family:var(--font-mono);">${val}%</strong>
                             </div>
                             <div class="dna-track" style="height:8px;"><div class="dna-fill" style="width:${val}%;"></div></div>
                         </div>

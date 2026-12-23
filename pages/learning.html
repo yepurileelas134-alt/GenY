@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -43,7 +43,7 @@
                     <div>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <h1 style="font-size:18px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px;">Financial Learning Academy</h1>
-                            <span class="card-tag tag-ai">5 Curriculum Tracks</span>
+                            <span class="card-tag tag-ai" style="background:var(--purple-lavender); color:var(--purple-primary); border:1px solid rgba(2,132,199,0.25);">5 Curriculum Tracks</span>
                             <span class="card-tag tag-live" id="academy-xp-badge">+240 XP Earned</span>
                         </div>
                         <p style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Master stock valuation, technical charting, and 5% risk defense with interactive quizzes.</p>
@@ -53,6 +53,7 @@
                         <button class="page-tab-btn active" id="tab-btn-tracks" onclick="GenYLearningPage.switchTab('tracks')"><i class="fa-solid fa-graduation-cap"></i> Curriculum</button>
                         <button class="page-tab-btn" id="tab-btn-lesson" onclick="GenYLearningPage.switchTab('lesson')"><i class="fa-solid fa-book-open"></i> Lesson Reader</button>
                         <button class="page-tab-btn" id="tab-btn-dna" onclick="GenYLearningPage.switchTab('dna')"><i class="fa-solid fa-dna"></i> Investor DNA</button>
+                        <button class="page-tab-btn" id="tab-btn-challenges" onclick="GenYLearningPage.switchTab('challenges')"><i class="fa-solid fa-trophy"></i> Practical Challenges</button>
                     </div>
                 </div>
 
@@ -67,7 +68,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-seedling" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-seedling" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Track 1: Market Foundations & Mechanics</h3>
                                             <p>Exchanges, Liquidity, Bid/Ask & Order Types</p>
@@ -80,7 +81,7 @@
                                     <div class="track-card" onclick="GenYLearningPage.openLesson('basics-order-types')">
                                         <div style="display:flex; justify-content:space-between; align-items:center;">
                                             <strong style="font-size:12.5px; color:var(--text-primary);">Order Types: Market, Limit & Stop-Loss</strong>
-                                            <span style="font-size:10px; color:var(--brand-soft); font-weight:700;">+20 XP</span>
+                                            <span style="font-size:10px; color:var(--purple-primary); font-weight:700;">+20 XP</span>
                                         </div>
                                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Learn slippage dynamics and how limit orders guard your execution price.</p>
                                     </div>
@@ -88,7 +89,7 @@
                                     <div class="track-card" onclick="GenYLearningPage.openLesson('basics-market-structure')">
                                         <div style="display:flex; justify-content:space-between; align-items:center;">
                                             <strong style="font-size:12.5px; color:var(--text-primary);">Order Books, Spread & Exchange Matching</strong>
-                                            <span style="font-size:10px; color:var(--brand-soft); font-weight:700;">+20 XP</span>
+                                            <span style="font-size:10px; color:var(--purple-primary); font-weight:700;">+20 XP</span>
                                         </div>
                                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Understand Level 2 market depth and market maker spread dynamics.</p>
                                     </div>
@@ -101,7 +102,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-chart-candlestick" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-chart-candlestick" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Track 2: Technical Analysis & Charting</h3>
                                             <p>Trendlines, Momentum Oscillators & Moving Averages</p>
@@ -114,7 +115,7 @@
                                     <div class="track-card" onclick="GenYLearningPage.openLesson('technicals-rsi')">
                                         <div style="display:flex; justify-content:space-between; align-items:center;">
                                             <strong style="font-size:12.5px; color:var(--text-primary);">RSI Momentum & Divergence Mastery</strong>
-                                            <span style="font-size:10px; color:var(--brand-soft); font-weight:700;">+20 XP</span>
+                                            <span style="font-size:10px; color:var(--purple-primary); font-weight:700;">+20 XP</span>
                                         </div>
                                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Detect overbought momentum (>70) vs oversold exhaustion (<30).</p>
                                     </div>
@@ -122,7 +123,7 @@
                                     <div class="track-card" onclick="GenYLearningPage.openLesson('technicals-macd')">
                                         <div style="display:flex; justify-content:space-between; align-items:center;">
                                             <strong style="font-size:12.5px; color:var(--text-primary);">MACD Trend Identification & Crossovers</strong>
-                                            <span style="font-size:10px; color:var(--brand-soft); font-weight:700;">+20 XP</span>
+                                            <span style="font-size:10px; color:var(--purple-primary); font-weight:700;">+20 XP</span>
                                         </div>
                                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Follow 12/26 EMA crossovers and histogram momentum shifts.</p>
                                     </div>
@@ -135,7 +136,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-scale-balanced" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-scale-balanced" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Track 3: Fundamental Valuation & Financials</h3>
                                             <p>P/E Ratios, Balance Sheet Health & Free Cash Flows</p>
@@ -148,7 +149,7 @@
                                     <div class="track-card" onclick="GenYLearningPage.openLesson('fundamentals-pe-ratio')">
                                         <div style="display:flex; justify-content:space-between; align-items:center;">
                                             <strong style="font-size:12.5px; color:var(--text-primary);">P/E Ratio & Equity Valuation</strong>
-                                            <span style="font-size:10px; color:var(--brand-soft); font-weight:700;">+20 XP</span>
+                                            <span style="font-size:10px; color:var(--purple-primary); font-weight:700;">+20 XP</span>
                                         </div>
                                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Compare market multiples vs industry peers (e.g. TCS vs Infosys).</p>
                                     </div>
@@ -156,7 +157,7 @@
                                     <div class="track-card" onclick="GenYLearningPage.openLesson('fundamentals-balance-sheet')">
                                         <div style="display:flex; justify-content:space-between; align-items:center;">
                                             <strong style="font-size:12.5px; color:var(--text-primary);">Balance Sheet Solvency & Debt-to-Equity</strong>
-                                            <span style="font-size:10px; color:var(--brand-soft); font-weight:700;">+20 XP</span>
+                                            <span style="font-size:10px; color:var(--purple-primary); font-weight:700;">+20 XP</span>
                                         </div>
                                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Evaluate bankruptcy insulation and financial leverage.</p>
                                     </div>
@@ -169,7 +170,7 @@
                             <div class="card-box" style="border-top:3px solid var(--color-profit);">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-shield-halved" style="color:var(--color-profit);"></i>
+                                        <i class="fa-solid fa-shield-halved" style="color:var(--color-profit); font-size:16px;"></i>
                                         <div>
                                             <h3>Track 4: Capital Preservation & Risk Engine</h3>
                                             <p>5% Position Sizing, Stop-Loss Rules & Portfolio HHI</p>
@@ -224,7 +225,7 @@
                                 </div>
 
                                 <!-- Concept Interactive Diagram Container -->
-                                <div style="margin-top:16px; padding:14px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary);" id="lesson-diagram-box">
+                                <div style="margin-top:16px; padding:14px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary);" id="lesson-diagram-box">
                                     <!-- Dynamic Diagram -->
                                 </div>
                             </div>
@@ -235,7 +236,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-circle-question" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-circle-question" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Concept Check Quiz</h3>
                                             <p>Score 100% to earn +20 XP & DNA boosts</p>
@@ -252,7 +253,7 @@
                             <div class="card-box" style="margin-top:14px;">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-list-ol" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-list-ol" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div><h3>Curriculum Syllabus</h3></div>
                                     </div>
                                 </div>
@@ -274,7 +275,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-dna" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-dna" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Investor Learning DNA Assessment</h3>
                                             <p>Multi-dimensional analysis across the 6 core pillars of trading</p>
@@ -293,34 +294,56 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-trophy" style="color:var(--color-warning);"></i>
+                                        <i class="fa-solid fa-trophy" style="color:var(--color-warning); font-size:16px;"></i>
                                         <div><h3>Discipline Achievements</h3></div>
                                     </div>
                                 </div>
                                 <div style="display:flex; flex-direction:column; gap:8px;">
-                                    <div style="padding:8px 10px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="padding:10px 12px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
                                         <i class="fa-solid fa-shield-halved" style="color:var(--color-profit); font-size:18px;"></i>
                                         <div>
-                                            <strong style="font-size:11.5px; color:var(--text-primary);">5% Risk Sentinel</strong>
-                                            <div style="font-size:10px; color:var(--text-muted);">Executed 5 trades without breaching 5% cap</div>
+                                            <strong style="font-size:12px; color:var(--text-primary);">5% Risk Sentinel</strong>
+                                            <div style="font-size:10.5px; color:var(--text-muted);">Executed 5 trades without breaching 5% cap</div>
                                         </div>
                                     </div>
-                                    <div style="padding:8px 10px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
-                                        <i class="fa-solid fa-book" style="color:var(--brand-soft); font-size:18px;"></i>
+                                    <div style="padding:10px 12px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                        <i class="fa-solid fa-book" style="color:var(--purple-primary); font-size:18px;"></i>
                                         <div>
-                                            <strong style="font-size:11.5px; color:var(--text-primary);">Journal Scholar</strong>
-                                            <div style="font-size:10px; color:var(--text-muted);">Logged 3 detailed post-trade reflection notes</div>
+                                            <strong style="font-size:12px; color:var(--text-primary);">Journal Scholar</strong>
+                                            <div style="font-size:10.5px; color:var(--text-muted);">Logged 3 detailed post-trade reflection notes</div>
                                         </div>
                                     </div>
-                                    <div style="padding:8px 10px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
+                                    <div style="padding:10px 12px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; align-items:center; gap:10px;">
                                         <i class="fa-solid fa-bolt" style="color:var(--color-warning); font-size:18px;"></i>
                                         <div>
-                                            <strong style="font-size:11.5px; color:var(--text-primary);">🔥 7-Day Active Streak</strong>
-                                            <div style="font-size:10px; color:var(--text-muted);">Studied concepts for 7 consecutive market cycles</div>
+                                            <strong style="font-size:12px; color:var(--text-primary);">🔥 7-Day Active Streak</strong>
+                                            <div style="font-size:10.5px; color:var(--text-muted);">Studied concepts for 7 consecutive market cycles</div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================================
+                     TAB 4: PRACTICAL TRADING & KNOWLEDGE CHALLENGES
+                     ========================================================== -->
+                <div id="view-learning-challenges" style="display:none;">
+                    <div class="card-box" style="margin-bottom:14px;">
+                        <div class="card-head">
+                            <div class="card-title-wrap">
+                                <i class="fa-solid fa-trophy" style="color:var(--color-warning); font-size:16px;"></i>
+                                <div>
+                                    <h3>Structured Practical Challenges & Milestones</h3>
+                                    <p>Complete execution & curriculum objectives to earn verified XP, advance your rank, and build disciplined trading habits.</p>
+                                </div>
+                            </div>
+                            <span class="card-tag tag-ai" id="challenges-completed-badge">Active Track</span>
+                        </div>
+
+                        <div id="challenges-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:10px;">
+                            <!-- Populated dynamically from GenYState.getChallenges() -->
                         </div>
                     </div>
                 </div>
@@ -355,13 +378,13 @@
                         <p><code>Max Shares = (Total Capital * 0.05) / Current Share Price</code></p>
                     `,
                     diagram: `
-                        <div style="display:flex; justify-content:space-around; align-items:center; text-align:center;">
-                            <div style="background:rgba(34,197,94,0.15); padding:10px 16px; border-radius:8px; border:1px solid var(--color-profit);">
+                        <div style="display:flex; justify-content:space-around; align-items:center; text-align:center; flex-wrap:wrap; gap:10px;">
+                            <div style="background:var(--color-profit-bg); padding:10px 16px; border-radius:8px; border:1px solid var(--color-profit);">
                                 <strong style="color:var(--color-profit); font-size:15px;">5% Sized Trade</strong><br>
                                 <span style="font-size:11px; color:var(--text-secondary);">Max Drawdown: -5%<br>Recovery Needed: +5.26%</span>
                             </div>
                             <i class="fa-solid fa-arrow-right" style="color:var(--text-muted);"></i>
-                            <div style="background:rgba(239,68,68,0.15); padding:10px 16px; border-radius:8px; border:1px solid var(--color-loss);">
+                            <div style="background:var(--color-loss-bg); padding:10px 16px; border-radius:8px; border:1px solid var(--color-loss);">
                                 <strong style="color:var(--color-loss); font-size:15px;">50% Sized Trade</strong><br>
                                 <span style="font-size:11px; color:var(--text-secondary);">Max Drawdown: -50%<br>Recovery Needed: +100%</span>
                             </div>
@@ -386,9 +409,9 @@
                         • <strong>RSI Bullish Divergence:</strong> Price makes a lower low while RSI makes a higher low.</p>
                     `,
                     diagram: `
-                        <div style="display:flex; justify-content:space-between; font-size:11.5px; padding:6px 12px; background:var(--bg-elevated); border-radius:6px; border:1px solid var(--border-subtle);">
+                        <div style="display:flex; justify-content:space-between; font-size:11.5px; padding:8px 12px; background:var(--bg-elevated); border-radius:6px; border:1px solid var(--border-primary);">
                             <span style="color:var(--color-loss); font-weight:700;">Overbought (&gt;70)</span>
-                            <span style="color:var(--brand-soft); font-weight:700;">Neutral Range (30 - 70)</span>
+                            <span style="color:var(--purple-primary); font-weight:700;">Neutral Range (30 - 70)</span>
                             <span style="color:var(--color-profit); font-weight:700;">Oversold (&lt;30)</span>
                         </div>
                     `,
@@ -411,7 +434,7 @@
                         • <strong>Low P/E (e.g. <20):</strong> Indicates value stock or stable cash cow with lower growth expectations.</p>
                     `,
                     diagram: `
-                        <div style="text-align:center; font-family:var(--font-mono); font-size:13px; color:var(--brand-soft);">
+                        <div style="text-align:center; font-family:var(--font-mono); font-size:13px; color:var(--purple-primary); font-weight:700;">
                             P/E Multiple = ₹ Share Price / ₹ Annual EPS
                         </div>
                     `,
@@ -433,9 +456,9 @@
                         • <strong>Stop-Loss Order:</strong> Automatically triggers a market exit when price drops to your invalidation level.</p>
                     `,
                     diagram: `
-                        <div style="display:flex; justify-content:space-around; font-size:11.5px;">
-                            <div><strong style="color:var(--brand-soft);">Market Order</strong><br><span style="color:var(--text-secondary);">Guaranteed Execution</span></div>
-                            <div><strong style="color:var(--brand-light);">Limit Order</strong><br><span style="color:var(--text-secondary);">Guaranteed Price</span></div>
+                        <div style="display:flex; justify-content:space-around; font-size:11.5px; flex-wrap:wrap; gap:8px;">
+                            <div><strong style="color:var(--brand-primary);">Market Order</strong><br><span style="color:var(--text-secondary);">Guaranteed Execution</span></div>
+                            <div><strong style="color:var(--purple-primary);">Limit Order</strong><br><span style="color:var(--text-secondary);">Guaranteed Price</span></div>
                             <div><strong style="color:var(--color-loss);">Stop-Loss</strong><br><span style="color:var(--text-secondary);">Automated Risk Invalidation</span></div>
                         </div>
                     `,
@@ -443,6 +466,31 @@
                         { q: "What is the primary advantage of a Limit Order?", opts: ["You guarantee your exact execution price or better", "It is free on all brokers", "It executes faster than light", "It guarantees 10% profit"], correct: 0 },
                         { q: "When should you use a Market Order?", opts: ["When immediate execution is more important than price precision", "When trading low-liquidity penny stocks", "Never", "Only during holidays"], correct: 0 },
                         { q: "What happens when a Stop-Loss price is triggered?", opts: ["An automated order executes to cap downside loss", "You get a loan", "The stock is delisted", "Your dividends double"], correct: 0 }
+                    ]
+                },
+                'basics-market-structure': {
+                    title: 'Order Books, Spread & Exchange Matching',
+                    category: 'Market Foundations',
+                    time: '5 Min Read',
+                    content: `
+                        <p>Modern stock exchanges like NSE and NASDAQ match buyers and sellers electronically via a <strong>Central Limit Order Book (CLOB)</strong>.</p>
+                        <br>
+                        <h4>Bid, Ask & Spread:</h4>
+                        <p>• <strong>Bid Price:</strong> The highest price a buyer is currently willing to pay.<br>
+                        • <strong>Ask Price:</strong> The lowest price a seller is willing to accept.<br>
+                        • <strong>Bid-Ask Spread:</strong> The difference between Ask and Bid. High-liquidity blue chips have tight spreads (&lt;0.05%).</p>
+                    `,
+                    diagram: `
+                        <div style="display:flex; justify-content:space-around; font-size:11.5px; flex-wrap:wrap; gap:8px;">
+                            <div><strong style="color:var(--color-profit);">Best Bid (Buyers)</strong><br><span style="color:var(--text-secondary);">₹2,734.50</span></div>
+                            <div><strong style="color:var(--brand-primary);">Spread</strong><br><span style="color:var(--text-secondary);">₹0.30 (High Liquidity)</span></div>
+                            <div><strong style="color:var(--color-loss);">Best Ask (Sellers)</strong><br><span style="color:var(--text-secondary);">₹2,734.80</span></div>
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "What does a narrow Bid-Ask spread indicate?", opts: ["High market liquidity and lower slippage", "Market is closed", "Company is bankrupt", "Zero buyers exist"], correct: 0 },
+                        { q: "Which price do you pay when placing an immediate Market BUY order?", opts: ["The Best Ask price", "The 52-week low", "Zero", "Last year's close"], correct: 0 },
+                        { q: "What engine matches buyer and seller limit orders on NSE/NASDAQ?", opts: ["Central Limit Order Book (CLOB)", "Email inbox", "Manual paper ledger", "Social media"], correct: 0 }
                     ]
                 },
                 'technicals-macd': {
@@ -458,8 +506,8 @@
                         3. <strong>Histogram:</strong> MACD Line minus Signal Line</p>
                     `,
                     diagram: `
-                        <div style="text-align:center; font-size:12px; color:var(--brand-soft);">
-                            <strong>Bullish Crossover:</strong> MACD Line crosses ABOVE Signal Line from below 0.
+                        <div style="text-align:center; font-size:12px; color:var(--purple-primary); font-weight:700;">
+                            Bullish Crossover: MACD Line crosses ABOVE Signal Line from below 0.
                         </div>
                     `,
                     quiz: [
@@ -480,7 +528,7 @@
                         • <strong>Current Ratio:</strong> Current Assets / Current Liabilities. Ratio > 1.3 indicates sound short-term liquidity.</p>
                     `,
                     diagram: `
-                        <div style="display:flex; justify-content:space-around; font-size:12px;">
+                        <div style="display:flex; justify-content:space-around; font-size:12px; flex-wrap:wrap; gap:8px;">
                             <div><strong style="color:var(--color-profit);">Low Debt (D/E &lt; 0.5)</strong><br><span style="color:var(--text-secondary);">High Solvency Buffer</span></div>
                             <div><strong style="color:var(--color-loss);">High Debt (D/E &gt; 2.0)</strong><br><span style="color:var(--text-secondary);">Elevated Solvency Vulnerability</span></div>
                         </div>
@@ -504,7 +552,7 @@
                         • <strong>HHI > 3,500:</strong> Highly concentrated portfolio with severe single-asset exposure.</p>
                     `,
                     diagram: `
-                        <div style="display:flex; justify-content:space-around; font-size:12px;">
+                        <div style="display:flex; justify-content:space-around; font-size:12px; flex-wrap:wrap; gap:8px;">
                             <div><strong style="color:var(--color-profit);">Low HHI (&lt;1,800)</strong><br><span style="color:var(--text-secondary);">Multi-Sector Resilience</span></div>
                             <div><strong style="color:var(--color-loss);">High HHI (>3,500)</strong><br><span style="color:var(--text-secondary);">Single Sector Fragility</span></div>
                         </div>
@@ -528,8 +576,8 @@
                         3. Always log your trade reflection in the Trade Journal.</p>
                     `,
                     diagram: `
-                        <div style="text-align:center; font-size:12px; color:var(--brand-soft);">
-                            <strong>Discipline Loop:</strong> Thesis → 5% Sizing Check → Order Placement → Journal Reflection
+                        <div style="text-align:center; font-size:12px; color:var(--purple-primary); font-weight:700;">
+                            Discipline Loop: Thesis → 5% Sizing Check → Order Placement → Journal Reflection
                         </div>
                     `,
                     quiz: [
@@ -546,6 +594,7 @@
                 const queryTab = urlParams.get('tab');
 
                 if (queryTab === 'dna') this.switchTab('dna');
+                else if (queryTab === 'challenges') this.switchTab('challenges');
                 else if (queryLesson || queryTab === 'lesson') {
                     this.switchTab('lesson');
                     if (queryLesson) this.openLesson(queryLesson);
@@ -555,19 +604,98 @@
 
                 this.renderLesson(this.currentLessonId);
                 this.renderDNA();
+                this.renderChallenges();
 
                 const gamification = GenYState.getGamification();
                 document.getElementById('academy-xp-badge').textContent = `+${gamification.xp} XP Earned`;
+
+                window.addEventListener('geny_challenges_updated', () => {
+                    this.renderChallenges();
+                    const g = GenYState.getGamification();
+                    document.getElementById('academy-xp-badge').textContent = `+${g.xp} XP Earned`;
+                });
             },
 
             switchTab(tab) {
                 document.getElementById('view-learning-tracks').style.display = tab === 'tracks' ? 'block' : 'none';
                 document.getElementById('view-learning-lesson').style.display = tab === 'lesson' ? 'block' : 'none';
                 document.getElementById('view-learning-dna').style.display = tab === 'dna' ? 'block' : 'none';
+                document.getElementById('view-learning-challenges').style.display = tab === 'challenges' ? 'block' : 'none';
 
                 document.getElementById('tab-btn-tracks').classList.toggle('active', tab === 'tracks');
                 document.getElementById('tab-btn-lesson').classList.toggle('active', tab === 'lesson');
                 document.getElementById('tab-btn-dna').classList.toggle('active', tab === 'dna');
+                document.getElementById('tab-btn-challenges').classList.toggle('active', tab === 'challenges');
+
+                if (tab === 'challenges') this.renderChallenges();
+            },
+
+            renderChallenges() {
+                const container = document.getElementById('challenges-grid');
+                if (!container) return;
+                const challenges = GenYState.getChallenges();
+                const completedCount = challenges.filter(c => c.completed).length;
+                const badge = document.getElementById('challenges-completed-badge');
+                if (badge) badge.textContent = `${completedCount}/${challenges.length} Completed`;
+
+                let html = '';
+                challenges.forEach(ch => {
+                    const isDone = ch.completed;
+                    const isClaimed = ch.claimed;
+                    const pct = Math.min(100, Math.round((ch.progress / ch.target) * 100));
+
+                    let actionBtn = '';
+                    if (isClaimed) {
+                        actionBtn = `<span class="card-tag tag-live" style="background:var(--color-profit-bg); color:var(--color-profit); font-size:11px; padding:4px 10px;"><i class="fa-solid fa-check-double"></i> Claimed (+${ch.xpReward} XP)</span>`;
+                    } else if (isDone) {
+                        actionBtn = `<button class="btn-learning" style="font-size:11px; padding:5px 12px; cursor:pointer;" onclick="GenYLearningPage.claimChallenge('${ch.id}')"><i class="fa-solid fa-gift"></i> Claim +${ch.xpReward} XP</button>`;
+                    } else {
+                        actionBtn = `<a href="simulator.html" class="btn-secondary" style="font-size:11px; padding:5px 12px; text-decoration:none;"><i class="fa-solid fa-arrow-right"></i> Practice</a>`;
+                    }
+
+                    html += `
+                        <div style="background:var(--bg-surface); border:1px solid ${isDone ? 'var(--color-profit)' : 'var(--border-primary)'}; border-left:4px solid ${isDone ? 'var(--color-profit)' : 'var(--brand-primary)'}; padding:14px; border-radius:var(--radius-btn); display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <span style="font-size:9.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">${ch.category}</span>
+                                    <span style="font-size:10px; font-weight:800; color:var(--purple-primary); background:var(--purple-lavender); padding:2px 6px; border-radius:var(--radius-sm);">+${ch.xpReward} XP</span>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                    <i class="${ch.icon}" style="color:var(--brand-primary); font-size:14px;"></i>
+                                    <h4 style="font-size:13px; font-weight:700; color:var(--text-primary); margin:0;">${ch.title}</h4>
+                                </div>
+                                <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.45; margin:0;">${ch.description}</p>
+                            </div>
+
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-size:10.5px; margin-bottom:4px; font-weight:700;">
+                                    <span style="color:var(--text-muted);">Progress: ${ch.progress} / ${ch.target}</span>
+                                    <span style="color:${isDone ? 'var(--color-profit)' : 'var(--text-secondary)'};">${pct}%</span>
+                                </div>
+                                <div style="width:100%; height:6px; background:var(--bg-elevated); border-radius:3px; overflow:hidden; margin-bottom:10px;">
+                                    <div style="width:${pct}%; height:100%; background:${isDone ? 'var(--color-profit)' : 'var(--purple-primary)'}; transition:width 0.3s ease;"></div>
+                                </div>
+                                <div style="display:flex; justify-content:flex-end;">
+                                    ${actionBtn}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            },
+
+            claimChallenge(id) {
+                const res = GenYState.claimChallengeXP(id);
+                if (res.success) {
+                    if (typeof GenYNav !== 'undefined') {
+                        GenYNav.showToast(`🎉 Challenge Completed! +${res.xpEarned} XP added to your profile!`, 'success');
+                    }
+                } else {
+                    if (typeof GenYNav !== 'undefined') {
+                        GenYNav.showToast(res.message, 'info');
+                    }
+                }
             },
 
             openLesson(lessonId) {
@@ -606,7 +734,7 @@
 
                 // Add Learning Loop Action Bar
                 qHtml += `
-                    <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-subtle); display:flex; gap:8px; flex-wrap:wrap;">
+                    <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-primary); display:flex; gap:8px; flex-wrap:wrap;">
                         <a href="simulator.html" class="btn-primary" style="flex:1; justify-content:center; text-decoration:none; font-size:11.5px;">
                             <i class="fa-solid fa-money-bill-trend-up"></i> Practice in Paper Trading
                         </a>
@@ -625,7 +753,7 @@
                     const l = this.LESSONS_DB[k];
                     const isCur = k === lessonId;
                     sHtml += `
-                        <div class="track-card" style="padding:8px 10px; margin-bottom:4px; ${isCur ? 'border-color:var(--brand-accent); background:var(--bg-elevated);' : ''}" onclick="GenYLearningPage.openLesson('${k}')">
+                        <div class="track-card" style="padding:8px 10px; margin-bottom:4px; ${isCur ? 'border-color:var(--purple-primary); background:var(--purple-light);' : ''}" onclick="GenYLearningPage.openLesson('${k}')">
                             <strong style="font-size:11.5px; color:${isCur ? 'var(--text-primary)' : 'var(--text-secondary)'};">${l.title}</strong>
                             <div style="font-size:9.5px; color:var(--text-muted);">${l.category} · ${l.time}</div>
                         </div>
@@ -675,7 +803,7 @@
                         <div class="dna-bar-item">
                             <div class="dna-bar-head">
                                 <span style="color:var(--text-primary); font-size:12px;">${labels[k] || k}</span>
-                                <strong style="color:var(--brand-soft); font-family:var(--font-mono);">${val}%</strong>
+                                <strong style="color:var(--purple-primary); font-family:var(--font-mono);">${val}%</strong>
                             </div>
                             <div class="dna-track" style="height:8px;"><div class="dna-fill" style="width:${val}%;"></div></div>
                         </div>

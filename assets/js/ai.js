@@ -1,4 +1,4 @@
-// GenY AI Learning Intelligence & Financial Analyst Hub (Deep Green + Dark Theme)
+// GenY AI Learning Intelligence & Financial Analyst Hub (Clean White & Royal Blue Theme)
 // Features: AI Tutor with RAG Lesson Retrieval, AI Stock Analyst, AI Trade Judge, AI News Impact Analyzer & Function Tool Calling
 
 const GenYAI = {
@@ -89,7 +89,7 @@ const GenYAI = {
                 <div style="margin-bottom: 8px;">
                     <strong style="color: var(--text-primary); font-size: 13.5px;">🎓 GenY AI Tutor Concept Breakdown: ${bestMatch.topic}</strong>
                 </div>
-                <div style="background: rgba(18, 128, 90, 0.1); border-left: 3px solid var(--brand-accent); padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+                <div style="background: var(--brand-very-light); border-left: 3px solid var(--brand-primary); padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
                     ${bestMatch.summary}
                 </div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
@@ -160,7 +160,7 @@ const GenYAI = {
                     </div>
                 </div>
 
-                <div style="background: rgba(18, 128, 90, 0.1); border-left: 3px solid var(--brand-accent); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 11.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.45;">
+                <div style="background: var(--brand-very-light); border-left: 3px solid var(--brand-primary); padding: 10px 12px; border-radius: var(--radius-sm); font-size: 11.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.45;">
                     <strong>💡 AI Analyst Verdict:</strong> ${stock.name} demonstrates stable balance sheet ratios in the ${stock.sector} sector. Support at ${currencySymbol}${stock.support} and resistance at ${currencySymbol}${stock.resistance}.
                 </div>
 

@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -47,12 +47,12 @@
                 <div class="card-box" style="display:flex; flex-direction:column; gap:16px;">
                     
                     <!-- 1. Risk Engine Sensitivity -->
-                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-primary);">
                         <label style="font-size:12px; font-weight:700; color:var(--text-primary); display:block; margin-bottom:4px;">
                             <i class="fa-solid fa-shield-halved" style="color:var(--color-profit); margin-right:6px;"></i>5% Risk Engine Sensitivity Threshold
                         </label>
                         <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Sets the maximum allowable allocation percentage for any single trade. Institutional standard is 5%.</p>
-                        <select id="setting-risk-limit" class="form-input-dense" style="max-width:260px;" onchange="GenYSettingsPage.saveSettings()">
+                        <select id="setting-risk-limit" class="form-input-dense" style="max-width:280px;" onchange="GenYSettingsPage.saveSettings()">
                             <option value="5">5.0% (Institutional Standard - Recommended)</option>
                             <option value="7">7.0% (Moderate Risk Tolerant)</option>
                             <option value="10">10.0% (Aggressive Trading Mode)</option>
@@ -60,24 +60,24 @@
                     </div>
 
                     <!-- 2. Display Currency -->
-                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-primary);">
                         <label style="font-size:12px; font-weight:700; color:var(--text-primary); display:block; margin-bottom:4px;">
-                            <i class="fa-solid fa-indian-rupee-sign" style="color:var(--brand-soft); margin-right:6px;"></i>Primary Portfolio Display Currency
+                            <i class="fa-solid fa-indian-rupee-sign" style="color:var(--brand-primary); margin-right:6px;"></i>Primary Portfolio Display Currency
                         </label>
                         <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Sets the benchmark currency for your virtual portfolio cash and aggregate P&L.</p>
-                        <select id="setting-currency" class="form-input-dense" style="max-width:260px;" onchange="GenYSettingsPage.saveSettings()">
+                        <select id="setting-currency" class="form-input-dense" style="max-width:280px;" onchange="GenYSettingsPage.saveSettings()">
                             <option value="INR">INR (₹ — Indian Rupee)</option>
                             <option value="USD">USD ($ — US Dollar)</option>
                         </select>
                     </div>
 
                     <!-- 3. Default Market View -->
-                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+                    <div style="padding-bottom:14px; border-bottom:1px solid var(--border-primary);">
                         <label style="font-size:12px; font-weight:700; color:var(--text-primary); display:block; margin-bottom:4px;">
-                            <i class="fa-solid fa-earth-americas" style="color:var(--brand-light); margin-right:6px;"></i>Default Market on Startup
+                            <i class="fa-solid fa-earth-americas" style="color:var(--purple-primary); margin-right:6px;"></i>Default Market on Startup
                         </label>
                         <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Choose which asset catalog loads first upon entering Market Explorer.</p>
-                        <select id="setting-default-market" class="form-input-dense" style="max-width:260px;" onchange="GenYSettingsPage.saveSettings()">
+                        <select id="setting-default-market" class="form-input-dense" style="max-width:280px;" onchange="GenYSettingsPage.saveSettings()">
                             <option value="NSE">NSE India (Reliance, TCS, INFY, HDFC Bank, etc.)</option>
                             <option value="US">US Tech (Apple, Tesla, Microsoft, Nvidia, etc.)</option>
                         </select>
@@ -89,11 +89,39 @@
                             <i class="fa-solid fa-triangle-exclamation" style="color:var(--color-loss); margin-right:6px;"></i>Reset Virtual Portfolio Data
                         </label>
                         <p style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Reset your virtual cash back to ₹1,00,000, clear all simulated holdings, and start your paper trading journey anew.</p>
-                        <button class="btn-secondary" style="color:var(--color-loss); border-color:rgba(239,68,68,0.4);" onclick="GenYSettingsPage.handleResetAccount()">
+                        <button class="btn-secondary" style="color:var(--color-loss); border-color:var(--color-loss);" onclick="GenYSettingsPage.handleResetAccount()">
                             <i class="fa-solid fa-rotate-left"></i> Reset Account to ₹1,00,000
                         </button>
                     </div>
 
+                </div>
+
+                <!-- Live System Health & Telemetry Card -->
+                <div class="card-box" style="margin-top:14px;">
+                    <div class="card-head">
+                        <div class="card-title-wrap">
+                            <i class="fa-solid fa-server" style="color:var(--brand-primary); font-size:16px;"></i>
+                            <div>
+                                <h3>System Telemetry &amp; Integrations</h3>
+                                <p>Live Redis cache, background cron jobs, SSR preview, and RBAC diagnostics</p>
+                            </div>
+                        </div>
+                        <a href="/ssr/stock/RELIANCE" target="_blank" class="btn-secondary" style="font-size:11px; text-decoration:none;"><i class="fa-solid fa-bolt"></i> View SSR Stock Card</a>
+                    </div>
+                    <div id="settings-telemetry-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+                        <div style="background:var(--bg-surface); padding:10px; border-radius:6px; border:1px solid var(--border-primary);">
+                            <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Redis Cache Hit Rate</span>
+                            <div style="font-family:var(--font-mono); font-weight:800; color:var(--brand-primary); font-size:14px; margin-top:2px;" id="tel-cache">—</div>
+                        </div>
+                        <div style="background:var(--bg-surface); padding:10px; border-radius:6px; border:1px solid var(--border-primary);">
+                            <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Cron Jobs Active</span>
+                            <div style="font-family:var(--font-mono); font-weight:800; color:var(--color-profit); font-size:14px; margin-top:2px;" id="tel-cron">—</div>
+                        </div>
+                        <div style="background:var(--bg-surface); padding:10px; border-radius:6px; border:1px solid var(--border-primary);">
+                            <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Role / RBAC Access</span>
+                            <div style="font-family:var(--font-mono); font-weight:800; color:var(--text-primary); font-size:13px; margin-top:2px;" id="tel-rbac">—</div>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -111,9 +139,42 @@
         const GenYSettingsPage = {
             init() {
                 const settings = GenYState.getSettings();
-                document.getElementById('setting-risk-limit').value = settings.riskLimitPct || '5';
+                document.getElementById('setting-risk-limit').value = settings.riskLimitPercent || settings.riskLimitPct || '5';
                 document.getElementById('setting-currency').value = settings.currency || 'INR';
                 document.getElementById('setting-default-market').value = settings.defaultMarket || 'NSE';
+                this.loadTelemetry();
+            },
+
+            async loadTelemetry() {
+                const user = GenYState.getUser();
+                const rbacEl = document.getElementById('tel-rbac');
+                if (rbacEl && user) rbacEl.textContent = user.role || 'USER';
+
+                const token = localStorage.getItem('geny_jwt_token');
+                if (!token) {
+                    document.getElementById('tel-cache').textContent = 'Local Mode';
+                    document.getElementById('tel-cron').textContent = 'Simulated';
+                    return;
+                }
+
+                try {
+                    const [cacheRes, cronRes] = await Promise.all([
+                        fetch('/api/v1/cache/stats', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()),
+                        fetch('/api/v1/cron/status', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json())
+                    ]);
+                    if (cacheRes.success) {
+                        document.getElementById('tel-cache').textContent = `${cacheRes.data.hitRate || '100%'} (${cacheRes.data.hits || 0} hits)`;
+                    }
+                    if (cronRes.success && Array.isArray(cronRes.data)) {
+                        document.getElementById('tel-cron').textContent = `${cronRes.data.length} Scheduled`;
+                    }
+                    if (user && user.role === 'ADMIN') {
+                        const admRes = await fetch('/api/v1/admin/analytics', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json());
+                        if (admRes.success && rbacEl) {
+                            rbacEl.textContent = `ADMIN (${admRes.data.totalRegisteredUsers} users)`;
+                        }
+                    }
+                } catch (e) {}
             },
 
             saveSettings() {
@@ -121,13 +182,13 @@
                 const currency = document.getElementById('setting-currency').value;
                 const defaultMarket = document.getElementById('setting-default-market').value;
 
-                GenYState.saveSettings({ riskLimitPct, currency, defaultMarket });
+                GenYState.saveSettings({ riskLimitPercent: riskLimitPct, riskLimitPct, currency, defaultMarket });
                 GenYNav.showToast("✔ Settings saved successfully.", "success");
             },
 
-            handleResetAccount() {
+            async handleResetAccount() {
                 if (confirm("Are you sure you want to reset your virtual trading account to ₹1,00,000 cash and wipe current positions?")) {
-                    GenYState.resetAccountData();
+                    await GenYState.resetAccountData();
                     GenYNav.showToast("Account reset to ₹1,00,000.", "success");
                 }
             }

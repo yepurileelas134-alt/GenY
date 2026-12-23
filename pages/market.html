@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -51,7 +51,7 @@
 
                     <!-- Stock Selector Dropdown for Analysis -->
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Selected Ticker:</span>
+                        <span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Selected Ticker:</span>
                         <select id="stock-selector" class="form-input-dense" style="width:160px; font-weight:700;" onchange="GenYMarketPage.selectStock(this.value)">
                             <!-- Populated from Catalog -->
                         </select>
@@ -69,7 +69,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-fire" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-fire" style="color:var(--brand-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Market Movers & Liquidity Leaders</h3>
                                             <p>Real-time simulated volume & momentum rankings</p>
@@ -104,7 +104,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-layer-group" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-layer-group" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Sector Performance</h3>
                                             <p>Weighted sector momentum</p>
@@ -123,7 +123,7 @@
                     <div class="card-box">
                         <div class="card-head">
                             <div class="card-title-wrap">
-                                <i class="fa-solid fa-table-cells" style="color:var(--brand-soft);"></i>
+                                <i class="fa-solid fa-table-cells" style="color:var(--brand-primary); font-size:16px;"></i>
                                 <div>
                                     <h3>Interactive Market Heatmap</h3>
                                     <p>Sized by market capitalization, colored by 24H percentage change</p>
@@ -144,13 +144,13 @@
                 <div id="view-stock-analysis" style="display:none;">
                     
                     <!-- Stock Header Summary Banner -->
-                    <div class="card-box" style="margin-bottom:14px; background: var(--bg-card);">
+                    <div class="card-box" style="margin-bottom:14px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                             <div>
                                 <div style="display:flex; align-items:center; gap:10px;">
                                     <h1 style="font-size:20px; font-weight:800; color:var(--text-primary); letter-spacing:-0.4px;" id="sa-symbol">RELIANCE</h1>
                                     <span class="card-tag tag-simulated" id="sa-exchange">NSE (India)</span>
-                                    <span class="card-tag" id="sa-sector">Energy</span>
+                                    <span class="card-tag" id="sa-sector" style="background:var(--purple-lavender); color:var(--purple-primary); border:1px solid rgba(2,132,199,0.25);">Energy</span>
                                 </div>
                                 <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;" id="sa-company-name">Reliance Industries Ltd.</div>
                             </div>
@@ -160,9 +160,11 @@
                                     <div style="font-size:22px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary);" id="sa-price">₹2,734.80</div>
                                     <div style="font-size:12px; font-weight:700; color:var(--color-profit);" id="sa-change">+0.45% (+₹12.30)</div>
                                 </div>
-                                <div style="display:flex; gap:8px;">
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button class="btn-secondary" id="btn-sa-watchlist" onclick="GenYMarketPage.toggleWatchlistCurrent()" title="Add/Remove from Watchlist"><i class="fa-regular fa-star"></i> Watchlist</button>
+                                    <a id="btn-sa-ssr" href="/ssr/stock/RELIANCE" target="_blank" class="btn-neutral" style="text-decoration:none;" title="Open Server-Side Rendered Snapshot"><i class="fa-solid fa-server"></i> SSR</a>
                                     <button class="btn-primary" onclick="GenYMarketPage.openTradeModal('BUY')"><i class="fa-solid fa-arrow-down-to-bracket"></i> Buy</button>
-                                    <button class="btn-secondary" style="color:var(--color-loss); border-color:rgba(239,68,68,0.3);" onclick="GenYMarketPage.openTradeModal('SELL')"><i class="fa-solid fa-arrow-up-from-bracket"></i> Sell</button>
+                                    <button class="btn-secondary" style="color:var(--color-loss); border-color:var(--color-loss);" onclick="GenYMarketPage.openTradeModal('SELL')"><i class="fa-solid fa-arrow-up-from-bracket"></i> Sell</button>
                                 </div>
                             </div>
                         </div>
@@ -308,7 +310,7 @@
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-microchip" style="color:var(--brand-soft);"></i>
+                                    <i class="fa-solid fa-microchip" style="color:var(--purple-primary); font-size:16px;"></i>
                                     <div>
                                         <h3>GenY AI Institutional Valuation Report</h3>
                                         <p>Comprehensive algorithmic synthesis of fundamentals, chart technicals & risks</p>
@@ -401,6 +403,8 @@
 
             selectStock(symbol) {
                 this.selectedSymbol = symbol;
+                const select = document.getElementById('stock-selector');
+                if (select) select.value = symbol;
                 this.setMode('analysis');
                 this.loadStockAnalysis(symbol);
             },
@@ -422,7 +426,7 @@
                     html += `
                         <tr onclick="GenYMarketPage.selectStock('${s.symbol}')" style="cursor:pointer;">
                             <td><strong style="color:var(--text-primary);">${s.symbol}</strong><div style="font-size:10px; color:var(--text-muted);">${s.name}</div></td>
-                            <td><span style="font-size:9.5px; background:var(--bg-surface); padding:1px 5px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">${s.sector}</span></td>
+                            <td><span style="font-size:9.5px; background:var(--purple-lavender); color:var(--purple-primary); padding:1px 5px; border-radius:var(--radius-sm); border:1px solid rgba(109,63,214,0.2);">${s.sector}</span></td>
                             <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${curr}${s.price.toFixed(2)}</td>
                             <td style="text-align:right; font-weight:700; color:${isUp ? 'var(--color-profit)' : 'var(--color-loss)'};">${isUp ? '+' : ''}${s.change.toFixed(2)}%</td>
                             <td style="text-align:right; font-size:10.5px; color:var(--text-muted);">${curr}${s.low52} - ${curr}${s.high52}</td>
@@ -449,7 +453,7 @@
                 sectors.forEach(sec => {
                     const isUp = sec.change >= 0;
                     html += `
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-subtle);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary);">
                             <div>
                                 <strong style="font-size:11.5px; color:var(--text-primary);">${sec.sector}</strong>
                                 <div style="font-size:9.5px; color:var(--text-muted);">Leader: ${sec.leader}</div>
@@ -520,6 +524,33 @@
                 document.getElementById('sa-price').textContent = `${curr}${stock.price.toFixed(2)}`;
                 document.getElementById('sa-change').textContent = `${isUp ? '+' : ''}${stock.change.toFixed(2)}% (${isUp ? '+' : ''}${curr}${(stock.price - stock.prevClose).toFixed(2)})`;
                 document.getElementById('sa-change').style.color = isUp ? 'var(--color-profit)' : 'var(--color-loss)';
+
+                const ssrBtn = document.getElementById('btn-sa-ssr');
+                if (ssrBtn) ssrBtn.href = `/ssr/stock/${stock.symbol}`;
+                this.updateWatchlistBtn();
+            },
+
+            updateWatchlistBtn() {
+                const btn = document.getElementById('btn-sa-watchlist');
+                if (!btn || typeof GenYState === 'undefined') return;
+                const inList = GenYState.getWatchlist().includes(this.selectedSymbol);
+                btn.innerHTML = inList
+                    ? '<i class="fa-solid fa-star" style="color:#F59E0B;"></i> Watchlisted'
+                    : '<i class="fa-regular fa-star"></i> Watchlist';
+            },
+
+            toggleWatchlistCurrent() {
+                const cats = GenYState.getWatchlistCategories();
+                const firstCat = Object.keys(cats)[0] || 'Core Focus';
+                const inCat = (cats[firstCat] || []).includes(this.selectedSymbol);
+                if (inCat) {
+                    GenYState.removeFromWatchlistCategory(firstCat, this.selectedSymbol);
+                    GenYNav.showToast(`Removed ${this.selectedSymbol} from ${firstCat}`, 'info');
+                } else {
+                    GenYState.addToWatchlistCategory(firstCat, this.selectedSymbol);
+                    GenYNav.showToast(`Added ${this.selectedSymbol} to ${firstCat}`, 'success');
+                }
+                this.updateWatchlistBtn();
             },
 
             switchAnalysisTab(tab) {
@@ -555,9 +586,9 @@
                 let html = '';
                 stats.forEach(s => {
                     html += `
-                        <div style="background:var(--bg-surface); padding:8px 10px; border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+                        <div style="background:var(--bg-surface); padding:9px 12px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
                             <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">${s.label}</span>
-                            <div style="font-size:12.5px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary); margin-top:2px;">${s.val}</div>
+                            <div style="font-size:13px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary); margin-top:2px;">${s.val}</div>
                         </div>
                     `;
                 });
@@ -585,13 +616,13 @@
                 let html = '';
                 items.forEach(it => {
                     html += `
-                        <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
+                        <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                                <strong style="color:var(--text-primary); font-size:11.5px;">${it.label}</strong>
-                                <span style="font-size:9.5px; padding:1px 5px; border-radius:3px; background:var(--bg-elevated); color:var(--brand-soft); font-weight:700; border:1px solid var(--border-subtle);">${it.status}</span>
+                                <strong style="color:var(--text-primary); font-size:12px;">${it.label}</strong>
+                                <span style="font-size:9.5px; padding:2px 6px; border-radius:3px; background:var(--purple-lavender); color:var(--purple-primary); font-weight:700; border:1px solid rgba(109,63,214,0.2);">${it.status}</span>
                             </div>
-                            <div style="font-size:15px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary); margin-bottom:4px;">${it.val}</div>
-                            <p style="font-size:10.5px; color:var(--text-muted); line-height:1.4;">${it.desc}</p>
+                            <div style="font-size:15.5px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary); margin-bottom:4px;">${it.val}</div>
+                            <p style="font-size:11px; color:var(--text-muted); line-height:1.45;">${it.desc}</p>
                         </div>
                     `;
                 });
@@ -603,25 +634,25 @@
                 const curr = stock.currency === 'USD' ? '$' : '₹';
 
                 container.innerHTML = `
-                    <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
+                    <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                             <strong style="color:var(--text-primary); font-size:12px;">RSI (14-Period Momentum)</strong>
-                            <span style="font-size:11px; font-weight:700; color:${stock.rsi > 70 ? 'var(--color-loss)' : (stock.rsi < 30 ? 'var(--color-profit)' : 'var(--brand-soft)')};">${stock.rsi}</span>
+                            <span style="font-size:12px; font-weight:700; color:${stock.rsi > 70 ? 'var(--color-loss)' : (stock.rsi < 30 ? 'var(--color-profit)' : 'var(--purple-primary)')};">${stock.rsi}</span>
                         </div>
                         <p style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">${stock.rsi > 70 ? 'Overbought zone — high price momentum.' : (stock.rsi < 30 ? 'Oversold zone — possible price rebound territory.' : 'Neutral oscillation zone between 30 and 70.')}</p>
-                        <a href="learning.html?lesson=technicals-rsi" style="font-size:10.5px; color:var(--brand-soft); font-weight:700; text-decoration:none;">Learn what RSI means in Learning Center →</a>
+                        <a href="learning.html?lesson=technicals-rsi" style="font-size:11px; color:var(--purple-primary); font-weight:700; text-decoration:none;">Learn what RSI means in Learning Center →</a>
                     </div>
 
-                    <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
+                    <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                             <strong style="color:var(--text-primary); font-size:12px;">MACD Signal & Trend</strong>
-                            <span style="font-size:11px; font-weight:700; color:var(--color-profit);">Bullish</span>
+                            <span style="font-size:12px; font-weight:700; color:var(--color-profit);">Bullish</span>
                         </div>
                         <p style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">${stock.macd}. 20 EMA is tracking above 50 EMA indicating steady buyers.</p>
-                        <a href="learning.html?lesson=technicals-macd" style="font-size:10.5px; color:var(--brand-soft); font-weight:700; text-decoration:none;">Learn MACD Crossover Strategies →</a>
+                        <a href="learning.html?lesson=technicals-macd" style="font-size:11px; color:var(--purple-primary); font-weight:700; text-decoration:none;">Learn MACD Crossover Strategies →</a>
                     </div>
 
-                    <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
+                    <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
                         <strong style="color:var(--text-primary); font-size:12px; display:block; margin-bottom:4px;">Support & Resistance Levels</strong>
                         <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-secondary);">
                             <span>Key Support: <strong style="color:var(--color-profit);">${curr}${stock.support}</strong></span>
@@ -629,7 +660,7 @@
                         </div>
                     </div>
 
-                    <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
+                    <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
                         <strong style="color:var(--text-primary); font-size:12px; display:block; margin-bottom:4px;">Moving Averages Overview</strong>
                         <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-secondary); font-family:var(--font-mono);">
                             <span>20 EMA: ${curr}${stock.ema20}</span>
@@ -643,18 +674,18 @@
             renderFinancialsTab(stock) {
                 const container = document.getElementById('sa-financials-container');
                 container.innerHTML = `
-                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
-                        <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
-                            <h4 style="color:var(--brand-soft); font-size:11.5px; margin-bottom:4px;">Income Statement Summary</h4>
-                            <p style="font-size:11px; color:var(--text-secondary);">Gross Margin: <strong>48.2%</strong><br>Operating Profit: <strong>${stock.netIncome}</strong><br>EPS Diluted: <strong>${stock.eps}</strong></p>
+                    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+                        <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
+                            <h4 style="color:var(--brand-primary); font-size:12px; margin-bottom:6px;">Income Statement Summary</h4>
+                            <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.6;">Gross Margin: <strong>48.2%</strong><br>Operating Profit: <strong>${stock.netIncome}</strong><br>EPS Diluted: <strong>${stock.eps}</strong></p>
                         </div>
-                        <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
-                            <h4 style="color:var(--brand-light); font-size:11.5px; margin-bottom:4px;">Balance Sheet Strength</h4>
-                            <p style="font-size:11px; color:var(--text-secondary);">Total Reserves: <strong>High</strong><br>D/E Ratio: <strong>${stock.debtToEquity}</strong><br>Current Ratio: <strong>1.45</strong></p>
+                        <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
+                            <h4 style="color:var(--purple-primary); font-size:12px; margin-bottom:6px;">Balance Sheet Strength</h4>
+                            <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.6;">Total Reserves: <strong>High</strong><br>D/E Ratio: <strong>${stock.debtToEquity}</strong><br>Current Ratio: <strong>1.45</strong></p>
                         </div>
-                        <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-md); border:1px solid var(--border-primary);">
-                            <h4 style="color:var(--color-profit); font-size:11.5px; margin-bottom:4px;">Cash Flow Dynamics</h4>
-                            <p style="font-size:11px; color:var(--text-secondary);">Operating Cash Flow: <strong>Strong</strong><br>Free Cash Flow Yield: <strong>3.2%</strong><br>Capex Reinvestment: <strong>Active</strong></p>
+                        <div style="background:var(--bg-surface); padding:12px 14px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
+                            <h4 style="color:var(--color-profit); font-size:12px; margin-bottom:6px;">Cash Flow Dynamics</h4>
+                            <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.6;">Operating Cash Flow: <strong>Strong</strong><br>Free Cash Flow Yield: <strong>3.2%</strong><br>Capex Reinvestment: <strong>Active</strong></p>
                         </div>
                     </div>
                 `;
@@ -666,7 +697,7 @@
                 const stockNews = allNews.filter(n => n.symbol === stock.symbol);
 
                 if (stockNews.length === 0) {
-                    container.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:12px;">No recent news items logged for ${stock.symbol}.</div>`;
+                    container.innerHTML = `<div style="padding:24px; text-align:center; color:var(--text-muted); font-size:12px;">No recent news items logged for ${stock.symbol}.</div>`;
                     return;
                 }
 
@@ -674,17 +705,17 @@
                 stockNews.forEach(n => {
                     const impact = GenYAI.analyzeNewsImpact(n);
                     html += `
-                        <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); border-left:3.5px solid var(--brand-accent);">
-                            <div style="display:flex; justify-content:space-between; font-size:9.5px; color:var(--text-muted); font-weight:700; margin-bottom:4px;">
+                        <div style="padding:12px 14px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); border-left:4px solid var(--brand-primary);">
+                            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); font-weight:700; margin-bottom:4px;">
                                 <span>${n.category || 'COMPANY NEWS'}</span>
                                 <span>${new Date(n.timestamp).toLocaleDateString()}</span>
                             </div>
-                            <h4 style="font-size:12.5px; color:var(--text-primary); margin-bottom:4px;">${n.title}</h4>
-                            <div style="background:rgba(18,128,90,0.1); padding:6px 10px; border-radius:var(--radius-sm); font-size:11px; color:var(--text-secondary); margin-bottom:6px;">
+                            <h4 style="font-size:13px; color:var(--text-primary); margin-bottom:6px;">${n.title}</h4>
+                            <div style="background:var(--purple-light); border:1px solid var(--border-purple); padding:8px 12px; border-radius:var(--radius-sm); font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">
                                 <strong>💡 Why it matters:</strong> ${n.whyItMatters || impact.macroAnalysis}
                             </div>
-                            <div style="font-size:10.5px; color:var(--brand-soft); font-weight:700;">
-                                <a href="${impact.lessonLink}" style="color:var(--brand-soft); text-decoration:none;">Learn Concept: ${impact.learningConcept} →</a>
+                            <div style="font-size:11px; color:var(--purple-primary); font-weight:700;">
+                                <a href="${impact.lessonLink}" style="color:var(--purple-primary); text-decoration:none;">Learn Concept: ${impact.learningConcept} →</a>
                             </div>
                         </div>
                     `;
@@ -773,8 +804,8 @@
                 const pad = { top: 15, bot: 30, left: 10, right: 10 };
                 const plotH = h - pad.top - pad.bot;
 
-                // Deep grid
-                ctx.strokeStyle = 'rgba(28, 58, 43, 0.4)';
+                // Clean light gray gridlines
+                ctx.strokeStyle = '#E5E7EB';
                 ctx.lineWidth = 1;
                 for (let i = 1; i <= 4; i++) {
                     ctx.beginPath();
@@ -794,14 +825,14 @@
                         const lowY = pad.top + plotH - ((c.low - min) / range) * plotH;
 
                         const isGreen = c.close >= c.open;
-                        ctx.strokeStyle = isGreen ? '#22C55E' : '#EF4444';
-                        ctx.fillStyle = isGreen ? '#22C55E' : '#EF4444';
+                        ctx.strokeStyle = isGreen ? '#16A34A' : '#DC2626';
+                        ctx.fillStyle = isGreen ? '#16A34A' : '#DC2626';
 
                         // High/Low Wick
                         ctx.beginPath();
                         ctx.moveTo(x, highY);
                         ctx.lineTo(x, lowY);
-                        ctx.lineWidth = 1;
+                        ctx.lineWidth = 1.2;
                         ctx.stroke();
 
                         // Candle Body
@@ -817,8 +848,8 @@
 
                     if (this.chartType === 'area') {
                         const grad = ctx.createLinearGradient(0, 0, 0, h);
-                        grad.addColorStop(0, 'rgba(25, 169, 116, 0.25)');
-                        grad.addColorStop(1, 'rgba(25, 169, 116, 0.0)');
+                        grad.addColorStop(0, 'rgba(37, 99, 235, 0.14)');
+                        grad.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
                         ctx.beginPath();
                         ctx.moveTo(coords[0].x, h);
                         coords.forEach(pt => ctx.lineTo(pt.x, pt.y));
@@ -831,9 +862,10 @@
                     ctx.beginPath();
                     ctx.moveTo(coords[0].x, coords[0].y);
                     for (let i = 1; i < coords.length; i++) {
-                        ctx.lineTo(coords[i].x, coords[i].y);
+                        const mx = (coords[i - 1].x + coords[i].x) / 2;
+                        ctx.bezierCurveTo(mx, coords[i - 1].y, mx, coords[i].y, coords[i].x, coords[i].y);
                     }
-                    ctx.strokeStyle = '#19A974';
+                    ctx.strokeStyle = '#2563EB';
                     ctx.lineWidth = 2.5;
                     ctx.stroke();
                 }
@@ -848,7 +880,7 @@
                         if (idx === 0) ctx.moveTo(x, y);
                         else ctx.lineTo(x, y);
                     });
-                    ctx.strokeStyle = '#F59E0B';
+                    ctx.strokeStyle = '#D97706';
                     ctx.lineWidth = 1.5;
                     ctx.stroke();
                 }
@@ -863,7 +895,7 @@
                         if (idx === 0) ctx.moveTo(x, y);
                         else ctx.lineTo(x, y);
                     });
-                    ctx.strokeStyle = '#39C98A';
+                    ctx.strokeStyle = '#0284C7';
                     ctx.lineWidth = 1.5;
                     ctx.stroke();
                 }
@@ -883,14 +915,14 @@
 
                     ctx.beginPath();
                     upperCoords.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-                    ctx.strokeStyle = 'rgba(139, 224, 184, 0.7)';
+                    ctx.strokeStyle = 'rgba(2, 132, 199, 0.5)';
                     ctx.setLineDash([3, 3]);
                     ctx.lineWidth = 1.2;
                     ctx.stroke();
 
                     ctx.beginPath();
                     lowerCoords.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
-                    ctx.strokeStyle = 'rgba(139, 224, 184, 0.7)';
+                    ctx.strokeStyle = 'rgba(2, 132, 199, 0.5)';
                     ctx.stroke();
                     ctx.setLineDash([]);
                 }
@@ -902,7 +934,7 @@
                         const x = pad.left + (idx * ((w - pad.left - pad.right) / candles.length)) + (candleWidth / 2);
                         const barH = (c.vol || 500000) / 1000000 * volMaxH;
                         const isGreen = c.close >= c.open;
-                        ctx.fillStyle = isGreen ? 'rgba(34, 197, 94, 0.25)' : 'rgba(239, 68, 68, 0.25)';
+                        ctx.fillStyle = isGreen ? 'rgba(22, 163, 74, 0.25)' : 'rgba(220, 38, 38, 0.25)';
                         ctx.fillRect(x - candleWidth / 2, pad.top + plotH - barH, candleWidth, barH);
                     });
                 }
@@ -916,7 +948,7 @@
                         if (idx === 0) ctx.moveTo(x, rsiY);
                         else ctx.lineTo(x, rsiY);
                     });
-                    ctx.strokeStyle = '#8BE0B8';
+                    ctx.strokeStyle = '#1D4ED8';
                     ctx.lineWidth = 2;
                     ctx.stroke();
                 }
@@ -930,7 +962,7 @@
                         if (idx === 0) ctx.moveTo(x, macdY);
                         else ctx.lineTo(x, macdY);
                     });
-                    ctx.strokeStyle = '#22C55E';
+                    ctx.strokeStyle = '#16A34A';
                     ctx.lineWidth = 1.8;
                     ctx.stroke();
                 }

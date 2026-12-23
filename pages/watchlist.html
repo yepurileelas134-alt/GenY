@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -65,8 +65,11 @@
                             <div style="display:flex; gap:6px; flex-wrap:wrap;" id="wl-categories-pills">
                                 <!-- Dynamic category pills -->
                             </div>
-                            <div style="display:flex; gap:6px;">
-                                <button class="btn-primary" onclick="GenYWatchlistPage.promptAddStock()" style="font-size:11px;">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button class="btn-secondary" onclick="GenYWatchlistPage.openNewListModal()" style="font-size:11px;">
+                                    <i class="fa-solid fa-folder-plus"></i> New Watchlist
+                                </button>
+                                <button class="btn-primary" onclick="GenYWatchlistPage.openAddStockModal()" style="font-size:11px;">
                                     <i class="fa-solid fa-plus"></i> Add Stock to List
                                 </button>
                             </div>
@@ -77,7 +80,7 @@
                     <div class="card-box">
                         <div class="card-head">
                             <div class="card-title-wrap">
-                                <i class="fa-solid fa-list-check" style="color:var(--brand-soft);"></i>
+                                <i class="fa-solid fa-list-check" style="color:var(--brand-primary); font-size:16px;"></i>
                                 <div>
                                     <h3 id="current-wl-title">My Watchlist</h3>
                                     <p>Live quotes updated from simulated tick provider</p>
@@ -116,7 +119,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-bell" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-bell" style="color:var(--brand-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Create Price Alert</h3>
                                             <p>Triggers notification when simulated price crosses threshold</p>
@@ -151,7 +154,7 @@
                                         <input type="text" id="alert-note" class="form-input-dense" placeholder="e.g. Breakout above 52W resistance level">
                                     </div>
 
-                                    <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">
+                                    <button type="submit" class="btn-primary" style="width:100%; justify-content:center; padding:10px 0;">
                                         <i class="fa-solid fa-plus"></i> Set Price Alert
                                     </button>
                                 </form>
@@ -163,7 +166,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-list-check" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-list-check" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Active Price Alerts</h3>
                                             <p>Monitored continuously against tick feed</p>
@@ -185,6 +188,58 @@
         </main>
     </div>
 
+    <!-- Add Stock Modal -->
+    <div id="wl-add-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-head">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-bookmark" style="color:var(--brand-primary);"></i>
+                    <h3>Add Stock to Watchlist</h3>
+                </div>
+                <button class="modal-close" onclick="GenYWatchlistPage.closeAddStockModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="GenYWatchlistPage.submitAddStock(event)">
+                <div class="modal-body">
+                    <div style="margin-bottom:10px;">
+                        <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Target Watchlist</label>
+                        <input type="text" id="wl-modal-cat" class="form-input-dense" readonly style="background:var(--bg-surface); font-weight:700;">
+                    </div>
+                    <div>
+                        <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Select Stock / Asset</label>
+                        <select id="wl-modal-symbol" class="form-input-dense" style="font-weight:700;"></select>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-neutral" onclick="GenYWatchlistPage.closeAddStockModal()">Cancel</button>
+                    <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i> Add to Watchlist</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Watchlist Category Modal -->
+    <div id="wl-newcat-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width:400px;">
+            <div class="modal-head">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-folder-plus" style="color:var(--brand-primary);"></i>
+                    <h3>Create Watchlist Category</h3>
+                </div>
+                <button class="modal-close" onclick="GenYWatchlistPage.closeNewListModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="GenYWatchlistPage.submitNewList(event)">
+                <div class="modal-body">
+                    <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Category Name</label>
+                    <input type="text" id="wl-newcat-name" class="form-input-dense" required placeholder="e.g. Dividend Leaders">
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-neutral" onclick="GenYWatchlistPage.closeNewListModal()">Cancel</button>
+                    <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Create List</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Core Scripts -->
     <script src="../assets/js/state.js"></script>
     <script src="../assets/js/simulator.js"></script>
@@ -194,12 +249,19 @@
 
     <script>
         const GenYWatchlistPage = {
-            currentCategory: 'My Watchlist',
+            currentCategory: 'Core Focus',
             currentTab: 'watchlists',
 
             init() {
                 const urlParams = new URLSearchParams(window.location.search);
                 const queryTab = urlParams.get('tab');
+
+                const cats = GenYState.getWatchlistCategories();
+                const catKeys = Object.keys(cats);
+                if (!cats[this.currentCategory] && catKeys.length > 0) {
+                    this.currentCategory = catKeys[0];
+                }
+                document.getElementById('current-wl-title').textContent = this.currentCategory;
 
                 if (queryTab === 'alerts') this.switchTab('alerts');
                 else this.switchTab('watchlists');
@@ -226,12 +288,15 @@
             renderCategoryPills() {
                 const container = document.getElementById('wl-categories-pills');
                 const categories = GenYState.getWatchlistCategories();
+                const keys = Object.keys(categories);
+                const countEl = document.getElementById('wl-total-count');
+                if (countEl) countEl.textContent = `${keys.length} Watchlists`;
 
                 let html = '';
-                Object.keys(categories).forEach(cat => {
+                keys.forEach(cat => {
                     const isCur = cat === this.currentCategory;
                     html += `
-                        <button class="page-tab-btn ${isCur ? 'active' : ''}" onclick="GenYWatchlistPage.selectCategory('${cat}')">
+                        <button class="page-tab-btn ${isCur ? 'active' : ''}" onclick="GenYWatchlistPage.selectCategory('${cat.replace(/'/g, "\\'")}')">
                             ${cat} (${categories[cat].length})
                         </button>
                     `;
@@ -266,14 +331,14 @@
                     html += `
                         <tr onclick="window.location.href='market.html?symbol=${sym}';" style="cursor:pointer;">
                             <td><strong style="color:var(--text-primary);">${sym}</strong><div style="font-size:10px; color:var(--text-muted);">${s.name}</div></td>
-                            <td><span style="font-size:9.5px; background:var(--bg-surface); padding:1px 5px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">${s.sector}</span></td>
+                            <td><span style="font-size:9.5px; background:var(--purple-lavender); color:var(--purple-primary); padding:1px 5px; border-radius:var(--radius-sm); border:1px solid rgba(2,132,199,0.25);">${s.sector}</span></td>
                             <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${curr}${s.price.toFixed(2)}</td>
                             <td style="text-align:right; font-weight:700; color:${isUp ? 'var(--color-profit)' : 'var(--color-loss)'};">${isUp ? '+' : ''}${s.change.toFixed(2)}%</td>
                             <td style="text-align:right; font-size:10.5px; color:var(--text-muted);">${curr}${s.low52} - ${curr}${s.high52}</td>
                             <td style="text-align:right; font-family:var(--font-mono);">${s.pe || 'N/A'}</td>
                             <td style="text-align:right;">
                                 <a href="simulator.html?symbol=${sym}" class="btn-primary" style="font-size:10px; padding:2px 7px; text-decoration:none;" onclick="event.stopPropagation();">Trade</a>
-                                <button class="btn-secondary" style="font-size:10px; padding:2px 6px; color:var(--color-loss);" onclick="event.stopPropagation(); GenYWatchlistPage.removeStock('${sym}')"><i class="fa-solid fa-trash"></i></button>
+                                <button class="btn-secondary" style="font-size:10px; padding:2px 6px; color:var(--color-loss); border-color:var(--border-primary);" onclick="event.stopPropagation(); GenYWatchlistPage.removeStock('${sym}')"><i class="fa-solid fa-trash"></i></button>
                             </td>
                         </tr>
                     `;
@@ -281,20 +346,55 @@
                 tbody.innerHTML = html;
             },
 
-            promptAddStock() {
-                const sym = prompt("Enter stock symbol to add to '" + this.currentCategory + "' (e.g. RELIANCE, TCS, AAPL, NVDA):");
-                if (sym) {
-                    const symbol = sym.toUpperCase().trim();
-                    const prices = GenYSimulator.getPrices();
-                    if (!prices[symbol]) {
-                        GenYNav.showToast(`Symbol '${symbol}' is not in catalog.`, "danger");
-                        return;
-                    }
-                    GenYState.addToWatchlistCategory(this.currentCategory, symbol);
-                    GenYNav.showToast(`✔ Added ${symbol} to ${this.currentCategory}`, "success");
-                    this.renderCategoryPills();
-                    this.renderWatchlistTable();
+            openAddStockModal() {
+                document.getElementById('wl-modal-cat').value = this.currentCategory;
+                const select = document.getElementById('wl-modal-symbol');
+                const prices = GenYSimulator.getPrices();
+                select.innerHTML = Object.keys(prices).map(s => `<option value="${s}">${s} — ${prices[s].name}</option>`).join('');
+                document.getElementById('wl-add-modal').classList.add('open');
+            },
+
+            closeAddStockModal() {
+                document.getElementById('wl-add-modal').classList.remove('open');
+            },
+
+            async submitAddStock(e) {
+                e.preventDefault();
+                const symbol = document.getElementById('wl-modal-symbol').value;
+                GenYState.addToWatchlistCategory(this.currentCategory, symbol);
+                const token = localStorage.getItem('geny_jwt_token');
+                if (token) {
+                    try {
+                        await fetch('/api/v1/watchlist', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ symbol })
+                        });
+                    } catch (err) {}
                 }
+                this.closeAddStockModal();
+                GenYNav.showToast(`✔ Added ${symbol} to ${this.currentCategory}`, "success");
+                this.renderCategoryPills();
+                this.renderWatchlistTable();
+            },
+
+            openNewListModal() {
+                document.getElementById('wl-newcat-name').value = '';
+                document.getElementById('wl-newcat-modal').classList.add('open');
+            },
+
+            closeNewListModal() {
+                document.getElementById('wl-newcat-modal').classList.remove('open');
+            },
+
+            submitNewList(e) {
+                e.preventDefault();
+                const name = document.getElementById('wl-newcat-name').value.trim();
+                if (!name) return;
+                GenYState.createWatchlistCategory(name);
+                this.closeNewListModal();
+                this.selectCategory(name);
+                GenYNav.showToast(`✔ Watchlist "${name}" created`, "success");
             },
 
             removeStock(sym) {
@@ -349,7 +449,7 @@
                 alerts.forEach(a => {
                     const isAbove = a.condition === 'ABOVE';
                     html += `
-                        <div style="padding:10px 12px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; justify-content:space-between; align-items:center;">
+                        <div style="padding:10px 12px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); display:flex; justify-content:space-between; align-items:center;">
                             <div>
                                 <div style="display:flex; align-items:center; gap:6px;">
                                     <strong style="color:var(--text-primary); font-size:12.5px;">${a.symbol}</strong>
@@ -359,7 +459,7 @@
                                 </div>
                                 <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${a.note || 'No custom note attached.'}</div>
                             </div>
-                            <button class="btn-secondary" style="font-size:10px; color:var(--color-loss); padding:2px 6px;" onclick="GenYWatchlistPage.removeAlert('${a.id}')"><i class="fa-solid fa-trash"></i></button>
+                            <button class="btn-secondary" style="font-size:10px; color:var(--color-loss); padding:2px 6px; border-color:var(--border-primary);" onclick="GenYWatchlistPage.removeAlert('${a.id}')"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     `;
                 });

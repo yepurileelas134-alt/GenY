@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -51,6 +51,7 @@
                     <div class="page-tabs" style="margin-bottom:0;">
                         <button class="page-tab-btn active" id="tab-btn-screener" onclick="GenYResearchPage.switchTab('screener')"><i class="fa-solid fa-filter"></i> Stock Screener</button>
                         <button class="page-tab-btn" id="tab-btn-news" onclick="GenYResearchPage.switchTab('news')"><i class="fa-solid fa-newspaper"></i> News & AI Impact</button>
+                        <button class="page-tab-btn" id="tab-btn-calendar" onclick="GenYResearchPage.switchTab('calendar')"><i class="fa-solid fa-calendar-days"></i> Economic Calendar</button>
                     </div>
                 </div>
 
@@ -63,17 +64,17 @@
                     <div class="card-box" style="margin-bottom:14px;">
                         <div class="card-head">
                             <div class="card-title-wrap">
-                                <i class="fa-solid fa-sliders" style="color:var(--brand-soft);"></i>
+                                <i class="fa-solid fa-sliders" style="color:var(--brand-primary); font-size:16px;"></i>
                                 <div>
                                     <h3>Screener Parameters & Filters</h3>
                                     <p>Adjust valuation and sector criteria to isolate market setups</p>
                                 </div>
                             </div>
-                            <div style="display:flex; gap:6px;">
-                                <button class="btn-secondary" onclick="GenYResearchPage.setPreset('value')" style="font-size:10.5px; padding:3px 8px;">Preset: Deep Value</button>
-                                <button class="btn-secondary" onclick="GenYResearchPage.setPreset('growth')" style="font-size:10.5px; padding:3px 8px;">Preset: High ROE Growth</button>
-                                <button class="btn-secondary" onclick="GenYResearchPage.setPreset('momentum')" style="font-size:10.5px; padding:3px 8px;">Preset: Momentum Gainers</button>
-                                <button class="btn-secondary" onclick="GenYResearchPage.resetFilters()" style="font-size:10.5px; padding:3px 8px;">Reset All</button>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button class="btn-neutral" onclick="GenYResearchPage.setPreset('value')" style="font-size:10.5px; padding:3px 9px;">Preset: Deep Value</button>
+                                <button class="btn-neutral" onclick="GenYResearchPage.setPreset('growth')" style="font-size:10.5px; padding:3px 9px;">Preset: High ROE Growth</button>
+                                <button class="btn-neutral" onclick="GenYResearchPage.setPreset('momentum')" style="font-size:10.5px; padding:3px 9px;">Preset: Momentum Gainers</button>
+                                <button class="btn-secondary" onclick="GenYResearchPage.resetFilters()" style="font-size:10.5px; padding:3px 9px;">Reset All</button>
                             </div>
                         </div>
 
@@ -137,7 +138,7 @@
                     <div class="card-box">
                         <div class="card-head">
                             <div class="card-title-wrap">
-                                <i class="fa-solid fa-table-list" style="color:var(--brand-soft);"></i>
+                                <i class="fa-solid fa-table-list" style="color:var(--brand-primary); font-size:16px;"></i>
                                 <div>
                                     <h3>Matching Equities (<span id="screener-count">12</span> Found)</h3>
                                     <p>Live quotes updated from simulated tick provider</p>
@@ -181,7 +182,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-newspaper" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-newspaper" style="color:var(--brand-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Market News Desk & Feed</h3>
                                             <p>Simulated company filings, earnings releases & macro catalysts</p>
@@ -201,7 +202,7 @@
                             <div class="card-box" id="ai-news-impact-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-microchip" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-microchip" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>AI News Impact Analyzer</h3>
                                             <p>Select a news item to break down economic catalysts</p>
@@ -216,6 +217,41 @@
                             </div>
                         </div>
 
+                    </div>
+                </div>
+
+                <!-- ==========================================================
+                     TAB 3: ECONOMIC CALENDAR
+                     ========================================================== -->
+                <div id="view-research-calendar" style="display:none;">
+                    <div class="card-box" style="margin-bottom:14px;">
+                        <div class="card-head">
+                            <div class="card-title-wrap">
+                                <i class="fa-solid fa-calendar-days" style="color:var(--brand-primary); font-size:16px;"></i>
+                                <div>
+                                    <h3>Macroeconomic & Corporate Event Calendar</h3>
+                                    <p>Track high-impact central bank announcements, CPI releases, policy changes, and corporate summits</p>
+                                </div>
+                            </div>
+                            <span class="card-tag tag-live" id="calendar-count-badge">5 Scheduled Catalysts</span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="table-dense">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Scheduled Time</th>
+                                        <th>Catalyst / Economic Event</th>
+                                        <th>Event Type</th>
+                                        <th style="text-align:center;">Projected Impact</th>
+                                        <th>Market & Sector Relevance</th>
+                                        <th style="text-align:right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="calendar-table-tbody">
+                                    <!-- Populated dynamically from GenYSimulator.getCalendarEvents() -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -240,23 +276,79 @@
                 const queryTab = urlParams.get('tab');
 
                 if (queryTab === 'news') this.switchTab('news');
+                else if (queryTab === 'calendar' || queryTab === 'economic-calendar') this.switchTab('calendar');
                 else this.switchTab('screener');
 
+                this.populateSectors();
                 this.applyFilters();
                 this.renderNewsFeed();
+                this.renderCalendar();
 
                 window.addEventListener('geny_prices_updated', () => {
                     if (this.currentTab === 'screener') this.applyFilters();
                 });
             },
 
+            populateSectors() {
+                const select = document.getElementById('filter-sector');
+                if (!select) return;
+                const prices = Object.values(GenYSimulator.getPrices());
+                const sectors = Array.from(new Set(prices.map(s => s.sector).filter(Boolean))).sort();
+                select.innerHTML = `<option value="ALL">All Sectors</option>` + sectors.map(sec => `<option value="${sec}">${sec}</option>`).join('');
+            },
+
             switchTab(tab) {
                 this.currentTab = tab;
                 document.getElementById('view-research-screener').style.display = tab === 'screener' ? 'block' : 'none';
                 document.getElementById('view-research-news').style.display = tab === 'news' ? 'block' : 'none';
+                document.getElementById('view-research-calendar').style.display = tab === 'calendar' ? 'block' : 'none';
 
                 document.getElementById('tab-btn-screener').classList.toggle('active', tab === 'screener');
                 document.getElementById('tab-btn-news').classList.toggle('active', tab === 'news');
+                document.getElementById('tab-btn-calendar').classList.toggle('active', tab === 'calendar');
+
+                if (tab === 'calendar') this.renderCalendar();
+            },
+
+            renderCalendar() {
+                const tbody = document.getElementById('calendar-table-tbody');
+                if (!tbody) return;
+                const events = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getCalendarEvents() : [];
+                const badge = document.getElementById('calendar-count-badge');
+                if (badge) badge.textContent = `${events.length} Scheduled Catalysts`;
+
+                let html = '';
+                events.forEach(ev => {
+                    const impactBadge = ev.impact === 'high' 
+                        ? '<span class="card-tag tag-live" style="background:var(--color-loss-bg); color:var(--color-loss); border:1px solid rgba(255,59,105,0.3); font-weight:700;"><i class="fa-solid fa-bolt"></i> HIGH IMPACT</span>'
+                        : '<span class="card-tag tag-ai" style="background:var(--color-warning-bg); color:var(--color-warning); border:1px solid rgba(245,158,11,0.3); font-weight:700;">MEDIUM</span>';
+                    
+                    const typeIcon = ev.type === 'macro' ? 'fa-globe' : (ev.type === 'policy' ? 'fa-landmark' : 'fa-building-columns');
+                    
+                    html += `
+                        <tr>
+                            <td style="font-family:var(--font-mono); font-weight:700; color:var(--text-primary); white-space:nowrap;">
+                                <i class="fa-regular fa-clock" style="color:var(--text-muted); margin-right:5px;"></i>${ev.date}
+                            </td>
+                            <td>
+                                <strong style="color:var(--text-primary); font-size:12.5px;">${ev.event}</strong>
+                            </td>
+                            <td>
+                                <span style="font-size:10px; background:var(--bg-elevated); padding:2px 7px; border-radius:var(--radius-sm); border:1px solid var(--border-primary); color:var(--text-secondary); text-transform:uppercase;">
+                                    <i class="fa-solid ${typeIcon}" style="margin-right:4px; color:var(--brand-primary);"></i>${ev.type}
+                                </span>
+                            </td>
+                            <td style="text-align:center;">${impactBadge}</td>
+                            <td style="font-size:11.5px; color:var(--text-muted);">
+                                Broad Market Volatility & Liquidity Repricing
+                            </td>
+                            <td style="text-align:right;">
+                                <a href="simulator.html" class="btn-primary" style="font-size:10px; padding:3px 9px; text-decoration:none;">Paper Trade</a>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
             },
 
             applyFilters() {
@@ -270,13 +362,13 @@
 
                 this.filteredStocks = prices.filter(s => {
                     if (mkt !== 'ALL') {
-                        if (mkt === 'NSE' && s.exchange !== 'NSE') return false;
-                        if (mkt === 'US' && s.currency !== 'USD') return false;
+                        if (mkt === 'NSE' && !String(s.exchange || '').toUpperCase().includes('NSE')) return false;
+                        if (mkt === 'US' && (s.currency !== 'USD' || s.sector === 'Crypto')) return false;
                         if (mkt === 'CRYPTO' && s.sector !== 'Crypto') return false;
                     }
                     if (sec !== 'ALL' && s.sector !== sec) return false;
-                    if (pe !== 'ALL' && s.pe && s.pe > parseFloat(pe)) return false;
-                    if (roe !== 'ALL' && s.roe && s.roe < parseFloat(roe)) return false;
+                    if (pe !== 'ALL' && (!s.pe || s.pe > parseFloat(pe))) return false;
+                    if (roe !== 'ALL' && (!s.roe || s.roe < parseFloat(roe))) return false;
                     if (mom === 'positive' && s.change <= 0) return false;
                     if (mom === 'strong_up' && s.change <= 1.5) return false;
                     if (mom === 'dip' && s.change >= 0) return false;
@@ -301,11 +393,11 @@
                     html += `
                         <tr onclick="window.location.href='market.html?symbol=${s.symbol}';" style="cursor:pointer;">
                             <td><strong style="color:var(--text-primary);">${s.symbol}</strong><div style="font-size:10px; color:var(--text-muted);">${s.name}</div></td>
-                            <td><span style="font-size:9.5px; background:var(--bg-surface); padding:1px 5px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">${s.sector}</span></td>
+                            <td><span style="font-size:9.5px; background:var(--purple-lavender); color:var(--purple-primary); padding:1px 5px; border-radius:var(--radius-sm); border:1px solid rgba(2,132,199,0.25);">${s.sector}</span></td>
                             <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${curr}${s.price.toFixed(2)}</td>
                             <td style="text-align:right; font-weight:700; color:${isUp ? 'var(--color-profit)' : 'var(--color-loss)'};">${isUp ? '+' : ''}${s.change.toFixed(2)}%</td>
                             <td style="text-align:right; font-family:var(--font-mono);">${s.pe || 'N/A'}</td>
-                            <td style="text-align:right; font-family:var(--font-mono); color:var(--brand-soft);">${s.roe}%</td>
+                            <td style="text-align:right; font-family:var(--font-mono); color:var(--purple-primary); font-weight:700;">${s.roe}%</td>
                             <td style="text-align:right; font-family:var(--font-mono);">${s.debtToEquity}</td>
                             <td style="text-align:right; font-family:var(--font-mono);">${s.rsi}</td>
                             <td style="text-align:right; font-size:11px;">${s.marketCap}</td>
@@ -347,7 +439,7 @@
                 allNews.forEach(n => {
                     const impact = GenYAI.analyzeNewsImpact(n);
                     html += `
-                        <div style="padding:12px 14px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary); border-left:3.5px solid var(--brand-accent); cursor:pointer; transition:var(--transition);"
+                        <div style="padding:12px 14px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary); border-left:4px solid var(--brand-primary); cursor:pointer; transition:var(--transition);"
                             onclick="GenYResearchPage.inspectNewsImpact('${n.id}')">
                             <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); font-weight:700; margin-bottom:4px;">
                                 <span>${n.category || 'COMPANY NEWS'} · <strong>${n.symbol}</strong></span>
@@ -357,7 +449,7 @@
                             <p style="font-size:11.5px; color:var(--text-secondary); line-height:1.5;">${n.summary}</p>
                             <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; font-size:10.5px;">
                                 <span style="font-weight:700; color:${n.sentiment === 'positive' ? 'var(--color-profit)' : 'var(--color-loss)'};">${impact.sentimentBadge}</span>
-                                <span style="color:var(--brand-soft); font-weight:700;">Inspect AI Impact →</span>
+                                <span style="color:var(--purple-primary); font-weight:700;">Inspect AI Impact →</span>
                             </div>
                         </div>
                     `;
@@ -381,20 +473,20 @@
                         <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Target: <strong>${item.symbol}</strong> · ${impact.affectedSector}</div>
                     </div>
 
-                    <div style="padding:8px 10px; border-radius:var(--radius-sm); background:var(--bg-elevated); border:1px solid var(--border-primary); margin-bottom:10px;">
+                    <div style="padding:8px 10px; border-radius:var(--radius-btn); background:var(--bg-elevated); border:1px solid var(--border-primary); margin-bottom:10px;">
                         <span style="font-size:9.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Catalyst Assessment</span>
                         <div style="font-size:12px; font-weight:700; margin-top:2px; color:${item.sentiment === 'positive' ? 'var(--color-profit)' : 'var(--color-loss)'};">${impact.sentimentBadge}</div>
                     </div>
 
-                    <div style="background:rgba(18,128,90,0.1); border-left:3px solid var(--brand-accent); padding:8px 10px; border-radius:var(--radius-sm); margin-bottom:12px;">
-                        <strong style="color:var(--brand-soft);">💡 Macroeconomic Impact:</strong>
-                        <p style="margin-top:4px; font-size:11px; color:var(--text-secondary);">${impact.macroAnalysis}</p>
+                    <div style="background:var(--purple-light); border-left:4px solid var(--purple-primary); border-top:1px solid var(--border-purple); border-right:1px solid var(--border-purple); border-bottom:1px solid var(--border-purple); padding:10px 12px; border-radius:var(--radius-btn); margin-bottom:12px;">
+                        <strong style="color:var(--purple-primary);">💡 Macroeconomic Impact:</strong>
+                        <p style="margin-top:4px; font-size:11.5px; color:var(--text-secondary); line-height:1.5;">${impact.macroAnalysis}</p>
                     </div>
 
-                    <div style="padding:10px; background:var(--bg-surface); border:1px solid var(--border-primary); border-radius:var(--radius-md);">
+                    <div style="padding:10px 12px; background:var(--bg-surface); border:1px solid var(--border-primary); border-radius:var(--radius-btn);">
                         <span style="font-size:10.5px; font-weight:700; color:var(--text-primary); display:block; margin-bottom:4px;">Educational Concept to Study:</span>
-                        <div style="font-size:11px; color:var(--brand-soft); margin-bottom:8px;">${impact.learningConcept}</div>
-                        <a href="${impact.lessonLink}" class="btn-primary" style="font-size:10.5px; padding:3px 8px; text-decoration:none; display:inline-block;">Open Lesson →</a>
+                        <div style="font-size:11.5px; color:var(--purple-primary); font-weight:700; margin-bottom:8px;">${impact.learningConcept}</div>
+                        <a href="${impact.lessonLink}" class="btn-learning" style="font-size:10.5px; padding:4px 10px; text-decoration:none; display:inline-block;">Open Lesson →</a>
                     </div>
                 `;
             },

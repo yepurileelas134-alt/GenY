@@ -1,1007 +1,311 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenY — Capstone Paper Trading & Risk Intelligence Terminal</title>
-    <meta name="description"
-        content="Capstone presentation for GenY AI-powered Paper Trading Platform featuring 5% Risk Engine compliance, Voice AI Assistance, multi-factor stock screener, and social investing.">
+    <title>GenY — Professional Financial Education & Paper Trading Platform</title>
+    <meta name="description" content="GenY — Institutional Paper Trading Desk, 5% Risk Engine Compliance, AI Tutor, and Interactive Financial Curriculum.">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
-        rel="stylesheet">
-
-    <!-- FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
 
     <style>
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        :root {
-            --bg-dark: #020914;
-            --bg-card: rgba(10, 25, 47, 0.75);
-            --card-border: rgba(56, 189, 248, 0.18);
-            --accent-blue: #2563eb;
-            --accent-cyan: #00e5ff;
-            --accent-purple: #8b5cf6;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            --color-up: #10b981;
-            --color-down: #ef4444;
-            --font-main: 'Inter', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: var(--font-main);
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            min-height: 100vh;
-            overflow-x: hidden;
-            line-height: 1.5;
-        }
-
-        /* ─── Animated Background Glow Gradients ─── */
-        .glow-bg {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .glow-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(140px);
-            opacity: 0.25;
-            animation: pulseGlow 10s infinite alternate ease-in-out;
-        }
-
-        .orb-1 {
-            width: 550px;
-            height: 550px;
-            background: #2563eb;
-            top: -100px;
-            left: -100px;
-        }
-
-        .orb-2 {
-            width: 650px;
-            height: 650px;
-            background: #8b5cf6;
-            bottom: -150px;
-            right: -150px;
-        }
-
-        .orb-3 {
-            width: 450px;
-            height: 450px;
-            background: #00e5ff;
-            top: 45%;
-            left: 35%;
-        }
-
-        @keyframes pulseGlow {
-            0% {
-                transform: scale(1) translate(0, 0);
-                opacity: 0.2;
-            }
-
-            100% {
-                transform: scale(1.15) translate(30px, 40px);
-                opacity: 0.35;
-            }
-        }
-
-        /* ─── Ticker Marquee Bar ─── */
-        .ticker-bar {
-            background: rgba(2, 9, 20, 0.95);
-            border-bottom: 1px solid var(--card-border);
-            padding: 10px 0;
-            overflow: hidden;
-            white-space: nowrap;
-            position: relative;
-            z-index: 10;
-        }
-
-        .ticker-track {
-            display: inline-flex;
-            gap: 32px;
-            animation: tickerScroll 30s linear infinite;
-        }
-
-        @keyframes tickerScroll {
-            0% {
-                transform: translateX(0);
-            }
-
-            100% {
-                transform: translateX(-50%);
-            }
-        }
-
-        .ticker-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12.5px;
-            font-family: var(--font-mono);
-        }
-
-        .ticker-symbol {
-            font-weight: 700;
-            color: #38bdf8;
-        }
-
-        .ticker-price {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
-
-        .ticker-up {
-            color: var(--color-up);
-            font-weight: 700;
-        }
-
-        .ticker-down {
-            color: var(--color-down);
-            font-weight: 700;
-        }
-
-        /* ─── Header Navigation ─── */
-        header {
+        .landing-nav {
             position: sticky;
             top: 0;
             z-index: 100;
-            backdrop-filter: blur(16px);
-            background: rgba(2, 9, 20, 0.85);
-            border-bottom: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid var(--border-primary);
         }
 
-        .nav-container {
-            max-width: 1240px;
+        .landing-nav-container {
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 16px 24px;
+            padding: 14px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-        }
-
-        .brand-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 18px;
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
-        }
-
-        .brand-title {
-            font-size: 20px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #ffffff, #38bdf8);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .capstone-badge {
-            font-size: 10px;
-            font-weight: 800;
-            background: rgba(56, 189, 248, 0.15);
-            color: #38bdf8;
-            padding: 2px 8px;
-            border-radius: 100px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 13.5px;
-            font-weight: 600;
-            transition: color 0.2s;
-        }
-
-        .nav-links a:hover {
-            color: #38bdf8;
-        }
-
-        .nav-cta {
-            display: flex;
-            gap: 12px;
-        }
-
-        /* ─── Buttons ─── */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-size: 13.5px;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            border: none;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-blue), #3b82f6);
-            color: white;
-            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.35);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 24px rgba(37, 99, 235, 0.5);
-        }
-
-        .btn-cyan {
-            background: linear-gradient(135deg, #00b4d8, var(--accent-cyan));
-            color: #020914;
-            font-weight: 800;
-            box-shadow: 0 4px 20px rgba(0, 229, 255, 0.3);
-        }
-
-        .btn-cyan:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 26px rgba(0, 229, 255, 0.5);
-        }
-
-        .btn-outline {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--card-border);
-            color: var(--text-primary);
-        }
-
-        .btn-outline:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: #38bdf8;
-            color: #38bdf8;
-        }
-
-        /* ─── Hero Section ─── */
-        .hero {
-            position: relative;
-            z-index: 10;
-            padding: 80px 24px 60px;
-            max-width: 1240px;
+        .landing-hero {
+            max-width: 1200px;
             margin: 0 auto;
-            text-align: center;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 16px;
-            border-radius: 100px;
-            background: rgba(56, 189, 248, 0.08);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            color: #38bdf8;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 24px;
-        }
-
-        .hero-headline {
-            font-size: 52px;
-            font-weight: 900;
-            line-height: 1.1;
-            letter-spacing: -1.5px;
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #ffffff 30%, #38bdf8 70%, #8b5cf6 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-sub {
-            font-size: 18px;
-            color: var(--text-secondary);
-            max-width: 760px;
-            margin: 0 auto 36px;
-            line-height: 1.6;
-        }
-
-        .hero-actions {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-bottom: 50px;
-        }
-
-        /* ─── Problem vs Solution Matrix ─── */
-        .matrix-section {
-            position: relative;
-            z-index: 10;
-            padding: 40px 24px 80px;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        .matrix-grid {
+            padding: 60px 24px 70px;
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 24px;
-        }
-
-        .matrix-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(16px);
-            border-radius: 16px;
-            padding: 32px;
-            border: 1px solid var(--card-border);
-        }
-
-        .matrix-card.problem {
-            border-color: rgba(239, 68, 68, 0.3);
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(10, 25, 47, 0.8));
-        }
-
-        .matrix-card.solution {
-            border-color: rgba(16, 185, 129, 0.3);
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(10, 25, 47, 0.8));
-        }
-
-        .matrix-title {
-            font-size: 20px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            display: flex;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 40px;
             align-items: center;
-            gap: 10px;
         }
 
-        .matrix-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .matrix-list li {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            line-height: 1.5;
-        }
-
-        /* ─── Features Grid Section ─── */
-        .features-section {
-            position: relative;
-            z-index: 10;
-            padding: 80px 24px;
-            max-width: 1240px;
-            margin: 0 auto;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .section-title {
-            font-size: 34px;
-            font-weight: 800;
-            margin-bottom: 12px;
-        }
-
-        .section-sub {
-            color: var(--text-secondary);
-            font-size: 15px;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-        }
-
-        .feature-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--card-border);
-            border-radius: 14px;
-            padding: 24px;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .feature-card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(0, 229, 255, 0.4);
-            box-shadow: 0 12px 30px rgba(0, 229, 255, 0.1);
-        }
-
-        .feature-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: rgba(37, 99, 235, 0.12);
-            border: 1px solid rgba(37, 99, 235, 0.25);
-            color: #38bdf8;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            margin-bottom: 16px;
-        }
-
-        .feature-card h3 {
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .feature-card p {
-            font-size: 13px;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* ─── Tech Stack Matrix ─── */
-        .tech-section {
-            position: relative;
-            z-index: 10;
-            padding: 60px 24px;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        .tech-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
-
-        .tech-card {
-            background: rgba(2, 9, 20, 0.6);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .tech-card h4 {
-            font-size: 14px;
-            font-weight: 700;
-            color: #38bdf8;
-            margin-bottom: 8px;
-        }
-
-        .tech-card p {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        /* ─── Interactive Live Preview Widget ─── */
-        .preview-card {
-            max-width: 840px;
-            margin: 40px auto 0;
-            background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        .landing-hero-left {
             text-align: left;
         }
 
-        .preview-header {
-            display: flex;
-            justify-content: space-between;
+        .landing-badge {
+            display: inline-flex;
             align-items: center;
-            border-bottom: 1px solid var(--card-border);
-            padding-bottom: 16px;
-            margin-bottom: 20px;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
+            background: var(--brand-very-light);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            color: var(--brand-primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
         }
 
-        /* ─── Stats Strip ─── */
-        .stats-strip {
-            background: rgba(10, 25, 47, 0.6);
-            border-top: 1px solid var(--card-border);
-            border-bottom: 1px solid var(--card-border);
-            padding: 40px 24px;
-            position: relative;
-            z-index: 10;
+        .landing-headline {
+            font-size: 46px;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1.12;
+            letter-spacing: -1.2px;
+            margin-bottom: 16px;
         }
 
-        .stats-grid {
-            max-width: 1000px;
+        .landing-headline span {
+            color: var(--brand-primary);
+        }
+
+        .landing-desc {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 28px;
+            max-width: 540px;
+        }
+
+        .landing-cta-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .landing-features-grid {
+            max-width: 1200px;
             margin: 0 auto;
+            padding: 50px 24px 70px;
+        }
+
+        .feature-grid-4 {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
-            text-align: center;
+            gap: 18px;
         }
 
-        .stat-val {
-            font-size: 32px;
-            font-weight: 900;
-            color: #38bdf8;
-            font-family: var(--font-mono);
-        }
-
-        .stat-lbl {
-            font-size: 12px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 4px;
-        }
-
-        /* ─── Footer ─── */
-        footer {
-            border-top: 1px solid var(--card-border);
+        .landing-footer {
+            background: #172033;
+            color: #ffffff;
             padding: 40px 24px;
-            position: relative;
-            z-index: 10;
-            background: rgba(2, 9, 20, 0.95);
+            border-top: 1px solid var(--border-primary);
         }
 
-        .footer-container {
-            max-width: 1240px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
+        @media (max-width: 900px) {
+            .landing-hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .landing-hero-left { text-align: center; }
+            .landing-cta-group { justify-content: center; }
+            .feature-grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .landing-headline { font-size: 34px; }
         }
-
-        /* Responsive adjustments */
-        @media (max-width: 1000px) {
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .matrix-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .tech-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero-headline {
-                font-size: 38px;
-            }
+        @media (max-width: 600px) {
+            .feature-grid-4 { grid-template-columns: 1fr; }
         }
     </style>
 </head>
+<body style="background: var(--bg-app); color: var(--text-primary);">
 
-<body>
-
-    <!-- Glowing Animated Background Orbs -->
-    <div class="glow-bg">
-        <div class="glow-orb orb-1"></div>
-        <div class="glow-orb orb-2"></div>
-        <div class="glow-orb orb-3"></div>
-    </div>
-
-    <!-- Live Market Ticker Marquee -->
-    <div class="ticker-bar">
-        <div class="ticker-track" id="ticker-track">
-            <!-- Populated dynamically via JS -->
-        </div>
-    </div>
-
-    <!-- Header Navigation -->
-    <header>
-        <div class="nav-container">
-            <a href="landing.html" class="brand">
-                <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
-                <span class="brand-title">EQUITY TERMINAL</span>
-                <span class="capstone-badge">CAPSTONE 2026</span>
+    <!-- Top Navigation -->
+    <nav class="landing-nav">
+        <div class="landing-nav-container">
+            <a href="landing.html" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+                <div style="width:34px; height:34px; border-radius:var(--radius-sm); background:var(--brand-primary); color:#ffffff; font-size:16px; display:flex; align-items:center; justify-content:center; font-weight:800;">
+                    G
+                </div>
+                <div style="line-height:1.1;">
+                    <div style="font-size:17px; font-weight:900; color:var(--text-primary); letter-spacing:-0.4px;">GenY</div>
+                    <div style="font-size:9.5px; font-weight:800; color:var(--purple-primary); letter-spacing:0.8px; text-transform:uppercase;">FINANCIAL INTELLIGENCE</div>
+                </div>
             </a>
 
-            <ul class="nav-links">
-                <li><a href="#problem-solution">Overview</a></li>
-                <li><a href="#features">Platform Suite</a></li>
-                <li><a href="#architecture">Architecture</a></li>
-                <li><a href="#demo">Interactive Demo</a></li>
-                <li><a href="learning.html">Learning Desk</a></li>
-                <li><a href="social.html">Social Feed</a></li>
-            </ul>
-
-            <div class="nav-cta">
-                <a href="login.html" class="btn btn-outline"><i class="fa-solid fa-lock"></i> Sign In</a>
-                <a href="register.html" class="btn btn-cyan"><i class="fa-solid fa-user-plus"></i> Open Account</a>
+            <div style="display:flex; align-items:center; gap:20px;">
+                <a href="about.html" style="font-size:13px; font-weight:600; color:var(--text-secondary); text-decoration:none;">About</a>
+                <a href="login.html" class="btn-secondary" style="text-decoration:none; font-size:12.5px; padding:6px 14px;">Sign In</a>
+                <a href="register.html" class="btn-primary" style="text-decoration:none; font-size:12.5px; padding:6px 16px;">Claim ₹1,00,000 Account</a>
             </div>
         </div>
-    </header>
+    </nav>
+
+    <!-- Global Market Overview Strip -->
+    <div class="global-market-strip" id="global-market-strip"></div>
 
     <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-badge">
-            <i class="fa-solid fa-graduation-cap"></i> Capstone Project 2026 — SEBI 5% Risk Compliant
-        </div>
+    <section class="landing-hero">
+        <div class="landing-hero-left">
+            <div class="landing-badge">
+                <i class="fa-solid fa-shield-halved"></i> 5% Risk Preservation Engine Active
+            </div>
+            <h1 class="landing-headline">
+                Master Stock Markets with <span>Zero Risk</span> & Institutional Discipline.
+            </h1>
+            <p class="landing-desc">
+                GenY pairs realistic paper trading simulation with a mandatory 5% position sizing risk engine, interactive curriculum tracks, and AI-powered trade reflection judging.
+            </p>
 
-        <h1 class="hero-headline">
-            Invest in Knowledge.<br>Trade with Zero Financial Risk.
-        </h1>
-
-        <p class="hero-sub">
-            The next-generation paper trading desk engineered to solve retail trader capital loss. Features mandatory
-            <strong>5% Risk Engine guardrails</strong>, <strong>Conversational Voice AI</strong>, multi-factor stock
-            screeners, and a social trader network.
-        </p>
-
-        <div class="hero-actions">
-            <a href="login.html" class="btn btn-outline" style="padding:14px 28px; font-size:15px;">
-                <i class="fa-solid fa-right-to-bracket"></i> Sign In
-            </a>
-            <a href="register.html" class="btn btn-primary" style="padding:14px 28px; font-size:15px;">
-                <i class="fa-solid fa-user-plus"></i> Create Account
-            </a>
-        </div>
-
-        <!-- Interactive Live Preview Widget Card -->
-        <div class="preview-card" id="demo">
-            <div class="preview-header">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <i class="fa-solid fa-sliders" style="color:var(--accent-cyan); font-size:18px;"></i>
-                    <strong style="font-size:15px;">Live Capstone 5% Risk Engine Calculator</strong>
-                </div>
-                <span
-                    style="font-size:11px; background:rgba(0,229,255,0.15); color:var(--accent-cyan); padding:3px 8px; border-radius:6px; font-weight:700;">EVALUATOR
-                    INTERACTIVE DEMO</span>
+            <div class="landing-cta-group">
+                <a href="register.html" class="btn-primary" style="padding:12px 24px; font-size:14px; text-decoration:none;">
+                    <i class="fa-solid fa-rocket"></i> Launch Terminal Desk
+                </a>
+                <a href="about.html" class="btn-secondary" style="padding:12px 20px; font-size:14px; text-decoration:none;">
+                    <i class="fa-solid fa-circle-info"></i> Explore Features
+                </a>
             </div>
 
-            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:20px; align-items:center;">
-                <div>
-                    <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">
-                        Select Stock Asset</div>
-                    <select id="sim-symbol"
-                        style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--card-border); background:rgba(2,9,20,0.8); color:white; font-family:var(--font-mono);"
-                        onchange="updateSimCalculation()">
-                        <option value="RELIANCE">RELIANCE (₹2,450.00)</option>
-                        <option value="TCS">TCS (₹3,450.00)</option>
-                        <option value="INFOSYS">INFOSYS (₹1,520.00)</option>
-                        <option value="TSLA">TSLA ($240.00)</option>
-                        <option value="AAPL">AAPL ($185.00)</option>
-                    </select>
-
-                    <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase; margin:14px 0 6px;">
-                        Order Shares Quantity</div>
-                    <input type="number" id="sim-qty" value="10" min="1"
-                        style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--card-border); background:rgba(2,9,20,0.8); color:white; font-family:var(--font-mono);"
-                        oninput="updateSimCalculation()">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <div style="display:flex; gap:4px; color:#D97706; font-size:13px;">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-star"></i>
                 </div>
+                <div style="font-size:12px; color:var(--text-muted); font-weight:600;">
+                    4.9/5 Rating across 1,200+ simulated trader reviews
+                </div>
+            </div>
+        </div>
 
-                <div
-                    style="background:rgba(2,9,20,0.6); border:1px solid var(--card-border); border-radius:12px; padding:16px;">
-                    <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">
-                        Estimated Trade Size</div>
-                    <strong id="sim-total-val"
-                        style="font-size:22px; font-family:var(--font-mono); color:white;">₹24,500.00</strong>
-
-                    <div style="margin-top:10px; border-top:1px solid var(--card-border); padding-top:10px;">
-                        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
-                            <span style="color:var(--text-secondary);">5% Single Trade Cap:</span>
-                            <strong style="color:var(--text-primary);">₹5,000.00</strong>
+        <!-- Hero Right: Live Interactive Risk Engine Mockup -->
+        <div>
+            <div class="card-box" style="padding:28px; border-top:4px solid var(--brand-primary); box-shadow:0 12px 32px rgba(177,18,38,0.08);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:36px; height:36px; border-radius:var(--radius-sm); background:var(--brand-very-light); color:var(--brand-primary); display:flex; align-items:center; justify-content:center; font-size:16px;">
+                            <i class="fa-solid fa-shield-halved"></i>
                         </div>
-                        <div id="sim-risk-status"
-                            style="font-size:11.5px; font-weight:700; color:var(--color-down); margin-top:6px;">
-                            🚫 Blocked: Trade exceeds 5% portfolio risk threshold!
+                        <div>
+                            <h3 style="font-size:14px; font-weight:800; color:var(--text-primary);">5% Risk Engine Sizer</h3>
+                            <span style="font-size:10.5px; color:var(--text-muted);">Real-Time Position Cap Engine</span>
                         </div>
                     </div>
+                    <span class="card-tag tag-live">Active</span>
+                </div>
+
+                <div style="margin-bottom:18px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+                        <span style="font-weight:700; color:var(--text-muted); text-transform:uppercase;">Portfolio Capital:</span>
+                        <strong style="font-family:var(--font-mono); font-size:15px; color:var(--brand-primary);" id="calc-cap-display">₹1,00,000</strong>
+                    </div>
+                    <input type="range" min="20000" max="500000" step="10000" value="100000" class="form-input-dense" style="width:100%; height:8px; cursor:pointer;" id="calc-range" oninput="updateLandingCalculator(this.value)">
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+                    <div style="background:var(--bg-surface); padding:12px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
+                        <span style="font-size:10px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Max Allowed Trade</span>
+                        <div style="font-size:16px; font-weight:800; font-family:var(--font-mono); color:var(--color-profit); margin-top:2px;" id="calc-max-trade">₹5,000.00</div>
+                    </div>
+                    <div style="background:var(--bg-surface); padding:12px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
+                        <span style="font-size:10px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">RELIANCE Max Qty</span>
+                        <div style="font-size:16px; font-weight:800; font-family:var(--font-mono); color:var(--purple-primary); margin-top:2px;" id="calc-rel-shares">1 Share</div>
+                    </div>
+                </div>
+
+                <div style="background:var(--purple-light); border:1px solid var(--border-purple); border-left:4px solid var(--purple-primary); padding:10px 12px; border-radius:var(--radius-btn); font-size:11.5px; color:var(--text-secondary); line-height:1.5;">
+                    <strong>💡 Institutional Fact:</strong> Capping individual position risk to 5% guarantees that even a catastrophic bankruptcy requires only a +5.26% portfolio gain to recover.
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Problem vs Solution Matrix Section -->
-    <section class="matrix-section" id="problem-solution">
-        <div class="section-header" style="margin-bottom:32px;">
-            <h2 class="section-title">Capstone Problem & Solution Focus</h2>
-            <p class="section-sub">Bridging the gap between retail trader capital risk and disciplined quantitative risk
-                management.</p>
+    <!-- Features Section -->
+    <section class="landing-features-grid">
+        <div style="text-align:center; margin-bottom:36px;">
+            <span class="card-tag tag-ai" style="margin-bottom:8px;">Everything You Need</span>
+            <h2 style="font-size:28px; font-weight:800; color:var(--text-primary); letter-spacing:-0.5px;">Institutional Trading Intelligence Suite</h2>
+            <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">Built for ambitious traders seeking disciplined, mathematically grounded market mastery.</p>
         </div>
 
-        <div class="matrix-grid">
-            <div class="matrix-card problem">
-                <div class="matrix-title" style="color:var(--color-down);">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Retail Industry Problem
+        <div class="feature-grid-4">
+            <div class="card-box">
+                <div style="width:42px; height:42px; border-radius:var(--radius-btn); background:var(--brand-very-light); color:var(--brand-primary); display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:14px;">
+                    <i class="fa-solid fa-receipt"></i>
                 </div>
-                <ul class="matrix-list">
-                    <li><i class="fa-solid fa-xmark" style="color:var(--color-down);"></i> Over 89% of individual retail
-                        traders incur financial losses in equity markets.</li>
-                    <li><i class="fa-solid fa-xmark" style="color:var(--color-down);"></i> Over-concentration in single
-                        stocks without risk diversification rules.</li>
-                    <li><i class="fa-solid fa-xmark" style="color:var(--color-down);"></i> Emotional FOMO buying and
-                        lack of practice trading tools before risking real money.</li>
-                </ul>
+                <h3 style="font-size:15px; font-weight:800; color:var(--text-primary); margin-bottom:6px;">Paper Trading Desk</h3>
+                <p style="font-size:12px; color:var(--text-secondary); line-height:1.5;">Execute Market, Limit, and Stop-Loss orders with realistic slippage modeling on Indian (NSE) and US Equities.</p>
             </div>
 
-            <div class="matrix-card solution">
-                <div class="matrix-title" style="color:var(--color-up);">
-                    <i class="fa-solid fa-circle-check"></i> GenY Capstone Solution
+            <div class="card-box">
+                <div style="width:42px; height:42px; border-radius:var(--radius-btn); background:var(--color-profit-bg); color:var(--color-profit); display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:14px;">
+                    <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <ul class="matrix-list">
-                    <li><i class="fa-solid fa-check" style="color:var(--color-up);"></i> Non-bypassable 5% Portfolio
-                        Risk Guardrail enforcing strict max trade size limits.</li>
-                    <li><i class="fa-solid fa-check" style="color:var(--color-up);"></i> Conversational Voice AI
-                        analyzing portfolio HHI concentration index in real time.</li>
-                    <li><i class="fa-solid fa-check" style="color:var(--color-up);"></i> ₹1,00,000 virtual sandbox
-                        wallet with multi-factor stock screener & social feed.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- 8-Module App Features Grid -->
-    <section class="features-section" id="features">
-        <div class="section-header">
-            <h2 class="section-title">Stock Marketing App Modules</h2>
-            <p class="section-sub">Comprehensive institutional trading suite built for complete hands-on market mastery.
-            </p>
-        </div>
-
-        <div class="features-grid">
-            <!-- 1. Market Tracking -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
-                <h3>1. Market & Technical Desk</h3>
-                <p>Interactive Candlestick and Area charts with MACD, RSI, Volatility scores, 1D/1W/1M timeframes, and
-                    real-time order books.</p>
+                <h3 style="font-size:15px; font-weight:800; color:var(--text-primary); margin-bottom:6px;">5% Risk Engine</h3>
+                <p style="font-size:12px; color:var(--text-secondary); line-height:1.5;">Automated position sizing guardrails intercept oversized orders before they cause unrecoverable drawdown.</p>
             </div>
 
-            <!-- 2. Portfolio Manager -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-briefcase"></i></div>
-                <h3>2. Portfolio Manager</h3>
-                <p>Real-time holdings tracking, sector allocation pie charts, day/week/month P&L reporting grid, and
-                    asset performance analytics.</p>
+            <div class="card-box">
+                <div style="width:42px; height:42px; border-radius:var(--radius-btn); background:var(--purple-lavender); color:var(--purple-primary); display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:14px;">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h3 style="font-size:15px; font-weight:800; color:var(--text-primary); margin-bottom:6px;">Learning Academy & DNA</h3>
+                <p style="font-size:12px; color:var(--text-secondary); line-height:1.5;">5 structured curriculum tracks, interactive concept checks with XP rewards, and 6-pillar Investor DNA tracking.</p>
             </div>
 
-            <!-- 3. Risk Engine -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                <h3>3. 5% Risk Engine Guardrail</h3>
-                <p>Enforces strict 5% single-trade capital exposure rules on all buy orders, preventing over-leveraging
-                    and recommending safe trade sizes.</p>
-            </div>
-
-            <!-- 4. Voice AI -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-microphone"></i></div>
-                <h3>4. Conversational Voice AI</h3>
-                <p>Dictate stock questions via speech recognition, analyze portfolio HHI concentration risk, and render
-                    inline SVG sparklines.</p>
-            </div>
-
-            <!-- 5. News & Screener -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-filter"></i></div>
-                <h3>5. News & Stock Screener</h3>
-                <p>Filter stocks by Valuation P/E, Market Cap, 52W Trend, and Volume alongside live macroeconomic
-                    calendar timelines.</p>
-            </div>
-
-            <!-- 6. Social Desk -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
-                <h3>6. Social Investor Network</h3>
-                <p>Share trade outlooks with Bullish/Bearish tags, nested comment replies, public portfolio sharing, and
-                    Top Investors Leaderboard.</p>
-            </div>
-
-            <!-- 7. Learning Desk -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-                <h3>7. Learning Desk & Quizzes</h3>
-                <p>Master Beginner, Intermediate, and Advanced market courses with simulated video player overlays, blog
-                    articles, and assessments.</p>
-            </div>
-
-            <!-- 8. Push Notification Hub -->
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fa-solid fa-bell"></i></div>
-                <h3>8. Push Alert Engine</h3>
-                <p>Receive real-time push alerts categorized by Price Targets, Order Fills, Watched Stock News, Market
-                    Open/Close, and Economic Reminders.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Architecture Matrix -->
-    <section class="tech-section" id="architecture">
-        <div class="section-header" style="margin-bottom:32px;">
-            <h2 class="section-title">Capstone Technical Architecture</h2>
-            <p class="section-sub">Built with modern web standard technologies for rapid performance and responsive
-                state sync.</p>
-        </div>
-
-        <div class="tech-grid">
-            <div class="tech-card">
-                <h4>Frontend & Aesthetics</h4>
-                <p>HTML5, Modern CSS Glassmorphism, Google Fonts (Inter/JetBrains Mono), and Responsive Grid Layouts.
-                </p>
-            </div>
-            <div class="tech-card">
-                <h4>Algorithmic Simulation</h4>
-                <p>Real-Time Price Tick Simulator (`simulator.js`) with Limit Order auto-fill engine and 5% Risk
-                    compliance evaluator.</p>
-            </div>
-            <div class="tech-card">
-                <h4>Persistence & State</h4>
-                <p>Reactive State Manager (`state.js`) with LocalStorage synchronization, transaction logging, and
-                    account resets.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Stats Strip -->
-    <section class="stats-strip">
-        <div class="stats-grid">
-            <div>
-                <div class="stat-val">₹1,00,000</div>
-                <div class="stat-lbl">Virtual Starting Cash</div>
-            </div>
-            <div>
-                <div class="stat-val">5.00%</div>
-                <div class="stat-lbl">Strict Single Order Limit</div>
-            </div>
-            <div>
-                <div class="stat-val">&lt; 50ms</div>
-                <div class="stat-lbl">Simulated Execution Speed</div>
-            </div>
-            <div>
-                <div class="stat-val">0%</div>
-                <div class="stat-lbl">Real Capital at Risk</div>
+            <div class="card-box">
+                <div style="width:42px; height:42px; border-radius:var(--radius-btn); background:var(--purple-lavender); color:var(--purple-primary); display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:14px;">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <h3 style="font-size:15px; font-weight:800; color:var(--text-primary); margin-bottom:6px;">AI Tutor & Trade Judge</h3>
+                <p style="font-size:12px; color:var(--text-secondary); line-height:1.5;">RAG-verified educational mentor answers concept queries and scores your trade reflections on risk discipline.</p>
             </div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer>
-        <div class="footer-container">
+    <footer class="landing-footer">
+        <div style="max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
             <div style="display:flex; align-items:center; gap:10px;">
-                <div class="brand-icon" style="width:32px; height:32px; font-size:14px;"><i
-                        class="fa-solid fa-chart-line"></i></div>
-                <div>
-                    <span style="font-size:14px; font-weight:800; color:white; display:block;">EQUITY TERMINAL V4</span>
-                    <span style="font-size:11px; color:var(--text-muted);">Capstone Presentation Project 2026</span>
+                <div style="width:28px; height:28px; border-radius:var(--radius-sm); background:var(--brand-primary); color:#ffffff; font-size:13px; display:flex; align-items:center; justify-content:center; font-weight:800;">
+                    G
                 </div>
+                <span style="font-size:14px; font-weight:800;">GenY Platform</span>
             </div>
-
-            <div style="display:flex; gap:20px; font-size:13px; color:var(--text-muted); flex-wrap:wrap;">
-                <a href="login.html" style="color:var(--text-secondary); text-decoration:none;">Login Gateway</a>
-                <a href="../index.html" style="color:var(--text-secondary); text-decoration:none;">Dashboard</a>
-                <a href="market.html" style="color:var(--text-secondary); text-decoration:none;">Markets</a>
-                <a href="portfolio.html" style="color:var(--text-secondary); text-decoration:none;">Portfolio</a>
-                <a href="watchlist.html" style="color:var(--text-secondary); text-decoration:none;">Watchlist</a>
-                <a href="ai-assistant.html" style="color:var(--text-secondary); text-decoration:none;">Voice AI</a>
-                <a href="social.html" style="color:var(--text-secondary); text-decoration:none;">Social Feed</a>
-                <a href="learning.html" style="color:var(--text-secondary); text-decoration:none;">Learning Desk</a>
-                <a href="settings.html" style="color:var(--text-secondary); text-decoration:none;">Settings</a>
+            <div style="font-size:12px; color:#8993A5;">
+                Educational trading sandbox. All portfolios and transactions use virtual capital.
             </div>
-
-            <p style="font-size:12px; color:var(--text-muted);">© 2026 GenY Terminal. Educational Paper Trading & Risk
-                Management Capstone System.</p>
+            <div style="display:flex; gap:16px;">
+                <a href="login.html" style="color:#ffffff; font-size:12px; text-decoration:none;">Sign In</a>
+                <a href="register.html" style="color:var(--brand-light); font-size:12px; text-decoration:none;">Create Account</a>
+            </div>
         </div>
     </footer>
 
     <!-- Core Scripts -->
     <script src="../assets/js/state.js"></script>
     <script src="../assets/js/simulator.js"></script>
+    <script src="../assets/js/nav-component.js"></script>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            initTickerMarquee();
-            updateSimCalculation();
+        function updateLandingCalculator(val) {
+            const capital = parseFloat(val);
+            const fivePct = capital * 0.05;
+            const relShares = Math.floor(fivePct / 2734.80);
 
-            // Refresh ticker on price updates
-            window.addEventListener('geny_prices_updated', () => {
-                initTickerMarquee();
-                updateSimCalculation();
-            });
-        });
-
-        function initTickerMarquee() {
-            const track = document.getElementById('ticker-track');
-            const prices = GenYSimulator.getPrices();
-            const keys = Object.keys(prices);
-
-            if (keys.length === 0) return;
-
-            let html = '';
-            // Duplicate array items to make marquee continuous
-            const list = [...keys, ...keys, ...keys];
-            list.forEach(symbol => {
-                const stock = prices[symbol];
-                if (!stock) return;
-
-                const isUp = stock.change >= 0;
-                const changeClass = isUp ? 'ticker-up' : 'ticker-down';
-                const prefix = isUp ? '+' : '';
-
-                html += `
-                    <div class="ticker-item">
-                        <span class="ticker-symbol">${symbol}</span>
-                        <span class="ticker-price">₹${stock.price.toFixed(2)}</span>
-                        <span class="${changeClass}">${prefix}${stock.change.toFixed(2)}%</span>
-                    </div>
-                `;
-            });
-            track.innerHTML = html;
-        }
-
-        function updateSimCalculation() {
-            const symbol = document.getElementById('sim-symbol').value;
-            const qty = parseInt(document.getElementById('sim-qty').value) || 0;
-            const prices = GenYSimulator.getPrices();
-
-            const priceMap = {
-                RELIANCE: 2450.00,
-                TCS: 3450.00,
-                INFOSYS: 1520.00,
-                TSLA: 240.00,
-                AAPL: 185.00
-            };
-
-            const currentPrice = (prices[symbol] ? prices[symbol].price : priceMap[symbol]) || 1000;
-            const estTotal = qty * currentPrice;
-            const maxCap = 100000 * 0.05; // ₹5,000 5% cap
-
-            document.getElementById('sim-total-val').textContent = `₹${estTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-
-            const statusEl = document.getElementById('sim-risk-status');
-            if (estTotal > maxCap) {
-                statusEl.innerHTML = `🚫 <strong>Blocked:</strong> Order value (₹${estTotal.toLocaleString('en-IN')}) exceeds the ₹5,000 5% Risk Cap limit!`;
-                statusEl.style.color = 'var(--color-down)';
-            } else {
-                statusEl.innerHTML = `✅ <strong>Cleared:</strong> Order value is within safe 5% Risk Engine parameters.`;
-                statusEl.style.color = 'var(--color-up)';
-            }
+            document.getElementById('calc-cap-display').textContent = `₹${capital.toLocaleString('en-IN')}`;
+            document.getElementById('calc-max-trade').textContent = `₹${fivePct.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+            document.getElementById('calc-rel-shares').textContent = `${relShares} Shares (@ ₹2,734.80)`;
         }
     </script>
 </body>
-
 </html>

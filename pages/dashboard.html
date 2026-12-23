@@ -24,9 +24,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <!-- Main Dashboard Command Center -->
@@ -40,12 +39,31 @@
             <!-- Dashboard Content -->
             <div class="page-container">
                 
-                <!-- 1. Top Metrics Strip (6 Responsive Metric Cards) -->
+                <!-- Section A: Welcome and Quick Actions Hero -->
+                <div class="card-box" style="margin-bottom:14px; padding:12px 16px; border-left:4px solid var(--brand-primary); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <h1 style="font-size:17px; font-weight:800; color:var(--text-primary); letter-spacing:-0.3px; margin:0;" id="dash-greeting">Welcome back, Trader</h1>
+                            <span class="card-tag tag-simulated" style="font-size:9.5px;"><i class="fa-solid fa-shield-halved" style="color:var(--color-profit); margin-right:4px;"></i>5% Risk Engine Active</span>
+                        </div>
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:3px 0 0 0;">Simulated institutional paper trading environment with real-time portfolio tracking and AI intelligence.</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <a href="market.html" class="btn-secondary" style="font-size:11px; padding:6px 11px; text-decoration:none;"><i class="fa-solid fa-compass" style="color:var(--brand-primary);"></i> Explore Markets</a>
+                        <a href="market.html?tab=analysis" class="btn-secondary" style="font-size:11px; padding:6px 11px; text-decoration:none;"><i class="fa-solid fa-magnifying-glass-chart" style="color:var(--color-info);"></i> Analyze a Stock</a>
+                        <a href="simulator.html" class="btn-primary" style="font-size:11px; padding:6px 12px; text-decoration:none;"><i class="fa-solid fa-bolt"></i> Paper Trading</a>
+                        <a href="portfolio.html" class="btn-secondary" style="font-size:11px; padding:6px 11px; text-decoration:none;"><i class="fa-solid fa-wallet" style="color:var(--purple-primary);"></i> Review Portfolio</a>
+                        <a href="learning.html" class="btn-secondary" style="font-size:11px; padding:6px 11px; text-decoration:none;"><i class="fa-solid fa-graduation-cap" style="color:var(--color-warning);"></i> Continue Learning</a>
+                    </div>
+                </div>
+
+                <!-- 1. Top Metrics Strip (6 Responsive Metric Cards with Colored Category Icons) -->
                 <div class="stats-strip-grid">
-                    <div class="stat-compact-card" style="border-top: 3px solid var(--brand-accent);">
+                    <!-- Portfolio Value: Crimson Icon -->
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--brand-primary);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Portfolio Value</span>
-                            <div class="stat-compact-icon" style="background:rgba(25,169,116,0.15); color:var(--brand-soft);"><i class="fa-solid fa-wallet"></i></div>
+                            <div class="stat-compact-icon" style="background:var(--brand-very-light); color:var(--brand-primary);"><i class="fa-solid fa-wallet"></i></div>
                         </div>
                         <div class="stat-compact-val" id="val-portfolio-total">₹1,00,000.00</div>
                         <div class="stat-compact-sub neutral" id="sub-portfolio-status">
@@ -53,10 +71,11 @@
                         </div>
                     </div>
 
-                    <div class="stat-compact-card" style="border-top: 3px solid var(--brand-secondary);">
+                    <!-- Available Cash: Blue Icon -->
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--color-info);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Available Cash</span>
-                            <div class="stat-compact-icon" style="background:rgba(18,128,90,0.15); color:var(--brand-soft);"><i class="fa-solid fa-coins"></i></div>
+                            <div class="stat-compact-icon" style="background:var(--color-info-bg); color:var(--color-info);"><i class="fa-solid fa-coins"></i></div>
                         </div>
                         <div class="stat-compact-val" id="val-available-cash">₹1,00,000.00</div>
                         <div class="stat-compact-sub neutral" id="sub-cash-ratio">
@@ -64,10 +83,11 @@
                         </div>
                     </div>
 
-                    <div class="stat-compact-card" style="border-top: 3px solid var(--brand-primary);">
+                    <!-- Invested Capital: Purple Icon -->
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--purple-primary);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Invested Capital</span>
-                            <div class="stat-compact-icon" style="background:rgba(11,107,74,0.2); color:var(--brand-light);"><i class="fa-solid fa-chart-pie"></i></div>
+                            <div class="stat-compact-icon" style="background:var(--purple-lavender); color:var(--purple-primary);"><i class="fa-solid fa-chart-pie"></i></div>
                         </div>
                         <div class="stat-compact-val" id="val-invested-capital">₹0.00</div>
                         <div class="stat-compact-sub neutral" id="sub-active-positions">
@@ -75,10 +95,11 @@
                         </div>
                     </div>
 
+                    <!-- Today's P&L: Semantic Green / Red Icon -->
                     <div class="stat-compact-card" style="border-top: 3px solid var(--color-profit);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Today's P&L</span>
-                            <div class="stat-compact-icon" style="background:rgba(34,197,94,0.15); color:var(--color-profit);"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            <div class="stat-compact-icon" id="icon-today-pnl" style="background:var(--color-profit-bg); color:var(--color-profit);"><i class="fa-solid fa-arrow-trend-up"></i></div>
                         </div>
                         <div class="stat-compact-val" id="val-today-pnl">+₹0.00</div>
                         <div class="stat-compact-sub up" id="sub-today-pnl-pct">
@@ -86,10 +107,11 @@
                         </div>
                     </div>
 
-                    <div class="stat-compact-card" style="border-top: 3px solid var(--brand-soft);">
+                    <!-- Overall P&L: Semantic Green / Red Icon -->
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--color-profit);" id="card-overall-pnl">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Overall P&L</span>
-                            <div class="stat-compact-icon" style="background:rgba(57,201,138,0.15); color:var(--brand-soft);"><i class="fa-solid fa-vault"></i></div>
+                            <div class="stat-compact-icon" id="icon-overall-pnl" style="background:var(--color-profit-bg); color:var(--color-profit);"><i class="fa-solid fa-vault"></i></div>
                         </div>
                         <div class="stat-compact-val" id="val-overall-pnl">₹0.00</div>
                         <div class="stat-compact-sub neutral" id="sub-overall-pnl-pct">
@@ -97,12 +119,13 @@
                         </div>
                     </div>
 
+                    <!-- 5% Risk Status: Semantic Green / Red Icon -->
                     <div class="stat-compact-card" style="border-top: 3px solid var(--color-profit);" id="card-risk-status">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">5% Risk Status</span>
-                            <div class="stat-compact-icon" style="background:rgba(34,197,94,0.15); color:var(--color-profit);"><i class="fa-solid fa-shield-check"></i></div>
+                            <div class="stat-compact-icon" id="icon-risk-status" style="background:var(--color-profit-bg); color:var(--color-profit);"><i class="fa-solid fa-shield-check"></i></div>
                         </div>
-                        <div class="stat-compact-val" style="font-size:15px; color:var(--color-profit);" id="val-risk-status">Protected</div>
+                        <div class="stat-compact-val" style="font-size:15.5px; color:var(--color-profit);" id="val-risk-status">Protected</div>
                         <div class="stat-compact-sub up" id="sub-5percent-limit">
                             <span>Max Buy: ₹5,000.00</span>
                         </div>
@@ -115,11 +138,11 @@
                     <!-- Left Column (Main): Interactive Performance Chart + Holdings Table -->
                     <div class="dash-col-main">
                         
-                        <!-- Interactive Portfolio Performance Chart -->
+                        <!-- Interactive Portfolio Performance Chart (Clean White + Crimson Curve + Purple Benchmark) -->
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-chart-line" style="color:var(--brand-soft);"></i>
+                                    <i class="fa-solid fa-chart-line" style="color:var(--brand-primary); font-size:16px;"></i>
                                     <div>
                                         <h3>Portfolio Performance Analytics</h3>
                                         <p>Multi-cycle equity curve & benchmark comparison</p>
@@ -143,26 +166,26 @@
                             <!-- Interactive Chart Canvas & Tooltip Container -->
                             <div class="canvas-container" style="height:230px; position:relative;" id="portfolio-chart-wrapper">
                                 <canvas id="portfolio-canvas" style="width:100%; height:100%; display:block;"></canvas>
-                                <div id="chart-tooltip" style="position:absolute; display:none; background:var(--bg-elevated); border:1px solid var(--border-primary); padding:8px 12px; border-radius:var(--radius-md); font-size:11px; color:var(--text-primary); pointer-events:none; z-index:10; box-shadow:var(--shadow-elevated);"></div>
+                                <div id="chart-tooltip" style="position:absolute; display:none; background:#FFFFFF; border:1px solid var(--border-primary); padding:8px 12px; border-radius:var(--radius-btn); font-size:11px; color:var(--text-primary); pointer-events:none; z-index:10; box-shadow:var(--shadow-elevated);"></div>
                             </div>
 
                             <!-- Chart Foot Summary Metrics -->
-                            <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+                            <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-primary);">
                                 <div style="min-width:0;">
-                                    <span style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Simulated Max DD</span>
-                                    <div style="font-size:12px; font-weight:700; color:var(--color-profit); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-1.24% (Low)</div>
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Simulated Max DD</span>
+                                    <div style="font-size:12.5px; font-weight:700; color:var(--color-profit); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-1.24% (Low)</div>
                                 </div>
                                 <div style="min-width:0;">
-                                    <span style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Sharpe Ratio</span>
-                                    <div style="font-size:12px; font-weight:700; color:var(--brand-soft); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">2.14 (Strong)</div>
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Sharpe Ratio</span>
+                                    <div style="font-size:12.5px; font-weight:700; color:var(--purple-primary); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">2.14 (Strong)</div>
                                 </div>
                                 <div style="min-width:0;">
-                                    <span style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Win Rate</span>
-                                    <div style="font-size:12px; font-weight:700; color:var(--color-profit); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="stat-win-rate">100%</div>
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Win Rate</span>
+                                    <div style="font-size:12.5px; font-weight:700; color:var(--color-profit); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="stat-win-rate">100%</div>
                                 </div>
                                 <div style="min-width:0;">
-                                    <span style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Benchmark Alpha</span>
-                                    <div style="font-size:12px; font-weight:700; color:var(--brand-light); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">+3.4% vs NIFTY</div>
+                                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Benchmark Alpha</span>
+                                    <div style="font-size:12.5px; font-weight:700; color:var(--color-info); font-family:var(--font-mono); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">+3.4% vs NIFTY</div>
                                 </div>
                             </div>
                         </div>
@@ -172,15 +195,17 @@
                             <div class="card-head">
                                 <div class="page-tabs" style="margin-bottom:0; border:none; padding:0; background:transparent;">
                                     <button class="page-tab-btn active" id="tab-holdings" onclick="GenYDashboard.switchTableTab('holdings')"><i class="fa-solid fa-briefcase"></i> Active Holdings</button>
+                                    <button class="page-tab-btn" id="tab-watchlist" onclick="GenYDashboard.switchTableTab('watchlist')"><i class="fa-solid fa-star"></i> Watchlist</button>
                                     <button class="page-tab-btn" id="tab-gainers" onclick="GenYDashboard.switchTableTab('gainers')"><i class="fa-solid fa-arrow-trend-up"></i> Top Gainers</button>
                                     <button class="page-tab-btn" id="tab-losers" onclick="GenYDashboard.switchTableTab('losers')"><i class="fa-solid fa-arrow-trend-down"></i> Top Losers</button>
+                                    <button class="page-tab-btn" id="tab-activity" onclick="GenYDashboard.switchTableTab('activity')"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity</button>
                                 </div>
                                 <span class="card-tag tag-simulated">15m Delayed / Sim</span>
                             </div>
 
                             <div class="table-wrapper" style="max-height:240px;">
                                 <table class="table-dense">
-                                    <thead>
+                                    <thead id="dashboard-table-thead">
                                         <tr>
                                             <th>Asset</th>
                                             <th>Sector</th>
@@ -201,11 +226,11 @@
                     <!-- Right Column (Side Panels): Investor DNA, 5% Risk Center, AI GenY Insight -->
                     <div class="dash-col-side">
                         
-                        <!-- 1. Learning DNA & Streak Progress -->
+                        <!-- 1. Learning DNA & Streak Progress (Purple / Lavender) -->
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-dna" style="color:var(--brand-soft);"></i>
+                                    <i class="fa-solid fa-dna" style="color:var(--purple-primary); font-size:16px;"></i>
                                     <div>
                                         <h3>Investor Learning DNA</h3>
                                         <p>Level 3 Explorer · 🔥 7-Day Streak</p>
@@ -214,41 +239,41 @@
                                 <a href="learning.html" class="card-tag tag-ai" style="text-decoration:none;">82% Progress</a>
                             </div>
 
-                            <div style="display:flex; flex-direction:column; gap:8px;">
+                            <div style="display:flex; flex-direction:column; gap:10px;">
                                 <div class="dna-bar-item">
                                     <div class="dna-bar-head">
-                                        <span style="color:var(--text-secondary);">Risk Management & 5% Rule</span>
-                                        <span style="color:var(--color-profit);" id="dna-val-risk">92%</span>
+                                        <span>Risk Management & 5% Rule</span>
+                                        <span style="color:var(--color-profit); font-weight:700;" id="dna-val-risk">92%</span>
                                     </div>
                                     <div class="dna-track"><div class="dna-fill" style="width:92%;"></div></div>
                                 </div>
                                 <div class="dna-bar-item">
                                     <div class="dna-bar-head">
-                                        <span style="color:var(--text-secondary);">Technical Analysis & RSI</span>
-                                        <span style="color:var(--brand-soft);" id="dna-val-tech">84%</span>
+                                        <span>Technical Analysis & RSI</span>
+                                        <span style="color:var(--purple-primary); font-weight:700;" id="dna-val-tech">84%</span>
                                     </div>
                                     <div class="dna-track"><div class="dna-fill" style="width:84%;"></div></div>
                                 </div>
                                 <div class="dna-bar-item">
                                     <div class="dna-bar-head">
-                                        <span style="color:var(--text-secondary);">Fundamentals & P/E Valuation</span>
-                                        <span style="color:var(--brand-light);" id="dna-val-fund">78%</span>
+                                        <span>Fundamentals & P/E Valuation</span>
+                                        <span style="color:var(--color-info); font-weight:700;" id="dna-val-fund">78%</span>
                                     </div>
                                     <div class="dna-track"><div class="dna-fill" style="width:78%;"></div></div>
                                 </div>
                             </div>
 
-                            <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                                <span style="font-size:10.5px; color:var(--text-muted);"><i class="fa-solid fa-bolt" style="color:var(--color-warning); margin-right:4px;"></i>Next: Macro Risk Lesson</span>
-                                <a href="learning.html" class="btn-primary" style="font-size:10.5px; padding:3px 9px; text-decoration:none;">Continue →</a>
+                            <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-primary); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                                <span style="font-size:11px; color:var(--text-muted);"><i class="fa-solid fa-bolt" style="color:var(--color-warning); margin-right:4px;"></i>Next: Macro Risk Lesson</span>
+                                <a href="learning.html" class="btn-learning" style="font-size:10.5px; padding:4px 10px; text-decoration:none;">Continue →</a>
                             </div>
                         </div>
 
-                        <!-- 2. Smart 5% Risk Center Diagnostic -->
+                        <!-- 2. Smart 5% Risk Center Diagnostic (Semantic Green/Red) -->
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-shield-halved" style="color:var(--color-profit);"></i>
+                                    <i class="fa-solid fa-shield-halved" style="color:var(--color-profit); font-size:16px;"></i>
                                     <div>
                                         <h3>Smart Risk Center</h3>
                                         <p>Capital preservation & concentration guard</p>
@@ -258,17 +283,17 @@
                             </div>
 
                             <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-                                <div style="width:42px; height:42px; border-radius:var(--radius-full); background:rgba(34,197,94,0.15); border:2px solid var(--color-profit); display:flex; align-items:center; justify-content:center; font-size:13.5px; font-weight:800; color:var(--color-profit); flex-shrink:0;">
+                                <div style="width:42px; height:42px; border-radius:var(--radius-full); background:var(--color-profit-bg); border:2px solid var(--color-profit); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; color:var(--color-profit); flex-shrink:0;">
                                     84
                                 </div>
-                                <div style="font-size:11px; line-height:1.4; color:var(--text-secondary);" id="risk-center-advice">
+                                <div style="font-size:11.5px; line-height:1.45; color:var(--text-secondary);" id="risk-center-advice">
                                     Your portfolio is protected with zero single-asset over-concentration. 5% Rule limit is active.
                                 </div>
                             </div>
 
-                            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:var(--bg-surface); border-radius:var(--radius-md); border:1px solid var(--border-subtle); font-size:11px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 12px; background:var(--bg-surface); border-radius:var(--radius-btn); border:1px solid var(--border-primary); font-size:11.5px;">
                                 <span style="color:var(--text-muted);">Single Trade Cap (5%):</span>
-                                <strong style="color:var(--brand-soft); font-family:var(--font-mono);" id="risk-trade-cap">₹5,000.00</strong>
+                                <strong style="color:var(--brand-primary); font-family:var(--font-mono);" id="risk-trade-cap">₹5,000.00</strong>
                             </div>
                         </div>
 
@@ -276,7 +301,7 @@
                         <div class="card-box">
                             <div class="card-head">
                                 <div class="card-title-wrap">
-                                    <i class="fa-solid fa-robot" style="color:var(--brand-soft);"></i>
+                                    <i class="fa-solid fa-robot" style="color:var(--purple-primary); font-size:16px;"></i>
                                     <div>
                                         <h3>AI GenY Insight</h3>
                                         <p>Contextual trade & risk analysis</p>
@@ -285,15 +310,18 @@
                                 <span class="card-tag tag-ai">AI Mentor</span>
                             </div>
 
-                            <div style="font-size:11px; line-height:1.45; color:var(--text-secondary); background:rgba(18,128,90,0.1); border-left:3px solid var(--brand-accent); padding:8px 10px; border-radius:var(--radius-sm); margin-bottom:10px;" id="ai-insight-text">
+                            <div style="font-size:11.5px; line-height:1.45; color:var(--text-secondary); background:var(--purple-light); border-left:3.5px solid var(--purple-primary); padding:10px 12px; border-radius:var(--radius-sm); margin-bottom:12px;" id="ai-insight-text">
                                 You executed disciplined sizing on your recent trades. Record reflection notes in your Trade Journal to reinforce your trading psychology.
                             </div>
 
                             <div style="display:flex; gap:8px;">
-                                <a href="portfolio.html?tab=journal" class="btn-secondary" style="flex:1; text-align:center; font-size:10.5px; text-decoration:none; justify-content:center;">Trade Journal</a>
-                                <a href="ai-assistant.html" class="btn-primary" style="font-size:10.5px; padding:4px 10px; text-decoration:none; justify-content:center;">Ask AI</a>
+                                <a href="portfolio.html?tab=journal" class="btn-secondary" style="flex:1; text-align:center; font-size:11px; text-decoration:none; justify-content:center;">Trade Journal</a>
+                                <a href="ai-assistant.html" class="btn-primary" style="font-size:11px; padding:6px 12px; text-decoration:none; justify-content:center;">Ask AI</a>
                             </div>
                         </div>
+
+                        <!-- 4. React Interactive Quick Paper Trade Widget -->
+                        <div id="react-quick-trade-root"></div>
 
                     </div>
                 </div>
@@ -308,6 +336,8 @@
     <script src="../assets/js/risk-engine.js"></script>
     <script src="../assets/js/ai.js"></script>
     <script src="../assets/js/nav-component.js"></script>
+    <script src="../assets/js/react-runtime.js"></script>
+    <script src="../assets/js/react-components.js"></script>
 
     <script>
         const GenYDashboard = {
@@ -318,6 +348,9 @@
             benchmarkData: [],
 
             init() {
+                if (typeof GenYState !== 'undefined') {
+                    GenYState.syncPortfolioWithBackend();
+                }
                 this.updateMetrics();
                 this.generateChartData(this.currentTimeframe);
                 this.drawPerformanceChart();
@@ -328,8 +361,14 @@
                     this.updateMetrics();
                     this.renderTable();
                 });
+                window.addEventListener('geny_ws_tick', () => {
+                    this.updateMetrics();
+                    this.renderTable();
+                });
                 window.addEventListener('geny_portfolio_updated', () => {
                     this.updateMetrics();
+                    this.generateChartData(this.currentTimeframe);
+                    this.drawPerformanceChart();
                     this.renderTable();
                     this.updateRiskCenter();
                 });
@@ -341,11 +380,18 @@
                     canvas.addEventListener('mouseleave', () => {
                         const tt = document.getElementById('chart-tooltip');
                         if (tt) tt.style.display = 'none';
+                        this.drawPerformanceChart(-1);
                     });
                 }
             },
 
             updateMetrics() {
+                const user = GenYState.getUser();
+                const greetingEl = document.getElementById('dash-greeting');
+                if (greetingEl && user && user.name) {
+                    greetingEl.textContent = `Welcome back, ${user.name}`;
+                }
+
                 const livePrices = GenYSimulator.getPrices();
                 const stats = GenYState.calculateTotalPortfolioValue(livePrices);
 
@@ -391,9 +437,9 @@
                 const btn = document.getElementById('btn-benchmark-toggle');
                 if (btn) {
                     if (this.showBenchmark) {
-                        btn.style.borderColor = 'var(--brand-accent)';
-                        btn.style.color = 'var(--brand-soft)';
-                        btn.style.background = 'var(--bg-elevated)';
+                        btn.style.borderColor = 'var(--purple-primary)';
+                        btn.style.color = 'var(--purple-primary)';
+                        btn.style.background = 'var(--purple-lavender)';
                     } else {
                         btn.style.borderColor = 'var(--border-primary)';
                         btn.style.color = 'var(--text-secondary)';
@@ -405,24 +451,44 @@
 
             generateChartData(tf) {
                 const livePrices = GenYSimulator.getPrices();
-                const currentVal = GenYState.calculateTotalPortfolioValue(livePrices).totalValue;
-                const count = tf === '1D' ? 12 : (tf === '1W' ? 14 : (tf === '1M' ? 20 : 30));
+                const stats = GenYState.calculateTotalPortfolioValue(livePrices);
+                const currentVal = stats.totalValue;
+                const count = tf === '1D' ? 14 : (tf === '1W' ? 18 : (tf === '1M' ? 24 : 32));
                 
                 this.chartData = [];
                 this.benchmarkData = [];
-                let val = currentVal * 0.96;
-                let bVal = 24000;
+                this.timestamps = [];
+
+                const now = new Date();
+                const intervalMs = tf === '1D' ? 30 * 60 * 1000 : (tf === '1W' ? 4 * 3600 * 1000 : 24 * 3600 * 1000);
+                
+                // If account has zero positions, equity curve should be clean starting balance with realistic micro cash yield
+                const startingVal = 100000.00;
+                const totalDiff = currentVal - startingVal;
+                let bVal = 24835.40;
 
                 for (let i = 0; i < count; i++) {
-                    val = val * (1 + (Math.random() - 0.47) * 0.008);
-                    bVal = bVal * (1 + (Math.random() - 0.48) * 0.006);
-                    this.chartData.push(parseFloat(val.toFixed(2)));
-                    this.benchmarkData.push(parseFloat(bVal.toFixed(2)));
+                    const ratio = i / (count - 1);
+                    // Smooth S-curve progression from startingVal to currentVal + realistic intraday drift
+                    const baseTrend = startingVal + (totalDiff * Math.pow(ratio, 1.2));
+                    const noise = (Math.sin(i * 0.9) * (Math.abs(totalDiff) * 0.12 + 18));
+                    const pointVal = i === count - 1 ? currentVal : parseFloat((baseTrend + noise).toFixed(2));
+                    
+                    const pointDate = new Date(now.getTime() - ((count - 1 - i) * intervalMs));
+                    const timeLabel = tf === '1D' 
+                        ? pointDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        : pointDate.toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+                    // Benchmark NIFTY progression
+                    const bTrend = bVal * (0.985 + (0.015 * ratio) + (Math.cos(i * 0.8) * 0.004));
+
+                    this.chartData.push(pointVal);
+                    this.benchmarkData.push(parseFloat(bTrend.toFixed(2)));
+                    this.timestamps.push(timeLabel);
                 }
-                this.chartData[this.chartData.length - 1] = currentVal;
             },
 
-            drawPerformanceChart() {
+            drawPerformanceChart(hoverIdx = -1) {
                 const canvas = document.getElementById('portfolio-canvas');
                 if (!canvas || !canvas.parentElement) return;
                 const ctx = canvas.getContext('2d');
@@ -432,11 +498,16 @@
                 canvas.height = h;
 
                 ctx.clearRect(0, 0, w, h);
-
                 if (this.chartData.length < 2) return;
 
-                // Deep dark grid lines
-                ctx.strokeStyle = 'rgba(28, 58, 43, 0.4)';
+                const isDark = false;
+                const isProfit = this.chartData[this.chartData.length - 1] >= this.chartData[0];
+                const strokeCol = isProfit ? '#2563EB' : '#DC2626';
+                const glowCol = isProfit ? 'rgba(37, 99, 235, 0.16)' : 'rgba(220, 38, 38, 0.16)';
+                const gridCol = '#E2E8F0';
+
+                // Crisp hairline gridlines
+                ctx.strokeStyle = gridCol;
                 ctx.lineWidth = 1;
                 for (let i = 1; i <= 4; i++) {
                     ctx.beginPath();
@@ -445,18 +516,19 @@
                     ctx.stroke();
                 }
 
-                const min = Math.min(...this.chartData) * 0.995;
-                const max = Math.max(...this.chartData) * 1.005;
+                const min = Math.min(...this.chartData) * 0.996;
+                const max = Math.max(...this.chartData) * 1.004;
                 const range = max - min || 1;
-                const pad = { top: 15, bot: 20, left: 10, right: 10 };
+                const pad = { top: 18, bot: 22, left: 12, right: 12 };
 
                 const coords = this.chartData.map((v, i) => ({
                     x: pad.left + (((w - pad.left - pad.right) / (this.chartData.length - 1)) * i),
                     y: pad.top + (h - pad.top - pad.bot) - ((v - min) / range) * (h - pad.top - pad.bot),
-                    val: v
+                    val: v,
+                    label: this.timestamps[i]
                 }));
 
-                // Draw Benchmark (Muted Gray-Green Line)
+                // Draw Benchmark (Purple Dashed Line)
                 if (this.showBenchmark && this.benchmarkData.length > 0) {
                     const bMin = Math.min(...this.benchmarkData) * 0.995;
                     const bMax = Math.max(...this.benchmarkData) * 1.005;
@@ -471,17 +543,17 @@
                     for (let i = 1; i < bCoords.length; i++) {
                         ctx.lineTo(bCoords[i].x, bCoords[i].y);
                     }
-                    ctx.strokeStyle = '#708279';
+                    ctx.strokeStyle = '#0284C7';
                     ctx.setLineDash([4, 4]);
                     ctx.lineWidth = 1.5;
                     ctx.stroke();
                     ctx.setLineDash([]);
                 }
 
-                // Gradient Fill for Emerald Portfolio Curve
+                // Smooth Gradient Fill Under Curve
                 const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, 'rgba(25, 169, 116, 0.25)');
-                grad.addColorStop(1, 'rgba(25, 169, 116, 0.0)');
+                grad.addColorStop(0, isProfit ? 'rgba(37, 99, 235, 0.16)' : 'rgba(220, 38, 38, 0.12)');
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
                 ctx.beginPath();
                 ctx.moveTo(coords[0].x, h);
@@ -491,26 +563,59 @@
                 ctx.fillStyle = grad;
                 ctx.fill();
 
-                // Draw Bright Emerald Line
+                // Draw Smooth Spline Equity Curve
                 ctx.beginPath();
                 ctx.moveTo(coords[0].x, coords[0].y);
                 for (let i = 1; i < coords.length; i++) {
                     const mx = (coords[i - 1].x + coords[i].x) / 2;
                     ctx.bezierCurveTo(mx, coords[i - 1].y, mx, coords[i].y, coords[i].x, coords[i].y);
                 }
-                ctx.strokeStyle = '#19A974';
-                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 2.4;
+                ctx.shadowColor = glowCol;
+                ctx.shadowBlur = isDark ? 8 : 4;
                 ctx.stroke();
+                ctx.shadowBlur = 0;
 
                 // Active Tip Dot
                 const lastPt = coords[coords.length - 1];
                 ctx.beginPath();
                 ctx.arc(lastPt.x, lastPt.y, 4.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#39C98A';
-                ctx.shadowColor = '#19A974';
+                ctx.fillStyle = strokeCol;
+                ctx.shadowColor = strokeCol;
                 ctx.shadowBlur = 8;
                 ctx.fill();
                 ctx.shadowBlur = 0;
+
+                // Interactive Crosshair Indicator
+                if (hoverIdx >= 0 && hoverIdx < coords.length) {
+                    const target = coords[hoverIdx];
+                    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.2)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1;
+                    
+                    // Vertical crosshair
+                    ctx.beginPath();
+                    ctx.moveTo(target.x, pad.top);
+                    ctx.lineTo(target.x, h - pad.bot);
+                    ctx.stroke();
+
+                    // Horizontal crosshair
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, target.y);
+                    ctx.lineTo(w - pad.right, target.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Glowing Hover Circle
+                    ctx.beginPath();
+                    ctx.arc(target.x, target.y, 6, 0, Math.PI * 2);
+                    ctx.fillStyle = isDark ? '#0D111A' : '#FFFFFF';
+                    ctx.strokeStyle = strokeCol;
+                    ctx.lineWidth = 2.5;
+                    ctx.fill();
+                    ctx.stroke();
+                }
             },
 
             handleChartHover(e) {
@@ -523,13 +628,21 @@
                 const w = canvas.width;
                 const idx = Math.min(this.chartData.length - 1, Math.max(0, Math.round((mouseX / w) * (this.chartData.length - 1))));
                 const val = this.chartData[idx];
+                const dateLabel = this.timestamps[idx] || `Cycle T-${this.chartData.length - idx}`;
+                const diff = val - 100000.00;
+                const diffSign = diff >= 0 ? '+' : '';
+                const diffCol = diff >= 0 ? 'var(--color-profit)' : 'var(--color-loss)';
+
+                // Redraw with crosshair
+                this.drawPerformanceChart(idx);
 
                 tt.style.display = 'block';
-                tt.style.left = `${Math.min(w - 140, Math.max(10, mouseX - 60))}px`;
-                tt.style.top = `20px`;
+                tt.style.left = `${Math.min(w - 170, Math.max(10, mouseX - 70))}px`;
+                tt.style.top = `16px`;
                 tt.innerHTML = `
-                    <div style="font-weight:700; color:var(--brand-soft); margin-bottom:2px;">Cycle T-${this.chartData.length - idx}</div>
-                    <div style="font-family:var(--font-mono); font-weight:800; font-size:12.5px;">₹${val.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                    <div style="font-weight:700; color:var(--text-muted); font-size:10px; margin-bottom:3px;">${dateLabel}</div>
+                    <div style="font-family:var(--font-mono); font-weight:800; font-size:13.5px; color:var(--text-primary);">₹${val.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                    <div style="font-size:10.5px; font-weight:700; color:${diffCol}; margin-top:2px;">${diffSign}₹${diff.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2})} (${diffSign}${(diff / 1000).toFixed(2)}%)</div>
                 `;
             },
 
@@ -542,8 +655,21 @@
             },
 
             renderTable() {
+                const thead = document.getElementById('dashboard-table-thead');
                 const tbody = document.getElementById('dashboard-table-tbody');
                 if (!tbody) return;
+
+                if (thead) {
+                    if (this.currentTableTab === 'holdings') {
+                        thead.innerHTML = `<tr><th>Asset</th><th>Sector</th><th style="text-align:right;">Qty @ Avg</th><th style="text-align:right;">Price</th><th style="text-align:right;">24h Change</th><th style="text-align:right;">Action</th></tr>`;
+                    } else if (this.currentTableTab === 'watchlist') {
+                        thead.innerHTML = `<tr><th>Asset</th><th>Sector</th><th style="text-align:right;">52W Range</th><th style="text-align:right;">Price</th><th style="text-align:right;">24h Change</th><th style="text-align:right;">Action</th></tr>`;
+                    } else if (this.currentTableTab === 'gainers' || this.currentTableTab === 'losers') {
+                        thead.innerHTML = `<tr><th>Asset</th><th>Sector</th><th style="text-align:right;">Valuation</th><th style="text-align:right;">Price</th><th style="text-align:right;">24h Change</th><th style="text-align:right;">Action</th></tr>`;
+                    } else if (this.currentTableTab === 'activity') {
+                        thead.innerHTML = `<tr><th>Side</th><th>Symbol & Time</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Exec Price</th><th style="text-align:right;">Total Value</th><th style="text-align:right;">Risk Status</th></tr>`;
+                    }
+                }
 
                 const livePrices = GenYSimulator.getPrices();
                 const allStocks = Object.values(livePrices);
@@ -554,7 +680,7 @@
                     const holdingKeys = Object.keys(holdings).filter(k => holdings[k].quantity > 0);
 
                     if (holdingKeys.length === 0) {
-                        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">No active stock positions. Visit Paper Trading to place your first simulated order!</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">No active positions yet. Use <strong>Quick Paper Trade</strong> on the right or visit <a href="simulator.html" style="color:var(--brand-primary); font-weight:700;">Paper Trading</a> to place your first 5%-guarded order!</td></tr>`;
                         return;
                     }
 
@@ -569,12 +695,39 @@
                                     <strong style="color:var(--text-primary);">${sym}</strong>
                                     <div style="font-size:10px; color:var(--text-muted);">${s.name}</div>
                                 </td>
-                                <td><span style="font-size:9.5px; background:var(--bg-surface); padding:2px 6px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">${s.sector}</span></td>
+                                <td><span style="font-size:9.5px; background:var(--purple-lavender); color:var(--purple-primary); padding:2px 6px; border-radius:var(--radius-sm); border:1px solid rgba(109,63,214,0.2);">${s.sector}</span></td>
                                 <td style="text-align:right; font-family:var(--font-mono);">${h.quantity} @ ${currSymbol}${h.avgBuyPrice.toFixed(2)}</td>
                                 <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${currSymbol}${s.price.toFixed(2)}</td>
                                 <td style="text-align:right; font-weight:700; color:${isUp ? 'var(--color-profit)' : 'var(--color-loss)'};">${isUp ? '+' : ''}${s.change.toFixed(2)}%</td>
                                 <td style="text-align:right;">
-                                    <a href="simulator.html?symbol=${sym}" class="btn-primary" style="font-size:10px; padding:3px 8px; text-decoration:none;">Trade</a>
+                                    <a href="simulator.html?symbol=${sym}" class="btn-primary" style="font-size:10px; padding:3px 8px; text-decoration:none;" onclick="event.stopPropagation();">Trade</a>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                } else if (this.currentTableTab === 'watchlist') {
+                    const watchlist = GenYState.getWatchlist();
+                    if (watchlist.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">Your watchlist is currently empty. Star symbols in <a href="market.html" style="color:var(--brand-primary);">Market Explorer</a> to track them here!</td></tr>`;
+                        return;
+                    }
+                    watchlist.forEach(sym => {
+                        const s = livePrices[sym] || { name: sym, price: 0, change: 0, sector: 'Equities', currency: 'INR', low52: 0, high52: 0 };
+                        const isUp = s.change >= 0;
+                        const currSymbol = s.currency === 'USD' ? '$' : '₹';
+                        rowsHtml += `
+                            <tr onclick="window.location.href='market.html?symbol=${sym}&tab=analysis';" style="cursor:pointer;">
+                                <td>
+                                    <strong style="color:var(--text-primary);">${sym}</strong>
+                                    <div style="font-size:10px; color:var(--text-muted);">${s.name}</div>
+                                </td>
+                                <td><span style="font-size:9.5px; background:var(--purple-lavender); color:var(--purple-primary); padding:2px 6px; border-radius:var(--radius-sm); border:1px solid rgba(109,63,214,0.2);">${s.sector}</span></td>
+                                <td style="text-align:right; font-size:10.5px; color:var(--text-muted);">${currSymbol}${s.low52 || 0} - ${currSymbol}${s.high52 || 0}</td>
+                                <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${currSymbol}${s.price.toFixed(2)}</td>
+                                <td style="text-align:right; font-weight:700; color:${isUp ? 'var(--color-profit)' : 'var(--color-loss)'};">${isUp ? '+' : ''}${s.change.toFixed(2)}%</td>
+                                <td style="text-align:right;">
+                                    <a href="market.html?symbol=${sym}&tab=analysis" class="btn-secondary" style="font-size:10px; padding:3px 7px; text-decoration:none;" onclick="event.stopPropagation();">Analyze</a>
+                                    <a href="simulator.html?symbol=${sym}" class="btn-primary" style="font-size:10px; padding:3px 7px; text-decoration:none; margin-left:4px;" onclick="event.stopPropagation();">Trade</a>
                                 </td>
                             </tr>
                         `;
@@ -586,11 +739,11 @@
                         rowsHtml += `
                             <tr onclick="window.location.href='market.html?symbol=${s.symbol}';" style="cursor:pointer;">
                                 <td><strong style="color:var(--text-primary);">${s.symbol}</strong><div style="font-size:10px; color:var(--text-muted);">${s.name}</div></td>
-                                <td><span style="font-size:9.5px; background:var(--bg-surface); padding:2px 6px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">${s.sector}</span></td>
+                                <td><span style="font-size:9.5px; background:var(--purple-lavender); color:var(--purple-primary); padding:2px 6px; border-radius:var(--radius-sm); border:1px solid rgba(109,63,214,0.2);">${s.sector}</span></td>
                                 <td style="text-align:right; color:var(--text-muted); font-size:10.5px;">P/E: ${s.pe || 'N/A'}</td>
                                 <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${currSymbol}${s.price.toFixed(2)}</td>
                                 <td style="text-align:right; font-weight:700; color:var(--color-profit);">+${s.change.toFixed(2)}%</td>
-                                <td style="text-align:right;"><a href="simulator.html?symbol=${s.symbol}" class="btn-primary" style="font-size:10px; padding:3px 8px; text-decoration:none;">Trade</a></td>
+                                <td style="text-align:right;"><a href="simulator.html?symbol=${s.symbol}" class="btn-primary" style="font-size:10px; padding:3px 8px; text-decoration:none;" onclick="event.stopPropagation();">Trade</a></td>
                             </tr>
                         `;
                     });
@@ -601,11 +754,31 @@
                         rowsHtml += `
                             <tr onclick="window.location.href='market.html?symbol=${s.symbol}';" style="cursor:pointer;">
                                 <td><strong style="color:var(--text-primary);">${s.symbol}</strong><div style="font-size:10px; color:var(--text-muted);">${s.name}</div></td>
-                                <td><span style="font-size:9.5px; background:var(--bg-surface); padding:2px 6px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">${s.sector}</span></td>
+                                <td><span style="font-size:9.5px; background:var(--purple-lavender); color:var(--purple-primary); padding:2px 6px; border-radius:var(--radius-sm); border:1px solid rgba(109,63,214,0.2);">${s.sector}</span></td>
                                 <td style="text-align:right; color:var(--text-muted); font-size:10.5px;">P/E: ${s.pe || 'N/A'}</td>
                                 <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${currSymbol}${s.price.toFixed(2)}</td>
                                 <td style="text-align:right; font-weight:700; color:var(--color-loss);">${s.change.toFixed(2)}%</td>
-                                <td style="text-align:right;"><a href="simulator.html?symbol=${s.symbol}" class="btn-primary" style="font-size:10px; padding:3px 8px; text-decoration:none;">Trade</a></td>
+                                <td style="text-align:right;"><a href="simulator.html?symbol=${s.symbol}" class="btn-primary" style="font-size:10px; padding:3px 8px; text-decoration:none;" onclick="event.stopPropagation();">Trade</a></td>
+                            </tr>
+                        `;
+                    });
+                } else if (this.currentTableTab === 'activity') {
+                    const txs = GenYState.getTransactions();
+                    if (txs.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">No simulated orders executed yet. Visit <a href="simulator.html" style="color:var(--brand-primary);">Paper Trading</a> to place an order!</td></tr>`;
+                        return;
+                    }
+                    txs.slice(0, 6).forEach(t => {
+                        const isBuy = t.type === 'BUY';
+                        const timeStr = new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ', ' + new Date(t.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
+                        rowsHtml += `
+                            <tr onclick="window.location.href='portfolio.html?tab=journal';" style="cursor:pointer;">
+                                <td><span class="card-tag ${isBuy ? 'tag-live' : 'tag-simulated'}" style="font-size:9.5px; font-weight:800;">${t.type}</span></td>
+                                <td><strong style="color:var(--text-primary);">${t.symbol}</strong><div style="font-size:10px; color:var(--text-muted);">${timeStr}</div></td>
+                                <td style="text-align:right; font-family:var(--font-mono);">${t.quantity}</td>
+                                <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">₹${t.price.toFixed(2)}</td>
+                                <td style="text-align:right; font-family:var(--font-mono); font-weight:700;">₹${(t.total || t.quantity * t.price).toFixed(2)}</td>
+                                <td style="text-align:right;"><span style="font-size:9.5px; color:var(--color-profit); font-weight:700;"><i class="fa-solid fa-shield-check"></i> ${t.riskRule || '5% Guarded'}</span></td>
                             </tr>
                         `;
                     });

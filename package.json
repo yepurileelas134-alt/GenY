@@ -7,8 +7,7 @@
     "start": "node server.js",
     "dev": "node server.js",
     "db:seed": "node scripts/seed.js",
-    "test": "node tests/api.test.js && node tests/riskEngine.test.js && node tests/marketData.test.js"
-
+    "test": "node tests/api.test.js && node tests/riskEngine.test.js && node tests/marketData.test.js && node tests/unit.test.js && node tests/aiEvaluation.test.js && node tests/integration.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

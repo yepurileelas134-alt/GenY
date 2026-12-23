@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -46,17 +46,17 @@
                 <!-- Post Composer Box -->
                 <div class="card-box" style="margin-bottom:14px;">
                     <div style="display:flex; gap:10px; margin-bottom:10px;">
-                        <div style="width:34px; height:34px; border-radius:var(--radius-full); background:linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <div style="width:34px; height:34px; border-radius:var(--radius-full); background:var(--brand-primary); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                             U
                         </div>
                         <textarea id="composer-text" class="form-input-dense" placeholder="Share a simulated trade setup or thesis note with the community (use $TCS, $RELIANCE)..." style="height:70px; padding:10px; resize:none;"></textarea>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                         <div style="display:flex; gap:6px;">
-                            <span class="card-tag" style="cursor:pointer;" onclick="document.getElementById('composer-text').value += ' $RELIANCE ';"><i class="fa-solid fa-tag"></i> $RELIANCE</span>
-                            <span class="card-tag" style="cursor:pointer;" onclick="document.getElementById('composer-text').value += ' $TCS ';"><i class="fa-solid fa-tag"></i> $TCS</span>
-                            <span class="card-tag" style="cursor:pointer;" onclick="document.getElementById('composer-text').value += ' $NVDA ';"><i class="fa-solid fa-tag"></i> $NVDA</span>
+                            <span class="card-tag" style="cursor:pointer; background:var(--bg-surface);" onclick="document.getElementById('composer-text').value += ' $RELIANCE ';"><i class="fa-solid fa-tag"></i> $RELIANCE</span>
+                            <span class="card-tag" style="cursor:pointer; background:var(--bg-surface);" onclick="document.getElementById('composer-text').value += ' $TCS ';"><i class="fa-solid fa-tag"></i> $TCS</span>
+                            <span class="card-tag" style="cursor:pointer; background:var(--bg-surface);" onclick="document.getElementById('composer-text').value += ' $NVDA ';"><i class="fa-solid fa-tag"></i> $NVDA</span>
                         </div>
                         <button class="btn-primary" onclick="GenYSocialPage.publishPost()">
                             <i class="fa-solid fa-paper-plane"></i> Post Strategy Note
@@ -82,7 +82,7 @@
 
     <script>
         const GenYSocialPage = {
-            posts: [
+            defaultPosts: [
                 {
                     id: 'POST-1',
                     author: 'Priya Sharma',
@@ -91,7 +91,11 @@
                     time: '12m ago',
                     content: 'Just executed a paper buy order on <strong>$TCS</strong> after testing 50 EMA support. Sized to exactly 3.8% of portfolio to stay well under the 5% Risk Engine boundary. Target ₹4,200.',
                     likes: 14,
-                    replies: 3
+                    liked: false,
+                    saved: false,
+                    comments: [
+                        { author: 'Arjun Patel', text: 'Clean sizing! Keeping below 4% gives room if volatility spikes.' }
+                    ]
                 },
                 {
                     id: 'POST-2',
@@ -101,12 +105,34 @@
                     time: '45m ago',
                     content: 'Notice how <strong>$RELIANCE</strong> has formed a higher low on the 1D chart while RSI printed a bullish divergence. Keeping stop loss strict below ₹2,690.',
                     likes: 22,
-                    replies: 7
+                    liked: false,
+                    saved: false,
+                    comments: [
+                        { author: 'Sneha Nair', text: 'Confirmed on Bollinger Band squeeze too. Watching ₹2,780 breakout.' }
+                    ]
                 }
             ],
+            posts: [],
+            openReplies: {},
 
             init() {
+                const user = GenYState.getUser();
+                const avatarEl = document.querySelector('.card-box div[style*="border-radius:var(--radius-full)"]');
+                if (avatarEl && user && user.name) {
+                    avatarEl.textContent = user.name.charAt(0).toUpperCase();
+                }
+                const saved = localStorage.getItem('geny_social_posts');
+                if (saved) {
+                    try { this.posts = JSON.parse(saved); } catch (e) { this.posts = this.defaultPosts; }
+                } else {
+                    this.posts = this.defaultPosts;
+                    this.savePosts();
+                }
                 this.renderFeed();
+            },
+
+            savePosts() {
+                localStorage.setItem('geny_social_posts', JSON.stringify(this.posts));
             },
 
             renderFeed() {
@@ -114,36 +140,97 @@
                 let html = '';
 
                 this.posts.forEach(p => {
+                    const comments = p.comments || [];
+                    const isOpen = !!this.openReplies[p.id];
+                    const commentsHtml = comments.map(c => `
+                        <div style="padding:7px 10px; background:var(--bg-surface); border:1px solid var(--border-primary); border-radius:6px; font-size:11.5px; margin-bottom:6px;">
+                            <strong style="color:var(--text-primary);">${c.author}:</strong>
+                            <span style="color:var(--text-secondary);"> ${c.text}</span>
+                        </div>
+                    `).join('');
+
                     html += `
                         <div class="card-box">
                             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
                                 <div style="display:flex; align-items:center; gap:10px;">
-                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center;">
-                                        ${p.author.charAt(0)}
+                                    <div style="width:32px; height:32px; border-radius:var(--radius-full); background:var(--brand-primary); color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center;">
+                                        ${p.author.charAt(0).toUpperCase()}
                                     </div>
                                     <div>
                                         <div style="display:flex; align-items:center; gap:6px;">
                                             <strong style="color:var(--text-primary); font-size:12.5px;">${p.author}</strong>
                                             <span style="font-size:10.5px; color:var(--text-muted);">${p.handle}</span>
-                                            <span class="card-tag tag-live" style="font-size:9px; padding:1px 5px;">${p.role}</span>
+                                            <span class="card-tag tag-simulated" style="font-size:9px; padding:1px 6px;">${p.role}</span>
                                         </div>
                                         <div style="font-size:10px; color:var(--text-muted);">${p.time}</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <p style="font-size:12px; color:var(--text-secondary); line-height:1.5; margin-bottom:10px;">${p.content}</p>
+                            <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.55; margin-bottom:10px;">${p.content}</p>
 
-                            <div style="display:flex; gap:14px; border-top:1px solid var(--border-subtle); padding-top:8px; font-size:11.5px; color:var(--text-muted);">
-                                <span style="cursor:pointer;" onclick="this.style.color='var(--color-profit)'; this.innerText='❤️ ${p.likes + 1}';">❤️ ${p.likes} Likes</span>
-                                <span style="cursor:pointer;">💬 ${p.replies} Replies</span>
-                                <span style="cursor:pointer; margin-left:auto;"><i class="fa-regular fa-bookmark"></i> Save</span>
+                            <div style="display:flex; gap:16px; border-top:1px solid var(--border-primary); padding-top:8px; font-size:11.5px; color:var(--text-muted);">
+                                <span style="cursor:pointer; font-weight:${p.liked ? '700' : '500'}; color:${p.liked ? 'var(--brand-primary)' : 'var(--text-muted)'};" onclick="GenYSocialPage.toggleLike('${p.id}')">
+                                    <i class="fa-${p.liked ? 'solid' : 'regular'} fa-heart" style="color:${p.liked ? '#DC2626' : 'inherit'};"></i> ${p.likes} Likes
+                                </span>
+                                <span style="cursor:pointer; font-weight:600;" onclick="GenYSocialPage.toggleReplies('${p.id}')">
+                                    <i class="fa-regular fa-comment"></i> ${comments.length} Replies
+                                </span>
+                                <span style="cursor:pointer; margin-left:auto; font-weight:${p.saved ? '700' : '500'}; color:${p.saved ? 'var(--brand-primary)' : 'var(--text-muted)'};" onclick="GenYSocialPage.toggleSave('${p.id}')">
+                                    <i class="fa-${p.saved ? 'solid' : 'regular'} fa-bookmark"></i> ${p.saved ? 'Saved' : 'Save'}
+                                </span>
                             </div>
+
+                            ${isOpen ? `
+                                <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-primary);">
+                                    ${commentsHtml || '<div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">No replies yet. Start the discussion!</div>'}
+                                    <div style="display:flex; gap:6px; margin-top:6px;">
+                                        <input type="text" id="reply-input-${p.id}" class="form-input-dense" placeholder="Write a reply..." onkeydown="if(event.key==='Enter') GenYSocialPage.addReply('${p.id}')">
+                                        <button class="btn-primary" style="font-size:11px; padding:4px 12px;" onclick="GenYSocialPage.addReply('${p.id}')">Reply</button>
+                                    </div>
+                                </div>
+                            ` : ''}
                         </div>
                     `;
                 });
 
                 container.innerHTML = html;
+            },
+
+            toggleLike(id) {
+                const post = this.posts.find(p => p.id === id);
+                if (!post) return;
+                post.liked = !post.liked;
+                post.likes += post.liked ? 1 : -1;
+                this.savePosts();
+                this.renderFeed();
+            },
+
+            toggleSave(id) {
+                const post = this.posts.find(p => p.id === id);
+                if (!post) return;
+                post.saved = !post.saved;
+                this.savePosts();
+                GenYNav.showToast(post.saved ? "Saved strategy note to bookmarks." : "Removed from bookmarks.", "info");
+                this.renderFeed();
+            },
+
+            toggleReplies(id) {
+                this.openReplies[id] = !this.openReplies[id];
+                this.renderFeed();
+            },
+
+            addReply(id) {
+                const input = document.getElementById(`reply-input-${id}`);
+                const text = input ? input.value.trim() : '';
+                if (!text) return;
+                const post = this.posts.find(p => p.id === id);
+                if (!post) return;
+                const user = GenYState.getUser() || { name: 'Trader' };
+                if (!post.comments) post.comments = [];
+                post.comments.push({ author: user.name, text });
+                this.savePosts();
+                this.renderFeed();
             },
 
             publishPost() {
@@ -153,18 +240,22 @@
                     return;
                 }
 
-                const user = GenYState.getUser();
+                const user = GenYState.getUser() || { name: 'Trader' };
+                const safeText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\$([A-Z]+)/g, '<strong>$$$1</strong>');
                 this.posts.unshift({
                     id: 'POST-' + Date.now(),
                     author: user.name,
                     handle: '@' + (user.name.toLowerCase().replace(/\s+/g, '_')),
-                    role: 'Simulated Trader',
+                    role: user.role === 'ADMIN' ? 'Admin Investor' : 'Simulated Trader',
                     time: 'Just now',
-                    content: text,
+                    content: safeText,
                     likes: 1,
-                    replies: 0
+                    liked: true,
+                    saved: false,
+                    comments: []
                 });
 
+                this.savePosts();
                 document.getElementById('composer-text').value = '';
                 GenYNav.showToast("✔ Strategy note published to community feed.", "success");
                 this.renderFeed();

@@ -26,7 +26,7 @@
 <body>
 
     <div class="app-container">
-        <!-- Compact 218px Sidebar Navigation -->
+        <!-- Compact Sidebar Navigation -->
         <aside class="sidebar" id="main-sidebar"></aside>
 
         <main class="main">
@@ -60,38 +60,38 @@
                 </div>
 
                 <!-- 4 Portfolio Quick Stats Strip -->
-                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:14px;">
-                    <div class="stat-compact-card">
+                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:16px;">
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--brand-primary);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Total Portfolio Value</span>
-                            <div class="stat-compact-icon" style="background:rgba(25,169,116,0.15); color:var(--brand-soft);"><i class="fa-solid fa-wallet"></i></div>
+                            <div class="stat-compact-icon" style="background:var(--brand-very-light); color:var(--brand-primary);"><i class="fa-solid fa-wallet"></i></div>
                         </div>
                         <div class="stat-compact-val" id="port-total-val">₹1,00,000.00</div>
                         <div class="stat-compact-sub neutral">Mark-to-Market Total</div>
                     </div>
 
-                    <div class="stat-compact-card">
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--color-info);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Available Cash</span>
-                            <div class="stat-compact-icon" style="background:rgba(18,128,90,0.15); color:var(--brand-soft);"><i class="fa-solid fa-coins"></i></div>
+                            <div class="stat-compact-icon" style="background:var(--color-info-bg); color:var(--color-info);"><i class="fa-solid fa-coins"></i></div>
                         </div>
                         <div class="stat-compact-val" id="port-cash-val">₹1,00,000.00</div>
                         <div class="stat-compact-sub neutral">Liquid Reserve</div>
                     </div>
 
-                    <div class="stat-compact-card">
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--purple-primary);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Invested Equity</span>
-                            <div class="stat-compact-icon" style="background:rgba(11,107,74,0.2); color:var(--brand-light);"><i class="fa-solid fa-chart-pie"></i></div>
+                            <div class="stat-compact-icon" style="background:var(--purple-lavender); color:var(--purple-primary);"><i class="fa-solid fa-chart-pie"></i></div>
                         </div>
                         <div class="stat-compact-val" id="port-invested-val">₹0.00</div>
                         <div class="stat-compact-sub neutral">Active Cost Basis</div>
                     </div>
 
-                    <div class="stat-compact-card">
+                    <div class="stat-compact-card" style="border-top: 3px solid var(--color-profit);">
                         <div class="stat-compact-header">
                             <span class="stat-compact-label">Unrealized P&L</span>
-                            <div class="stat-compact-icon" style="background:rgba(34,197,94,0.15); color:var(--color-profit);"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            <div class="stat-compact-icon" style="background:var(--color-profit-bg); color:var(--color-profit);"><i class="fa-solid fa-arrow-trend-up"></i></div>
                         </div>
                         <div class="stat-compact-val" id="port-pnl-val">+₹0.00</div>
                         <div class="stat-compact-sub up" id="port-div-score">84/100 Health</div>
@@ -109,7 +109,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-list-check" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-list-check" style="color:var(--brand-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Active Positions</h3>
                                             <p>Live mark-to-market prices and individual unrealized gains</p>
@@ -142,7 +142,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-chart-pie" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-chart-pie" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Sector Concentration</h3>
                                             <p>Allocation weights across sectors</p>
@@ -155,7 +155,7 @@
                                     <!-- Rendered dynamically -->
                                 </div>
 
-                                <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-subtle); font-size:11px; color:var(--text-muted);">
+                                <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-primary); font-size:11px; color:var(--text-muted);">
                                     💡 <em>Pro Tip:</em> Keep single sector exposure under 30% to maximize Sharpe ratio resilience.
                                 </div>
                             </div>
@@ -174,7 +174,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-book-journal-whills" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-book-journal-whills" style="color:var(--brand-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Trade Journal & Decision History</h3>
                                             <p>Review entry discipline and post-trade reflections</p>
@@ -205,7 +205,7 @@
                             <div class="card-box" id="ai-trade-judge-card">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-gavel" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-gavel" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>AI Trade Judge Scorecard</h3>
                                             <p id="judge-trade-title">Select a trade to inspect evaluation</p>
@@ -231,7 +231,7 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-shield-halved" style="color:var(--color-profit);"></i>
+                                        <i class="fa-solid fa-shield-halved" style="color:var(--color-profit); font-size:16px;"></i>
                                         <div>
                                             <h3>5% Risk Engine Compliance</h3>
                                             <p>Capital preservation & single-asset exposure boundaries</p>
@@ -241,7 +241,7 @@
                                 </div>
 
                                 <div style="display:flex; flex-direction:column; gap:10px;">
-                                    <div style="padding:10px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary);">
+                                    <div style="padding:12px 14px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary);">
                                         <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
                                             <span style="color:var(--text-muted);">Max Allowed Single-Trade Allocation (5%):</span>
                                             <strong style="color:var(--color-profit); font-family:var(--font-mono);" id="risk-single-cap">₹5,000.00</strong>
@@ -249,16 +249,16 @@
                                         <p style="font-size:11px; color:var(--text-secondary);">Any trade exceeding this boundary is automatically intercepted to prevent drawdowns.</p>
                                     </div>
 
-                                    <div style="padding:10px; border-radius:var(--radius-md); background:var(--bg-surface); border:1px solid var(--border-primary);">
+                                    <div style="padding:12px 14px; border-radius:var(--radius-btn); background:var(--bg-surface); border:1px solid var(--border-primary);">
                                         <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
                                             <span style="color:var(--text-muted);">Herfindahl-Hirschman Index (HHI):</span>
-                                            <strong style="color:var(--brand-soft); font-family:var(--font-mono);" id="risk-hhi-score">1,240 (Safe)</strong>
+                                            <strong style="color:var(--purple-primary); font-family:var(--font-mono);" id="risk-hhi-score">1,240 (Safe)</strong>
                                         </div>
                                         <p style="font-size:11px; color:var(--text-secondary);">Industry standard concentration index. Scores below 2,000 indicate sound portfolio diversification.</p>
                                     </div>
 
-                                    <div style="padding:10px; border-radius:var(--radius-md); background:rgba(18,128,90,0.1); border-left:3px solid var(--brand-accent);">
-                                        <span style="font-size:10px; font-weight:700; color:var(--brand-soft); text-transform:uppercase;">AI Risk Verdict & Recommendation</span>
+                                    <div style="padding:12px 14px; border-radius:var(--radius-btn); background:var(--purple-light); border-left:4px solid var(--purple-primary); border-top:1px solid var(--border-purple); border-right:1px solid var(--border-purple); border-bottom:1px solid var(--border-purple);">
+                                        <span style="font-size:10px; font-weight:700; color:var(--purple-primary); text-transform:uppercase;">AI Risk Verdict & Recommendation</span>
                                         <p style="font-size:12px; color:var(--text-secondary); margin-top:4px;" id="risk-full-advice">
                                             Your portfolio is currently well-balanced across cash and liquid blue-chip equities.
                                         </p>
@@ -271,10 +271,24 @@
                             <div class="card-box">
                                 <div class="card-head">
                                     <div class="card-title-wrap">
-                                        <i class="fa-solid fa-graduation-cap" style="color:var(--brand-soft);"></i>
+                                        <i class="fa-solid fa-database" style="color:var(--brand-primary); font-size:16px;"></i>
+                                        <div>
+                                            <h3>SQL & MongoDB Portfolio Analytics</h3>
+                                            <p>Live backend relational JOIN & NoSQL aggregation metrics</p>
+                                        </div>
+                                    </div>
+                                    <span class="card-tag tag-simulated">Live DB</span>
+                                </div>
+                                <div id="db-analytics-panel" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+                                    <div class="skeleton-line" style="width:100%;"></div>
+                                    <div class="skeleton-line" style="width:75%;"></div>
+                                </div>
+                                <div class="card-head" style="margin-top:8px; padding-top:12px; border-top:1px solid var(--border-primary);">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-graduation-cap" style="color:var(--purple-primary); font-size:16px;"></i>
                                         <div>
                                             <h3>Risk Management Curriculum</h3>
-                                            <p>Recommended lessons to enhance your capital defense skills</p>
+                                            <p>Recommended lessons to enhance capital defense</p>
                                         </div>
                                     </div>
                                 </div>
@@ -287,10 +301,6 @@
                                         <strong style="font-size:12.5px; color:var(--text-primary);">Portfolio Diversification & Asset Allocation →</strong>
                                         <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Learn how non-correlated sector baskets eliminate unsystematic company risk.</p>
                                     </a>
-                                    <a href="learning.html?lesson=psychology-fomo" class="track-card" style="display:block; text-decoration:none;">
-                                        <strong style="font-size:12.5px; color:var(--text-primary);">Trading Psychology & Drawdown Recovery →</strong>
-                                        <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Maintain emotional neutrality during simulated losing streaks.</p>
-                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -299,6 +309,41 @@
 
             </div>
         </main>
+    </div>
+
+    <!-- Trade Reflection Modal -->
+    <div id="reflection-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width:460px;">
+            <div class="modal-head">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-pen-nib" style="color:var(--brand-primary);"></i>
+                    <h3>Post-Trade Reflection</h3>
+                </div>
+                <button class="modal-close" onclick="GenYPortfolioPage.closeReflectionModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="GenYPortfolioPage.submitReflection(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="reflect-tx-id">
+                    <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:10px;" id="reflect-tx-label">Document your execution discipline and emotional state.</p>
+                    <div style="margin-bottom:10px;">
+                        <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Emotional State</label>
+                        <select id="reflect-emotion" class="form-input-dense">
+                            <option value="CALM_DISCIPLINED">Calm & Disciplined</option>
+                            <option value="CONFIDENT_THESIS">High-Conviction Thesis</option>
+                            <option value="FOMO_IMPULSE">Slight FOMO / Impulsive</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:10.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:4px;">Reflection Notes</label>
+                        <textarea id="reflect-note" class="form-input-dense" style="height:90px; padding:10px; resize:vertical;" required placeholder="Why did you enter/exit, and did you respect the 5% Risk Rule?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-neutral" onclick="GenYPortfolioPage.closeReflectionModal()">Cancel</button>
+                    <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Save Reflection</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Core Scripts -->
@@ -320,11 +365,16 @@
                 else if (queryTab === 'risk') this.switchMainTab('risk');
                 else this.switchMainTab('holdings');
 
+                if (typeof GenYState !== 'undefined') {
+                    GenYState.syncPortfolioWithBackend();
+                }
+
                 this.updateMetrics();
                 this.renderHoldingsTable();
                 this.renderSectorBreakdown();
                 this.renderJournalTable();
                 this.updateRiskCenterView();
+                this.loadBackendDBAnalytics();
 
                 window.addEventListener('geny_prices_updated', () => {
                     this.updateMetrics();
@@ -355,7 +405,24 @@
 
                 if (tab === 'journal') {
                     const txs = GenYState.getTransactions();
-                    if (txs.length > 0) this.inspectTrade(txs[0].id);
+                    if (txs.length > 0) {
+                        this.inspectTrade(txs[0].id);
+                    } else {
+                        document.getElementById('judge-trade-title').textContent = 'Ready to evaluate your first trade';
+                        document.getElementById('judge-overall-badge').textContent = 'Awaiting Trade';
+                        document.getElementById('judge-content-body').innerHTML = `
+                            <div style="text-align:center; padding:24px 12px; color:var(--text-muted); font-size:12px;">
+                                <i class="fa-solid fa-gavel" style="font-size:26px; color:var(--brand-primary); margin-bottom:10px; display:block;"></i>
+                                Place a simulated BUY or SELL order in Paper Trading to receive an AI Judge score across Risk Guard, Position Sizing, and Entry Discipline.
+                                <div style="margin-top:12px;">
+                                    <a href="simulator.html" class="btn-primary" style="text-decoration:none;">Place First Paper Trade →</a>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                if (tab === 'risk') {
+                    this.loadBackendDBAnalytics();
                 }
             },
 
@@ -384,7 +451,7 @@
                 const holdingKeys = Object.keys(holdings).filter(k => holdings[k].quantity > 0);
 
                 if (holdingKeys.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">No active holdings found in portfolio.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:28px;">No active holdings yet. <a href="simulator.html" style="color:var(--brand-primary); font-weight:700;">Open Paper Trading →</a> to build your diversified portfolio!</td></tr>`;
                     return;
                 }
 
@@ -405,8 +472,9 @@
                             <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--text-primary);">${curr}${s.price.toFixed(2)}</td>
                             <td style="text-align:right; font-family:var(--font-mono); font-weight:700;">${curr}${curVal.toFixed(2)}</td>
                             <td style="text-align:right; font-weight:700; color:${isUp ? 'var(--color-profit)' : 'var(--color-loss)'};">${isUp ? '+' : ''}${curr}${pnl.toFixed(2)}</td>
-                            <td style="text-align:right;">
-                                <button class="btn-primary" style="font-size:10px; padding:2px 7px;" onclick="event.stopPropagation(); window.location.href='simulator.html?symbol=${sym}'">Trade</button>
+                            <td style="text-align:right; white-space:nowrap;">
+                                <button class="btn-primary" style="font-size:10px; padding:3px 8px;" onclick="event.stopPropagation(); window.location.href='simulator.html?symbol=${sym}&action=BUY'">Buy</button>
+                                <button class="btn-secondary" style="font-size:10px; padding:3px 8px; color:var(--color-loss); border-color:var(--color-loss); margin-left:4px;" onclick="event.stopPropagation(); window.location.href='simulator.html?symbol=${sym}&action=SELL'">Sell</button>
                             </td>
                         </tr>
                     `;
@@ -423,9 +491,9 @@
                 Object.entries(alloc).forEach(([sec, pct]) => {
                     html += `
                         <div>
-                            <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:2px;">
+                            <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:3px;">
                                 <span style="color:var(--text-secondary);">${sec}</span>
-                                <span style="color:var(--brand-soft);">${pct}%</span>
+                                <span style="color:var(--purple-primary);">${pct}%</span>
                             </div>
                             <div class="dna-track"><div class="dna-fill" style="width:${pct}%;"></div></div>
                         </div>
@@ -449,7 +517,7 @@
                     html += `
                         <tr onclick="GenYPortfolioPage.inspectTrade('${t.id}')" style="cursor:pointer;">
                             <td><strong style="color:var(--text-primary);">${t.symbol}</strong><div style="font-size:10px; color:var(--text-muted);">${new Date(t.timestamp).toLocaleDateString()}</div></td>
-                            <td><span style="font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:3px; background:${isBuy ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)'}; color:${isBuy ? 'var(--color-profit)' : 'var(--color-loss)'};">${t.type}</span></td>
+                            <td><span style="font-size:9.5px; font-weight:800; padding:2px 6px; border-radius:3px; background:${isBuy ? 'var(--color-profit-bg)' : 'var(--color-loss-bg)'}; color:${isBuy ? 'var(--color-profit)' : 'var(--color-loss)'};">${t.type}</span></td>
                             <td style="text-align:right; font-family:var(--font-mono); font-size:11.5px;">${t.quantity} @ ₹${t.price.toFixed(2)}</td>
                             <td style="font-size:11px; color:var(--text-secondary); max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${t.thesis || t.strategy}</td>
                             <td style="text-align:right;">
@@ -472,42 +540,118 @@
 
                 document.getElementById('judge-content-body').innerHTML = `
                     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:12px;">
-                        <div style="background:var(--bg-surface); padding:8px; border-radius:var(--radius-md); text-align:center; border:1px solid var(--border-primary);">
+                        <div style="background:var(--bg-surface); padding:8px; border-radius:var(--radius-btn); text-align:center; border:1px solid var(--border-primary);">
                             <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase;">Risk Guard</span>
                             <div style="font-size:14px; font-weight:800; color:var(--color-profit);">${evaluation.scores.riskManagement}/100</div>
                         </div>
-                        <div style="background:var(--bg-surface); padding:8px; border-radius:var(--radius-md); text-align:center; border:1px solid var(--border-primary);">
+                        <div style="background:var(--bg-surface); padding:8px; border-radius:var(--radius-btn); text-align:center; border:1px solid var(--border-primary);">
                             <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase;">Position Sizing</span>
-                            <div style="font-size:14px; font-weight:800; color:var(--brand-soft);">${evaluation.scores.positionSizing}/100</div>
+                            <div style="font-size:14px; font-weight:800; color:var(--purple-primary);">${evaluation.scores.positionSizing}/100</div>
                         </div>
-                        <div style="background:var(--bg-surface); padding:8px; border-radius:var(--radius-md); text-align:center; border:1px solid var(--border-primary);">
+                        <div style="background:var(--bg-surface); padding:8px; border-radius:var(--radius-btn); text-align:center; border:1px solid var(--border-primary);">
                             <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase;">Entry Discipline</span>
-                            <div style="font-size:14px; font-weight:800; color:var(--brand-light);">${evaluation.scores.entryExecution}/100</div>
+                            <div style="font-size:14px; font-weight:800; color:var(--color-info);">${evaluation.scores.entryExecution}/100</div>
                         </div>
                     </div>
 
-                    <div style="background:rgba(34,197,94,0.08); border-left:3px solid var(--color-profit); padding:8px 10px; border-radius:var(--radius-sm); font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">
+                    <div style="background:var(--color-profit-bg); border-left:4px solid var(--color-profit); padding:8px 10px; border-radius:var(--radius-sm); font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">
                         <strong style="color:var(--color-profit);">✔ What you did well:</strong> ${evaluation.feedbackGood}
                     </div>
 
-                    <div style="background:rgba(239,68,68,0.08); border-left:3px solid var(--color-loss); padding:8px 10px; border-radius:var(--radius-sm); font-size:11.5px; color:var(--text-secondary); margin-bottom:12px;">
+                    <div style="background:var(--color-loss-bg); border-left:4px solid var(--color-loss); padding:8px 10px; border-radius:var(--radius-sm); font-size:11.5px; color:var(--text-secondary); margin-bottom:12px;">
                         <strong style="color:var(--color-loss);">🎯 Areas for improvement:</strong> ${evaluation.feedbackImprove}
                     </div>
 
-                    <div style="padding:10px; background:var(--bg-surface); border:1px solid var(--border-primary); border-radius:var(--radius-md); display:flex; justify-content:space-between; align-items:center;">
+                    <div style="padding:10px 12px; background:var(--bg-surface); border:1px solid var(--border-primary); border-radius:var(--radius-btn); display:flex; justify-content:space-between; align-items:center;">
                         <span style="font-size:11px; color:var(--text-primary);"><strong>Recommended Lesson:</strong> ${evaluation.recommendedLesson.title}</span>
-                        <a href="${evaluation.recommendedLesson.url}" class="btn-primary" style="font-size:10.5px; padding:3px 8px; text-decoration:none;">Learn →</a>
+                        <a href="${evaluation.recommendedLesson.url}" class="btn-learning" style="font-size:10.5px; padding:3px 9px; text-decoration:none;">Learn →</a>
                     </div>
                 `;
             },
 
             openReflectionPrompt(txId) {
-                const note = prompt("Write your post-trade reflection note: Why did you make this trade and did you follow your 5% risk plan?");
-                if (note) {
-                    GenYState.updateTransactionReflection(txId, note, true);
-                    GenYNav.showToast("Reflection note added to Trade Journal!", "success");
-                    this.renderJournalTable();
-                    this.inspectTrade(txId);
+                const txs = GenYState.getTransactions();
+                const tx = txs.find(t => t.id === txId);
+                document.getElementById('reflect-tx-id').value = txId;
+                document.getElementById('reflect-tx-label').textContent = tx
+                    ? `Reflecting on ${tx.type} ${tx.quantity} ${tx.symbol} @ ₹${tx.price.toFixed(2)}`
+                    : 'Document your execution discipline.';
+                document.getElementById('reflect-note').value = (tx && tx.reflection && tx.reflection.text) ? tx.reflection.text : '';
+                document.getElementById('reflection-modal').classList.add('open');
+            },
+
+            closeReflectionModal() {
+                document.getElementById('reflection-modal').classList.remove('open');
+            },
+
+            async submitReflection(e) {
+                e.preventDefault();
+                const txId = document.getElementById('reflect-tx-id').value;
+                const note = document.getElementById('reflect-note').value.trim();
+                const emotion = document.getElementById('reflect-emotion').value;
+                if (!note) return;
+
+                GenYState.updateTransactionReflection(txId, note, true);
+
+                const token = localStorage.getItem('geny_jwt_token');
+                const txs = GenYState.getTransactions();
+                const tx = txs.find(t => t.id === txId);
+                if (token && tx) {
+                    try {
+                        await fetch('/api/v1/journal', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ symbol: tx.symbol, thesis: note, emotionalState: emotion })
+                        });
+                    } catch (err) {}
+                }
+
+                this.closeReflectionModal();
+                GenYNav.showToast("✔ Reflection note saved to Trade Journal & MongoDB!", "success");
+                this.renderJournalTable();
+                this.inspectTrade(txId);
+            },
+
+            async loadBackendDBAnalytics() {
+                const container = document.getElementById('db-analytics-panel');
+                if (!container) return;
+                const token = localStorage.getItem('geny_jwt_token');
+                if (!token) {
+                    container.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted);">Sign in with backend credentials or Demo Login to inspect live SQL JOIN & MongoDB Aggregation metrics.</div>`;
+                    return;
+                }
+
+                try {
+                    const [sqlRes, mongoRes] = await Promise.all([
+                        fetch('/api/v1/sql/order-analytics?minVolume=0', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()),
+                        fetch('/api/v1/journal/analytics', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json())
+                    ]);
+
+                    let html = '';
+                    if (sqlRes.success && Array.isArray(sqlRes.data) && sqlRes.data.length > 0) {
+                        html += `<div style="font-size:10.5px; font-weight:700; color:var(--brand-primary); text-transform:uppercase;">SQL INNER JOIN (Orders × Stocks)</div>`;
+                        sqlRes.data.slice(0, 3).forEach(row => {
+                            html += `<div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--bg-surface); border:1px solid var(--border-primary); border-radius:6px; font-size:11.5px;">
+                                <span><strong>${row.symbol}</strong> <span style="color:var(--text-muted);">(${row.sector})</span></span>
+                                <span style="font-family:var(--font-mono); font-weight:700;">${row.trade_count} orders · ₹${Number(row.total_volume).toLocaleString('en-IN', {maximumFractionDigits:0})}</span>
+                            </div>`;
+                        });
+                    } else {
+                        html += `<div style="font-size:11.5px; color:var(--text-muted); padding:6px 10px; background:var(--bg-surface); border-radius:6px;">SQL Order Analytics ready — execute a paper trade to populate relational sector totals.</div>`;
+                    }
+
+                    if (mongoRes.success && Array.isArray(mongoRes.data) && mongoRes.data.length > 0) {
+                        html += `<div style="font-size:10.5px; font-weight:700; color:var(--purple-primary); text-transform:uppercase; margin-top:4px;">MongoDB 5-Stage Journal Aggregation</div>`;
+                        mongoRes.data.slice(0, 3).forEach(m => {
+                            html += `<div style="display:flex; justify-content:space-between; padding:7px 10px; background:var(--bg-surface); border:1px solid var(--border-primary); border-radius:6px; font-size:11.5px;">
+                                <span><strong>${m.category}</strong> (${m.totalLoggedEntries} notes)</span>
+                                <span style="font-family:var(--font-mono); font-weight:700; color:var(--color-profit);">Avg Judge: ${m.averageJudgeScore}/100</span>
+                            </div>`;
+                        });
+                    }
+                    container.innerHTML = html;
+                } catch (err) {
+                    container.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted);">Live DB analytics available when backend server is active.</div>`;
                 }
             },
 

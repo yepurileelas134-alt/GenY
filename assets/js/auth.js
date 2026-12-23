@@ -67,7 +67,7 @@ const GenYAuth = {
         const bgColors = {
             success: 'linear-gradient(135deg, #059669, #10b981)',
             error: 'linear-gradient(135deg, #dc2626, #ef4444)',
-            info: 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
+            info: 'linear-gradient(135deg, #2563EB, #0284C7)',
             warning: 'linear-gradient(135deg, #d97706, #f59e0b)'
         };
 
@@ -120,18 +120,18 @@ const GenYAuth = {
                 <p style="font-size: 12.5px; color: #64748b; margin-bottom: 20px;">Choose an account to continue to GenY Platform</p>
                 
                 <div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
-                    <div onclick="GenYAuth.selectGoogleAccount('Yepuri Leela S 134', 'yepuri.leela.s.134@kalvium.community')" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.background='#faf5ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='white';">
-                        <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #ec4899); color: white; font-weight: 800; display: flex; align-items: center; justify-content: center;">Y</div>
+                    <div onclick="GenYAuth.selectGoogleAccount('Demo Trader', 'demo@geny.com')" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#2563EB'; this.style.background='#EFF6FF';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='white';">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: #2563EB; color: white; font-weight: 800; display: flex; align-items: center; justify-content: center;">D</div>
                         <div>
-                            <strong style="font-size: 13.5px; display: block; color: #0f172a;">Yepuri Leela S 134</strong>
-                            <span style="font-size: 11px; color: #64748b;">yepuri.leela.s.134@kalvium.community</span>
+                            <strong style="font-size: 13.5px; display: block; color: #0F172A;">Demo Trader</strong>
+                            <span style="font-size: 11px; color: #64748b;">demo@geny.com</span>
                         </div>
                     </div>
 
-                    <div onclick="GenYAuth.selectGoogleAccount('Admin Investor', 'admin@geny.com')" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.background='#faf5ff';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='white';">
-                        <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #06b6d4); color: white; font-weight: 800; display: flex; align-items: center; justify-content: center;">A</div>
+                    <div onclick="GenYAuth.selectGoogleAccount('Admin Investor', 'admin@geny.com')" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='#0284C7'; this.style.background='#F0F9FF';" onmouseout="this.style.borderColor='#e2e8f0'; this.style.background='white';">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #1D4ED8, #0284C7); color: white; font-weight: 800; display: flex; align-items: center; justify-content: center;">A</div>
                         <div>
-                            <strong style="font-size: 13.5px; display: block; color: #0f172a;">Admin Investor</strong>
+                            <strong style="font-size: 13.5px; display: block; color: #0F172A;">Admin Investor</strong>
                             <span style="font-size: 11px; color: #64748b;">admin@geny.com</span>
                         </div>
                     </div>
@@ -234,9 +234,10 @@ const GenYAuth = {
             this.setToken(data.data.token);
             if (typeof GenYState !== 'undefined') {
                 GenYState.setUser({ ...data.data.user, authenticated: true });
+                await GenYState.syncPortfolioWithBackend();
             }
             this.showToast(`Welcome back, ${name}! Redirecting to Dashboard...`, 'success');
-            setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+            setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
         } catch (err) {
             this.showToast(err.message, 'error');
         }
