@@ -822,7 +822,7 @@ const GenYSimulator = {
             summary: `${stock.name} released updates corresponding to ${template.category.toLowerCase()}. Operating momentum and market liquidity remain active.`,
             whyItMatters: `Affects short-term price momentum and relative valuation in the ${stock.sector} sector.`,
             learnConcept: `${stock.sector} Analysis & Valuation Dynamics`,
-            lessonSlug: 'technical-volume'
+            lessonSlug: 'technicals-rsi'
         };
 
         newsList.unshift(newNews);

@@ -113,20 +113,20 @@
                                     </div>
                                 </div>
                                 <div style="display:flex; flex-direction:column; gap:6px;">
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Audit my portfolio risk and holdings')">
+                                        • Audit my portfolio risk &amp; holdings
+                                    </button>
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Compare TCS vs INFY')">
+                                        • Compare TCS vs INFY fundamentals
+                                    </button>
+                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('What are the top gainers and best value stocks today?')">
+                                        • Top gainers &amp; undervalued picks today
+                                    </button>
                                     <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('What is the 5% Risk Engine rule?')">
                                         • What is the 5% Risk Engine rule?
                                     </button>
                                     <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Explain RSI momentum indicator with overbought levels')">
-                                        • Explain RSI momentum & overbought levels
-                                    </button>
-                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Why is sector diversification important?')">
-                                        • Why is sector diversification important?
-                                    </button>
-                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('Difference between Market Order and Limit Order')">
-                                        • Difference between Market & Limit Orders
-                                    </button>
-                                    <button class="quiz-opt-btn" onclick="GenYAIPage.triggerPrompt('How do I calculate P/E ratio for TCS?')">
-                                        • How do I calculate P/E ratio for TCS?
+                                        • Explain RSI momentum &amp; overbought levels
                                     </button>
                                 </div>
                             </div>
@@ -365,7 +365,10 @@
                             bodyEl.innerHTML = `<div style="color:var(--color-loss); font-weight:700;"><i class="fa-solid fa-shield-halved"></i> ${data.error?.message || 'Blocked by AI Safety Sentinel.'}</div>`;
                             return;
                         }
-                        const stepsHtml = (data.data.agentSteps || []).map(s => `<div style="font-size:11px; color:var(--text-secondary); padding:3px 0;">• <strong>${s.step || s.phase}:</strong> ${s.detail || s.action || 'Executed'}</div>`).join('');
+                        const stepsHtml = (data.data.agentSteps || []).map(s => {
+                            const desc = s.thought || (s.tool ? `Executed tool <code>${s.tool}(${JSON.stringify(s.args || {})})</code>` : 'Completed');
+                            return `<div style="font-size:11px; color:var(--text-secondary); padding:3px 0;">• <strong>Step ${s.step} (${s.phase}):</strong> ${desc}</div>`;
+                        }).join('');
                         bodyEl.innerHTML = `
                             <div style="font-weight:800; color:var(--brand-primary); margin-bottom:6px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Autonomous Multi-Step Agent</div>
                             <div style="background:var(--brand-very-light); border:1px solid #BFDBFE; padding:8px 10px; border-radius:6px; margin-bottom:8px;">${stepsHtml}</div>

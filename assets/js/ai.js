@@ -63,26 +63,62 @@ const GenYAI = {
         );
     },
 
-    // 2. AI Tutor Conversational Engine (RAG-Driven)
+    // 2. AI Tutor Conversational Engine (RAG + Portfolio + Market Intelligence)
     generateTutorResponse(userInput) {
         const query = userInput.toLowerCase().trim();
         const ragMatches = this.searchKnowledgeBase(query);
         const livePrices = (typeof GenYSimulator !== 'undefined') ? GenYSimulator.getPrices() : {};
         const stats = GenYState.calculateTotalPortfolioValue(livePrices);
 
-        // Check if query is about a specific stock symbol
-        let matchedStock = null;
+        // Find all matching stocks mentioned in query
+        const matchedStocks = [];
         for (const [sym, stock] of Object.entries(livePrices)) {
             if (query.includes(sym.toLowerCase()) || query.includes(stock.name.toLowerCase())) {
-                matchedStock = stock;
-                break;
+                matchedStocks.push(stock);
             }
         }
 
-        if (matchedStock) {
-            return this.generateStockAnalystSummary(matchedStock.symbol);
+        // Case A: Side-by-side comparison of 2 stocks
+        if (matchedStocks.length >= 2) {
+            return this.generateStockComparison(matchedStocks[0], matchedStocks[1]);
         }
 
+        // Case B: Portfolio Audit / Holdings / Risk / "What should I buy?"
+        if (/portfolio|holding|balance|cash|pnl|profit|loss|audit|my risk|what should i buy|recommend|suggest/i.test(query) && matchedStocks.length === 0) {
+            return this.generatePortfolioAudit(stats, livePrices);
+        }
+
+        // Case C: Market Scanner (Top Gainers, Oversold, Undervalued)
+        if (/gainer|loser|oversold|undervalued|best stock|market today|top stock|momentum/i.test(query) && matchedStocks.length === 0) {
+            const all = Object.values(livePrices);
+            const topGainers = [...all].sort((a, b) => b.change - a.change).slice(0, 3);
+            const valuePicks = [...all].filter(s => s.pe && s.pe < 26).sort((a, b) => a.pe - b.pe).slice(0, 3);
+            return `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:var(--text-primary); font-size:13.5px;">📊 GenY AI Live Market Scanner</strong>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                    <div style="background:var(--bg-surface); padding:10px; border-radius:8px; border:1px solid var(--border-primary);">
+                        <div style="font-size:10px; font-weight:800; color:var(--color-profit); text-transform:uppercase; margin-bottom:6px;">Top Momentum Leaders</div>
+                        ${topGainers.map(s => `<div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><strong>${s.symbol}</strong><span style="color:${s.change >= 0 ? 'var(--color-profit)' : 'var(--color-loss)'}; font-weight:700;">${s.change >= 0 ? '+' : ''}${s.change.toFixed(2)}%</span></div>`).join('')}
+                    </div>
+                    <div style="background:var(--bg-surface); padding:10px; border-radius:8px; border:1px solid var(--border-primary);">
+                        <div style="font-size:10px; font-weight:800; color:var(--brand-primary); text-transform:uppercase; margin-bottom:6px;">Value Multiples (Low P/E)</div>
+                        ${valuePicks.map(s => `<div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><strong>${s.symbol}</strong><span style="font-family:var(--font-mono);">P/E ${s.pe}</span></div>`).join('')}
+                    </div>
+                </div>
+                <div style="background:var(--brand-very-light); border-left:3px solid var(--brand-primary); padding:9px 12px; border-radius:4px; font-size:11.5px; color:var(--text-secondary);">
+                    <strong>5% Risk Reminder:</strong> Your single-trade limit is <strong>₹${stats.fivePercentLimit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>. Click <a href="research.html" style="color:var(--brand-primary); font-weight:700;">Stock Screener</a> or <a href="simulator.html" style="color:var(--brand-primary); font-weight:700;">Paper Trading</a> to execute safely.
+                </div>
+            `;
+        }
+
+        // Case D: Single Stock Deep Dive
+        if (matchedStocks.length === 1) {
+            return this.generateStockAnalystSummary(matchedStocks[0].symbol);
+        }
+
+        // Case E: RAG Curriculum Concept Match
         if (ragMatches.length > 0) {
             const bestMatch = ragMatches[0];
             return `
@@ -96,33 +132,92 @@ const GenYAI = {
                     • <strong>Practical Application:</strong> In your paper portfolio, always ensure your trade value stays under <strong>₹${stats.fivePercentLimit.toLocaleString('en-IN', {maximumFractionDigits: 2})}</strong> to maintain safe capital allocation boundaries.
                 </div>
                 <div style="margin-top: 10px; padding: 8px 12px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;">
-                    <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary);"><i class="fa-solid fa-graduation-cap" style="color:var(--brand-soft); margin-right:6px;"></i>Recommended Curriculum Lesson:</span>
-                    <a href="learning.html?lesson=${bestMatch.lessonSlug}" class="btn-primary" style="font-size: 11px; padding: 4px 10px;">Open Lesson →</a>
+                    <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary);"><i class="fa-solid fa-graduation-cap" style="color:var(--brand-primary); margin-right:6px;"></i>Recommended Curriculum Lesson:</span>
+                    <a href="learning.html?lesson=${bestMatch.lessonSlug}" class="btn-primary" style="font-size: 11px; padding: 4px 10px; text-decoration:none;">Open Lesson →</a>
                 </div>
             `;
         }
 
-        // Generic intelligent fallback response
+        // Case F: Contextual Intelligent Assistant with 1-Click Prompts
         return `
             <div style="margin-bottom: 8px;">
-                <strong style="color: var(--text-primary); font-size: 13.5px;">🤖 GenY AI Educational Assistant</strong>
+                <strong style="color: var(--text-primary); font-size: 13.5px;">🤖 GenY AI Financial Copilot</strong>
             </div>
             <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
-                I can help you master fundamental analysis, technical chart patterns, and portfolio risk management! Try asking me:
+                Your portfolio stands at <strong>₹${stats.totalValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong> (5% Safe Trade Cap: <strong>₹${stats.fivePercentLimit.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>). Ask me to audit your holdings, compare any two stocks, or explain indicators:
             </p>
             <div style="display: flex; flex-direction: column; gap: 6px;">
-                <div style="padding: 6px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-soft); cursor: pointer;" onclick="document.getElementById('ai-chat-input').value='What is the 5% Risk Engine rule?';">
-                    • <em>"What is the 5% Risk Engine rule and how does it protect capital?"</em>
+                <div style="padding: 7px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-primary); font-weight:600; cursor: pointer;" onclick="GenYAIPage.triggerPrompt('Audit my portfolio risk and holdings')">
+                    • "Audit my portfolio risk and holdings"
                 </div>
-                <div style="padding: 6px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-soft); cursor: pointer;" onclick="document.getElementById('ai-chat-input').value='Explain RSI simply';">
-                    • <em>"Explain RSI indicator simply with overbought/oversold levels."</em>
+                <div style="padding: 7px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-primary); font-weight:600; cursor: pointer;" onclick="GenYAIPage.triggerPrompt('Compare TCS vs INFY')">
+                    • "Compare TCS vs INFY fundamentals and momentum"
                 </div>
-                <div style="padding: 6px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-soft); cursor: pointer;" onclick="document.getElementById('ai-chat-input').value='Analyze TCS stock fundamentals';">
-                    • <em>"Analyze TCS stock fundamentals, P/E ratio and growth metrics."</em>
+                <div style="padding: 7px 10px; background: var(--bg-surface); border: 1px solid var(--border-primary); border-radius: var(--radius-sm); font-size: 11.5px; color: var(--brand-primary); font-weight:600; cursor: pointer;" onclick="GenYAIPage.triggerPrompt('What are the top gainers and best value stocks today?')">
+                    • "What are the top gainers and best value stocks today?"
                 </div>
             </div>
-            <div style="margin-top: 12px; font-size: 10px; color: var(--text-muted);">
-                ⚠️ Educational simulation only. GenY does not provide financial or real-money brokerage advice.
+            <div style="margin-top: 10px; font-size: 10px; color: var(--text-muted);">
+                ⚠️ Educational simulation only. GenY enforces 5% capital preservation rules.
+            </div>
+        `;
+    },
+
+    generatePortfolioAudit(stats, livePrices) {
+        const holdings = GenYState.getHoldings();
+        const heldKeys = Object.keys(holdings).filter(k => holdings[k].quantity > 0);
+        const risk = (typeof GenYRiskEngine !== 'undefined') ? GenYRiskEngine.calculatePortfolioRiskMetrics() : { diversificationScore: 100, hhi: 0, advice: 'Portfolio balanced.' };
+        const pnlSign = stats.netPnL >= 0 ? '+' : '';
+        const pnlColor = stats.netPnL >= 0 ? 'var(--color-profit)' : 'var(--color-loss)';
+
+        return `
+            <div style="margin-bottom:8px;">
+                <strong style="color:var(--text-primary); font-size:13.5px;">🛡️ AI Portfolio &amp; Risk Health Audit</strong>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px;">
+                <div style="background:var(--bg-surface); padding:8px; border-radius:6px; border:1px solid var(--border-primary);">
+                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Total Equity</span>
+                    <div style="font-family:var(--font-mono); font-weight:800;">₹${stats.totalValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
+                </div>
+                <div style="background:var(--bg-surface); padding:8px; border-radius:6px; border:1px solid var(--border-primary);">
+                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Unrealized P&amp;L</span>
+                    <div style="font-family:var(--font-mono); font-weight:800; color:${pnlColor};">${pnlSign}₹${stats.netPnL.toFixed(0)}</div>
+                </div>
+                <div style="background:var(--bg-surface); padding:8px; border-radius:6px; border:1px solid var(--border-primary);">
+                    <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Div Score / HHI</span>
+                    <div style="font-family:var(--font-mono); font-weight:800; color:var(--brand-primary);">${risk.diversificationScore}/100 (${risk.hhi})</div>
+                </div>
+            </div>
+            <div style="background:var(--brand-very-light); border-left:3px solid var(--brand-primary); padding:10px 12px; border-radius:4px; font-size:11.5px; color:var(--text-secondary); margin-bottom:10px;">
+                <strong>AI Mentor Verdict:</strong> You hold <strong>${heldKeys.length} active position(s)</strong> with <strong>₹${stats.wallet.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</strong> liquid cash. ${risk.advice} Your next max trade under the 5% rule is <strong>₹${stats.fivePercentLimit.toFixed(2)}</strong>.
+            </div>
+            <div style="display:flex; gap:8px;">
+                <a href="portfolio.html" class="btn-secondary" style="font-size:11px; text-decoration:none;">Inspect Portfolio →</a>
+                <a href="simulator.html" class="btn-primary" style="font-size:11px; text-decoration:none;">Open Paper Trading</a>
+            </div>
+        `;
+    },
+
+    generateStockComparison(a, b) {
+        const currA = a.currency === 'USD' ? '$' : '₹';
+        const currB = b.currency === 'USD' ? '$' : '₹';
+        const winner = ((a.roe || 0) - (a.pe || 30) * 0.4) >= ((b.roe || 0) - (b.pe || 30) * 0.4) ? a : b;
+        return `
+            <div style="margin-bottom:8px;">
+                <strong style="color:var(--text-primary); font-size:13.5px;">⚖️ AI Head-to-Head Comparison: ${a.symbol} vs ${b.symbol}</strong>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                <div style="background:var(--bg-surface); padding:10px; border-radius:8px; border:1px solid var(--border-primary);">
+                    <div style="font-weight:800; color:var(--brand-primary);">${a.symbol} (${currA}${a.price.toFixed(2)})</div>
+                    <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">P/E: <strong>${a.pe || 'N/A'}</strong> · ROE: <strong>${a.roe}%</strong><br>RSI: <strong>${a.rsi}</strong> · 24h: <strong>${a.change >= 0 ? '+' : ''}${a.change.toFixed(2)}%</strong></div>
+                </div>
+                <div style="background:var(--bg-surface); padding:10px; border-radius:8px; border:1px solid var(--border-primary);">
+                    <div style="font-weight:800; color:var(--purple-primary);">${b.symbol} (${currB}${b.price.toFixed(2)})</div>
+                    <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">P/E: <strong>${b.pe || 'N/A'}</strong> · ROE: <strong>${b.roe}%</strong><br>RSI: <strong>${b.rsi}</strong> · 24h: <strong>${b.change >= 0 ? '+' : ''}${b.change.toFixed(2)}%</strong></div>
+                </div>
+            </div>
+            <div style="background:var(--brand-very-light); border-left:3px solid var(--brand-primary); padding:9px 12px; border-radius:4px; font-size:11.5px; color:var(--text-secondary);">
+                <strong>💡 AI Quality Edge:</strong> <strong>${winner.symbol}</strong> currently scores stronger on return efficiency vs valuation multiple (ROE ${winner.roe}% at P/E ${winner.pe || 'N/A'}).
             </div>
         `;
     },

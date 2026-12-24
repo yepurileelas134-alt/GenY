@@ -979,11 +979,31 @@ app.get('/api/v1/ai/stream', verifyToken, (req, res) => {
         return res.end();
     }
 
-    const tokens = [
-        "🤖 [AI-Stream] ", "Analyzing ", "market ", "orderbook ", "and ", "5% ", "Risk ", "Engine ", "parameters... ",
-        "Your ", "portfolio ", "capital ", "is ", "optimally ", "balanced."
-    ];
+    const promptLower = prompt.toLowerCase();
+    const analytics = db.getPortfolioAnalytics(req.user.userId, STOCK_CATALOG);
+    const ragResults = ragEngine.search(prompt, 1);
+    const matchedSym = Object.keys(STOCK_CATALOG).find(sym =>
+        promptLower.includes(sym.toLowerCase()) || promptLower.includes(STOCK_CATALOG[sym].name.toLowerCase())
+    );
 
+    let fullText = '';
+    if (matchedSym) {
+        const s = STOCK_CATALOG[matchedSym];
+        const maxShares = Math.max(0, Math.floor(analytics.fivePercentLimitCap / (s.price || 1)));
+        const curr = s.currency === 'USD' ? '$' : '₹';
+        fullText = `Live Telemetry for ${s.symbol} (${s.name}): Trading at ${curr}${s.price.toFixed(2)} (${s.changePercent >= 0 ? '+' : ''}${s.changePercent}%). `
+            + `Sector: ${s.sector} | P/E: ${s.pe || 'N/A'}. `
+            + `Under your 5% Risk Engine cap (₹${analytics.fivePercentLimitCap.toFixed(2)}), safe position limit is ${maxShares} share(s). `;
+    } else {
+        fullText = `Portfolio Audit for ${req.user.name}: Total Value ₹${analytics.totalPortfolioValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })} `
+            + `across ${analytics.totalHoldingsCount} active holding(s). Diversification Score: ${analytics.diversificationScore}/100. `
+            + `Max 5% Single-Trade Cap: ₹${analytics.fivePercentLimitCap.toFixed(2)}. `;
+    }
+    if (ragResults.length > 0) {
+        fullText += `RAG Grounding — ${ragResults[0].title}: ${ragResults[0].content}`;
+    }
+
+    const tokens = fullText.split(/(\s+)/).filter(Boolean);
     let index = 0;
     const interval = setInterval(() => {
         if (index < tokens.length) {
@@ -994,7 +1014,7 @@ app.get('/api/v1/ai/stream', verifyToken, (req, res) => {
             clearInterval(interval);
             res.end();
         }
-    }, 150);
+    }, 35);
 });
 
 // AI Structured Outputs

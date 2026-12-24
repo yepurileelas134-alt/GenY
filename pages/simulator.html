@@ -241,6 +241,11 @@
                                 </div>
                             </div>
 
+                            <!-- Live AI Copilot Signal Strip -->
+                            <div id="sim-ai-copilot-strip" style="margin-top:10px; padding:9px 12px; border-radius:var(--radius-btn); background:var(--brand-very-light); border:1px solid #BFDBFE; border-left:3.5px solid var(--brand-primary); font-size:11.5px; color:var(--text-secondary); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span><i class="fa-solid fa-robot" style="color:var(--brand-primary); margin-right:6px;"></i><strong style="color:var(--text-primary);">AI Signal:</strong> Computing live setup...</span>
+                            </div>
+
                             <!-- Live Level 2 Market Depth (Bid / Ask Order Book) -->
                             <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-primary);">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -529,7 +534,27 @@
                 if (document.getElementById('order-type').value === 'MARKET' || !priceInput.value) {
                     priceInput.value = stock.price.toFixed(2);
                 }
+                this.renderAICopilotHint(stock);
                 this.renderOrderBook(stock);
+            },
+
+            renderAICopilotHint(stock) {
+                const strip = document.getElementById('sim-ai-copilot-strip');
+                if (!strip || !stock) return;
+                const curr = stock.currency === 'USD' ? '$' : '₹';
+                const stats = GenYState.calculateTotalPortfolioValue(GenYSimulator.getPrices());
+                const safeShares = Math.max(0, Math.floor(stats.fivePercentLimit / (stock.price || 1)));
+                const signal = (stock.change >= 0 && (stock.pe || 30) < 45) ? 'BULLISH BUY' : 'NEUTRAL HOLD';
+                const sigCol = signal.includes('BUY') ? 'var(--color-profit)' : 'var(--brand-primary)';
+                const rsiZone = stock.rsi > 70 ? 'Overbought' : (stock.rsi < 30 ? 'Oversold' : 'Balanced');
+
+                strip.innerHTML = `
+                    <span>
+                        <i class="fa-solid fa-robot" style="color:var(--brand-primary); margin-right:6px;"></i>
+                        <strong style="color:${sigCol};">${signal}</strong> · RSI ${stock.rsi} (${rsiZone}) · Support ${curr}${stock.support} / Res ${curr}${stock.resistance}
+                    </span>
+                    <a href="ai-assistant.html?mode=analyst&symbol=${stock.symbol}" style="color:var(--brand-primary); font-weight:700; text-decoration:none; white-space:nowrap;">Full AI Report (${safeShares} sh safe) →</a>
+                `;
             },
 
             renderOrderBook(stock) {

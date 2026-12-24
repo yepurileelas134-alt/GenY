@@ -122,10 +122,11 @@ class AIAgentService {
         let stockData = null;
         let riskData = null;
 
-        // Detect stock mentioned
-        const detectedSymbol = Object.keys(context.stockCatalog).find(sym => 
+        // Detect all stocks mentioned
+        const matchedSymbols = Object.keys(context.stockCatalog).filter(sym =>
             promptLower.includes(sym.toLowerCase()) || promptLower.includes(context.stockCatalog[sym].name.toLowerCase())
         );
+        const detectedSymbol = matchedSymbols[0] || null;
 
         if (detectedSymbol) {
             agentSteps.push({
@@ -139,21 +140,37 @@ class AIAgentService {
         }
 
         // Always check portfolio risk state for institutional grounding
+        agentSteps.push({
+            step: detectedSymbol ? 4 : 3,
+            phase: 'TOOL_CALL',
+            tool: 'calculate_portfolio_risk',
+            args: { userId }
+        });
         riskData = await TOOL_REGISTRY.calculate_portfolio_risk.execute({ userId }, context);
         toolsExecuted.push({ tool: 'calculate_portfolio_risk', result: riskData });
 
         // Step 4: Multi-factor Synthesis & Structured Decisioning
         let recommendation = 'HOLD';
+        let finalRecommendation = '';
         if (stockData && !stockData.error) {
             const isBullish = stockData.change >= 0;
             const isPeOk = (stockData.pe || 30) < 45;
             recommendation = (isBullish && isPeOk) ? 'BUY' : 'HOLD';
+            const maxShares = Math.max(0, Math.floor(riskData.fivePercentLimitCap / (stockData.price || 1)));
+            finalRecommendation = `${stockData.symbol} (${stockData.name}) trades at ${stockData.price.toFixed(2)} (${stockData.change >= 0 ? '+' : ''}${stockData.change.toFixed(2)}%) with P/E ${stockData.pe || 'N/A'}. `
+                + `Signal: ${recommendation}. Under your 5% Risk Engine cap (₹${riskData.fivePercentLimitCap.toFixed(2)}), you can safely buy up to ${maxShares} share(s).`;
+        } else {
+            const topGainer = Object.values(context.stockCatalog).sort((a, b) => (b.changePercent || b.change || 0) - (a.changePercent || a.change || 0))[0];
+            finalRecommendation = `Portfolio Value: ₹${riskData.totalPortfolioValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })} | `
+                + `Diversification: ${riskData.diversificationScore}/100 | 5% Max Trade Cap: ₹${riskData.fivePercentLimitCap.toFixed(2)}. `
+                + (topGainer ? `Top market momentum leader right now is ${topGainer.symbol} (${topGainer.sector}).` : '');
         }
 
         const finalAnalysis = {
             query: userPrompt,
             agentConfidence: 0.94,
             decision: recommendation,
+            finalRecommendation,
             stockAnalysis: stockData,
             riskSummary: {
                 portfolioValue: riskData.totalPortfolioValue,
