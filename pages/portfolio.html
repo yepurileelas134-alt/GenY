@@ -52,7 +52,10 @@
                         </button>
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button class="btn-secondary" onclick="GenYPortfolioPage.exportPortfolioCSV()" title="Download Holdings & Journal Report">
+                            <i class="fa-solid fa-file-csv"></i> Export Statement
+                        </button>
                         <a href="simulator.html" class="btn-primary" style="text-decoration:none;">
                             <i class="fa-solid fa-plus"></i> New Paper Trade
                         </a>
@@ -158,6 +161,19 @@
                                 <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-primary); font-size:11px; color:var(--text-muted);">
                                     💡 <em>Pro Tip:</em> Keep single sector exposure under 30% to maximize Sharpe ratio resilience.
                                 </div>
+                            </div>
+
+                            <div class="card-box" style="margin-top:14px;">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-ranking-star" style="color:var(--brand-primary); font-size:16px;"></i>
+                                        <div>
+                                            <h3>Performance Highlights</h3>
+                                            <p>Top gainer &amp; laggard in your book</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="port-highlights-box" style="display:flex; flex-direction:column; gap:8px; font-size:11.5px;"></div>
                             </div>
                         </div>
                     </div>
@@ -480,6 +496,68 @@
                     `;
                 });
                 tbody.innerHTML = html;
+                this.renderPerformanceHighlights(holdingKeys, holdings, livePrices);
+            },
+
+            renderPerformanceHighlights(holdingKeys, holdings, livePrices) {
+                const box = document.getElementById('port-highlights-box');
+                if (!box) return;
+                if (holdingKeys.length === 0) {
+                    box.innerHTML = `<div style="color:var(--text-muted); font-size:11px;">Execute trades to unlock Best/Worst performer tracking.</div>`;
+                    return;
+                }
+                const evaluated = holdingKeys.map(sym => {
+                    const h = holdings[sym];
+                    const p = livePrices[sym]?.price || h.avgBuyPrice;
+                    const pnl = (p - h.avgBuyPrice) * h.quantity;
+                    const pct = h.avgBuyPrice > 0 ? ((p - h.avgBuyPrice) / h.avgBuyPrice) * 100 : 0;
+                    return { sym, pnl, pct };
+                }).sort((a, b) => b.pct - a.pct);
+
+                const best = evaluated[0];
+                const worst = evaluated[evaluated.length - 1];
+                const txs = GenYState.getTransactions();
+
+                box.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; padding:8px 10px; background:var(--color-profit-bg); border-radius:6px; border:1px solid rgba(22,163,74,0.2);">
+                        <span style="color:var(--color-profit); font-weight:700;"><i class="fa-solid fa-trophy"></i> Top Performer: ${best.sym}</span>
+                        <strong style="font-family:var(--font-mono); color:var(--color-profit);">${best.pct >= 0 ? '+' : ''}${best.pct.toFixed(2)}%</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:8px 10px; background:var(--bg-surface); border-radius:6px; border:1px solid var(--border-primary);">
+                        <span style="color:var(--text-secondary); font-weight:700;"><i class="fa-solid fa-arrow-trend-down" style="color:var(--color-loss);"></i> Watch Position: ${worst.sym}</span>
+                        <strong style="font-family:var(--font-mono); color:${worst.pct >= 0 ? 'var(--color-profit)' : 'var(--color-loss)'};">${worst.pct >= 0 ? '+' : ''}${worst.pct.toFixed(2)}%</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:6px 10px; font-size:11px; color:var(--text-muted);">
+                        <span>Total Executions Logged:</span>
+                        <strong style="color:var(--text-primary); font-family:var(--font-mono);">${txs.length} Orders</strong>
+                    </div>
+                `;
+            },
+
+            exportPortfolioCSV() {
+                const holdings = GenYState.getHoldings();
+                const livePrices = GenYSimulator.getPrices();
+                const txs = GenYState.getTransactions();
+                let csv = "SECTION,SYMBOL,TYPE_OR_SECTOR,QUANTITY,AVG_OR_EXEC_PRICE,CURRENT_PRICE,TOTAL_OR_PNL,TIMESTAMP_OR_NOTES\n";
+
+                Object.entries(holdings).forEach(([sym, h]) => {
+                    if (!h || h.quantity <= 0) return;
+                    const s = livePrices[sym] || { price: h.avgBuyPrice, sector: 'Equities' };
+                    const pnl = ((s.price - h.avgBuyPrice) * h.quantity).toFixed(2);
+                    csv += `"HOLDING","${sym}","${s.sector}",${h.quantity},${h.avgBuyPrice.toFixed(2)},${s.price.toFixed(2)},${pnl},"Active Mark-to-Market"\n`;
+                });
+
+                txs.forEach(t => {
+                    csv += `"TRADE","${t.symbol}","${t.type}",${t.quantity},${t.price.toFixed(2)},${t.price.toFixed(2)},${(t.total || t.quantity * t.price).toFixed(2)},"${(t.thesis || '').replace(/"/g, "'")}"\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `GenY_Portfolio_Statement_${new Date().toISOString().slice(0,10)}.csv`;
+                a.click();
+                GenYNav.showToast("✔ Exported Portfolio & Trade Journal CSV!", "success");
             },
 
             renderSectorBreakdown() {
@@ -527,6 +605,68 @@
                     `;
                 });
                 tbody.innerHTML = html;
+                this.renderPerformanceHighlights(holdingKeys, holdings, livePrices);
+            },
+
+            renderPerformanceHighlights(holdingKeys, holdings, livePrices) {
+                const box = document.getElementById('port-highlights-box');
+                if (!box) return;
+                if (holdingKeys.length === 0) {
+                    box.innerHTML = `<div style="color:var(--text-muted); font-size:11px;">Execute trades to unlock Best/Worst performer tracking.</div>`;
+                    return;
+                }
+                const evaluated = holdingKeys.map(sym => {
+                    const h = holdings[sym];
+                    const p = livePrices[sym]?.price || h.avgBuyPrice;
+                    const pnl = (p - h.avgBuyPrice) * h.quantity;
+                    const pct = h.avgBuyPrice > 0 ? ((p - h.avgBuyPrice) / h.avgBuyPrice) * 100 : 0;
+                    return { sym, pnl, pct };
+                }).sort((a, b) => b.pct - a.pct);
+
+                const best = evaluated[0];
+                const worst = evaluated[evaluated.length - 1];
+                const txs = GenYState.getTransactions();
+
+                box.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; padding:8px 10px; background:var(--color-profit-bg); border-radius:6px; border:1px solid rgba(22,163,74,0.2);">
+                        <span style="color:var(--color-profit); font-weight:700;"><i class="fa-solid fa-trophy"></i> Top Performer: ${best.sym}</span>
+                        <strong style="font-family:var(--font-mono); color:var(--color-profit);">${best.pct >= 0 ? '+' : ''}${best.pct.toFixed(2)}%</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:8px 10px; background:var(--bg-surface); border-radius:6px; border:1px solid var(--border-primary);">
+                        <span style="color:var(--text-secondary); font-weight:700;"><i class="fa-solid fa-arrow-trend-down" style="color:var(--color-loss);"></i> Watch Position: ${worst.sym}</span>
+                        <strong style="font-family:var(--font-mono); color:${worst.pct >= 0 ? 'var(--color-profit)' : 'var(--color-loss)'};">${worst.pct >= 0 ? '+' : ''}${worst.pct.toFixed(2)}%</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:6px 10px; font-size:11px; color:var(--text-muted);">
+                        <span>Total Executions Logged:</span>
+                        <strong style="color:var(--text-primary); font-family:var(--font-mono);">${txs.length} Orders</strong>
+                    </div>
+                `;
+            },
+
+            exportPortfolioCSV() {
+                const holdings = GenYState.getHoldings();
+                const livePrices = GenYSimulator.getPrices();
+                const txs = GenYState.getTransactions();
+                let csv = "SECTION,SYMBOL,TYPE_OR_SECTOR,QUANTITY,AVG_OR_EXEC_PRICE,CURRENT_PRICE,TOTAL_OR_PNL,TIMESTAMP_OR_NOTES\n";
+
+                Object.entries(holdings).forEach(([sym, h]) => {
+                    if (!h || h.quantity <= 0) return;
+                    const s = livePrices[sym] || { price: h.avgBuyPrice, sector: 'Equities' };
+                    const pnl = ((s.price - h.avgBuyPrice) * h.quantity).toFixed(2);
+                    csv += `"HOLDING","${sym}","${s.sector}",${h.quantity},${h.avgBuyPrice.toFixed(2)},${s.price.toFixed(2)},${pnl},"Active Mark-to-Market"\n`;
+                });
+
+                txs.forEach(t => {
+                    csv += `"TRADE","${t.symbol}","${t.type}",${t.quantity},${t.price.toFixed(2)},${t.price.toFixed(2)},${(t.total || t.quantity * t.price).toFixed(2)},"${(t.thesis || '').replace(/"/g, "'")}"\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `GenY_Portfolio_Statement_${new Date().toISOString().slice(0,10)}.csv`;
+                a.click();
+                GenYNav.showToast("✔ Exported Portfolio & Trade Journal CSV!", "success");
             },
 
             inspectTrade(txId) {

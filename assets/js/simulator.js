@@ -643,7 +643,8 @@ const GenYSimulator = {
     startSimulation() {
         setInterval(() => {
             const currentPrices = this.getPrices();
-            const alerts = JSON.parse(localStorage.getItem('geny_alerts') || '[]');
+            const hasState = (typeof GenYState !== 'undefined');
+            const alerts = hasState ? GenYState.getAlerts() : JSON.parse(localStorage.getItem('geny_alerts') || '[]');
             let alertsChanged = false;
             const updatedSymbols = [];
 
@@ -667,21 +668,27 @@ const GenYSimulator = {
 
                 // Check Price Alerts
                 alerts.forEach(alert => {
-                    if (alert.active && alert.symbol === symbol) {
+                    const isActive = alert.active !== false;
+                    const cond = String(alert.condition || alert.type || 'above').toLowerCase();
+                    if (isActive && alert.symbol === symbol) {
                         let triggered = false;
                         let text = '';
-                        if (alert.type === 'above' && newPrice >= alert.targetPrice) {
+                        const curr = stock.currency === 'USD' ? '$' : '₹';
+                        if (cond === 'above' && newPrice >= alert.targetPrice) {
                             triggered = true;
-                            text = `🎯 Price Alert: ${symbol} rose above target ₹${alert.targetPrice.toFixed(2)} (Current: ₹${newPrice.toFixed(2)})`;
-                        } else if (alert.type === 'below' && newPrice <= alert.targetPrice) {
+                            text = `🎯 Price Alert: ${symbol} rose above target ${curr}${alert.targetPrice.toFixed(2)} (Current: ${curr}${newPrice.toFixed(2)})`;
+                        } else if (cond === 'below' && newPrice <= alert.targetPrice) {
                             triggered = true;
-                            text = `🎯 Price Alert: ${symbol} dropped below target ₹${alert.targetPrice.toFixed(2)} (Current: ₹${newPrice.toFixed(2)})`;
+                            text = `🎯 Price Alert: ${symbol} dropped below target ${curr}${alert.targetPrice.toFixed(2)} (Current: ${curr}${newPrice.toFixed(2)})`;
                         }
 
                         if (triggered) {
                             alert.active = false;
                             alertsChanged = true;
                             this.addNotification(text, 'alert', 'PRICE_ALERT', symbol);
+                            if (typeof GenYNav !== 'undefined') {
+                                GenYNav.showToast(text, 'info');
+                            }
                         }
                     }
                 });
@@ -690,6 +697,9 @@ const GenYSimulator = {
             localStorage.setItem('geny_live_prices', JSON.stringify(currentPrices));
             if (alertsChanged) {
                 localStorage.setItem('geny_alerts', JSON.stringify(alerts));
+                if (hasState) {
+                    GenYState._saveState(`alerts_${GenYState.getUserId()}`, alerts);
+                }
                 window.dispatchEvent(new CustomEvent('geny_alerts_updated'));
             }
 

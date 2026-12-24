@@ -52,6 +52,7 @@
                         <button class="page-tab-btn active" id="tab-btn-screener" onclick="GenYResearchPage.switchTab('screener')"><i class="fa-solid fa-filter"></i> Stock Screener</button>
                         <button class="page-tab-btn" id="tab-btn-news" onclick="GenYResearchPage.switchTab('news')"><i class="fa-solid fa-newspaper"></i> News & AI Impact</button>
                         <button class="page-tab-btn" id="tab-btn-calendar" onclick="GenYResearchPage.switchTab('calendar')"><i class="fa-solid fa-calendar-days"></i> Economic Calendar</button>
+                        <button class="page-tab-btn" id="tab-btn-sip" onclick="GenYResearchPage.switchTab('sip')"><i class="fa-solid fa-calculator"></i> SIP &amp; Wealth Planner</button>
                     </div>
                 </div>
 
@@ -255,6 +256,117 @@
                     </div>
                 </div>
 
+                <!-- ==========================================================
+                     TAB 4: SIP & COMPOUNDING WEALTH PLANNER
+                     ========================================================== -->
+                <div id="view-research-sip" style="display:none;">
+                    <div class="dash-grid-layout">
+                        <div class="col-5">
+                            <div class="card-box">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-calculator" style="color:var(--brand-primary); font-size:16px;"></i>
+                                        <div>
+                                            <h3>SIP &amp; Lumpsum Calculator</h3>
+                                            <p>Simulate long-term equity compounding &amp; wealth goals</p>
+                                        </div>
+                                    </div>
+                                    <span class="card-tag tag-live">Compounding</span>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px; background:var(--bg-surface); padding:3px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
+                                    <button type="button" class="btn-primary" id="sip-mode-monthly" style="justify-content:center; padding:6px 0;" onclick="GenYResearchPage.setSipMode('sip')">Monthly SIP</button>
+                                    <button type="button" class="btn-neutral" id="sip-mode-lumpsum" style="justify-content:center; padding:6px 0; border:none; background:transparent;" onclick="GenYResearchPage.setSipMode('lumpsum')">Lumpsum</button>
+                                </div>
+
+                                <div style="margin-bottom:12px;">
+                                    <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+                                        <span id="sip-amount-label" style="color:var(--text-muted); text-transform:uppercase;">Monthly Investment (₹)</span>
+                                        <span id="sip-amount-display" style="color:var(--brand-primary); font-family:var(--font-mono);">₹10,000</span>
+                                    </div>
+                                    <input type="number" id="sip-amount" class="form-input-dense" value="10000" min="500" step="500" oninput="GenYResearchPage.calculateSIP()">
+                                </div>
+
+                                <div style="margin-bottom:12px;">
+                                    <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+                                        <span style="color:var(--text-muted); text-transform:uppercase;">Expected Annual Return (CAGR %)</span>
+                                        <span id="sip-rate-display" style="color:var(--color-profit); font-family:var(--font-mono);">12%</span>
+                                    </div>
+                                    <input type="range" id="sip-rate" min="4" max="25" step="0.5" value="12" style="width:100%; accent-color:var(--brand-primary);" oninput="GenYResearchPage.calculateSIP()">
+                                </div>
+
+                                <div style="margin-bottom:14px;">
+                                    <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+                                        <span style="color:var(--text-muted); text-transform:uppercase;">Investment Horizon (Years)</span>
+                                        <span id="sip-years-display" style="color:var(--purple-primary); font-family:var(--font-mono);">10 Years</span>
+                                    </div>
+                                    <input type="range" id="sip-years" min="1" max="30" step="1" value="10" style="width:100%; accent-color:var(--brand-primary);" oninput="GenYResearchPage.calculateSIP()">
+                                </div>
+
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <button type="button" class="btn-neutral" style="font-size:10.5px; padding:4px 9px;" onclick="GenYResearchPage.setSipPreset(5000, 12, 10)">₹5K · 10Y</button>
+                                    <button type="button" class="btn-neutral" style="font-size:10.5px; padding:4px 9px;" onclick="GenYResearchPage.setSipPreset(15000, 14, 15)">₹15K · 15Y</button>
+                                    <button type="button" class="btn-neutral" style="font-size:10.5px; padding:4px 9px;" onclick="GenYResearchPage.setSipPreset(25000, 15, 20)">₹25K · 20Y (1 Cr+)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-7">
+                            <div class="card-box">
+                                <div class="card-head">
+                                    <div class="card-title-wrap">
+                                        <i class="fa-solid fa-chart-area" style="color:var(--color-profit); font-size:16px;"></i>
+                                        <div>
+                                            <h3>Projected Wealth Breakdown</h3>
+                                            <p>Total Invested Principal vs Compounding Gains</p>
+                                        </div>
+                                    </div>
+                                    <span class="card-tag tag-ai" id="sip-multiplier-badge">1.94x Wealth</span>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:14px;">
+                                    <div style="background:var(--bg-surface); padding:10px 12px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
+                                        <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Total Invested</span>
+                                        <div style="font-size:15px; font-weight:800; font-family:var(--font-mono); color:var(--text-primary); margin-top:2px;" id="sip-res-invested">₹12,00,000</div>
+                                    </div>
+                                    <div style="background:var(--color-profit-bg); padding:10px 12px; border-radius:var(--radius-btn); border:1px solid rgba(22,163,74,0.25);">
+                                        <span style="font-size:9.5px; color:var(--color-profit); text-transform:uppercase; font-weight:700;">Est. Wealth Gain</span>
+                                        <div style="font-size:15px; font-weight:800; font-family:var(--font-mono); color:var(--color-profit); margin-top:2px;" id="sip-res-gain">₹11,23,391</div>
+                                    </div>
+                                    <div style="background:var(--brand-very-light); padding:10px 12px; border-radius:var(--radius-btn); border:1px solid #BFDBFE;">
+                                        <span style="font-size:9.5px; color:var(--brand-primary); text-transform:uppercase; font-weight:700;">Final Corpus</span>
+                                        <div style="font-size:15px; font-weight:800; font-family:var(--font-mono); color:var(--brand-dark); margin-top:2px;" id="sip-res-total">₹23,23,391</div>
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom:14px;">
+                                    <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:700; margin-bottom:4px;">
+                                        <span style="color:var(--brand-primary);" id="sip-bar-principal-pct">Principal: 52%</span>
+                                        <span style="color:var(--color-profit);" id="sip-bar-gain-pct">Returns: 48%</span>
+                                    </div>
+                                    <div style="width:100%; height:10px; background:var(--color-profit); border-radius:9999px; overflow:hidden; display:flex;">
+                                        <div id="sip-bar-principal" style="height:100%; width:52%; background:var(--brand-primary); transition:width 0.3s ease;"></div>
+                                    </div>
+                                </div>
+
+                                <div class="table-wrapper" style="max-height:190px;">
+                                    <table class="table-dense">
+                                        <thead>
+                                            <tr>
+                                                <th>Milestone</th>
+                                                <th style="text-align:right;">Invested</th>
+                                                <th style="text-align:right;">Compounded Value</th>
+                                                <th style="text-align:right;">Net Gain</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sip-milestones-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </main>
     </div>
@@ -269,6 +381,7 @@
     <script>
         const GenYResearchPage = {
             currentTab: 'screener',
+            sipMode: 'sip',
             filteredStocks: [],
 
             init() {
@@ -277,12 +390,14 @@
 
                 if (queryTab === 'news') this.switchTab('news');
                 else if (queryTab === 'calendar' || queryTab === 'economic-calendar') this.switchTab('calendar');
+                else if (queryTab === 'sip' || queryTab === 'calculator') this.switchTab('sip');
                 else this.switchTab('screener');
 
                 this.populateSectors();
                 this.applyFilters();
                 this.renderNewsFeed();
                 this.renderCalendar();
+                this.calculateSIP();
 
                 window.addEventListener('geny_prices_updated', () => {
                     if (this.currentTab === 'screener') this.applyFilters();
@@ -302,12 +417,99 @@
                 document.getElementById('view-research-screener').style.display = tab === 'screener' ? 'block' : 'none';
                 document.getElementById('view-research-news').style.display = tab === 'news' ? 'block' : 'none';
                 document.getElementById('view-research-calendar').style.display = tab === 'calendar' ? 'block' : 'none';
+                document.getElementById('view-research-sip').style.display = tab === 'sip' ? 'block' : 'none';
 
                 document.getElementById('tab-btn-screener').classList.toggle('active', tab === 'screener');
                 document.getElementById('tab-btn-news').classList.toggle('active', tab === 'news');
                 document.getElementById('tab-btn-calendar').classList.toggle('active', tab === 'calendar');
+                document.getElementById('tab-btn-sip').classList.toggle('active', tab === 'sip');
 
                 if (tab === 'calendar') this.renderCalendar();
+                if (tab === 'sip') this.calculateSIP();
+            },
+
+            setSipMode(mode) {
+                this.sipMode = mode;
+                const mBtn = document.getElementById('sip-mode-monthly');
+                const lBtn = document.getElementById('sip-mode-lumpsum');
+                const lbl = document.getElementById('sip-amount-label');
+                if (mode === 'sip') {
+                    mBtn.className = 'btn-primary';
+                    mBtn.style.background = 'var(--brand-primary)';
+                    mBtn.style.color = '#fff';
+                    lBtn.className = 'btn-neutral';
+                    lBtn.style.background = 'transparent';
+                    lBtn.style.color = 'var(--text-secondary)';
+                    lbl.textContent = 'Monthly Investment (₹)';
+                } else {
+                    lBtn.className = 'btn-primary';
+                    lBtn.style.background = 'var(--brand-primary)';
+                    lBtn.style.color = '#fff';
+                    mBtn.className = 'btn-neutral';
+                    mBtn.style.background = 'transparent';
+                    mBtn.style.color = 'var(--text-secondary)';
+                    lbl.textContent = 'One-Time Lumpsum (₹)';
+                }
+                this.calculateSIP();
+            },
+
+            setSipPreset(amt, rate, years) {
+                document.getElementById('sip-amount').value = amt;
+                document.getElementById('sip-rate').value = rate;
+                document.getElementById('sip-years').value = years;
+                this.calculateSIP();
+            },
+
+            calculateSIP() {
+                const amount = Math.max(0, parseFloat(document.getElementById('sip-amount')?.value) || 0);
+                const annualRate = parseFloat(document.getElementById('sip-rate')?.value) || 12;
+                const years = parseInt(document.getElementById('sip-years')?.value, 10) || 10;
+
+                document.getElementById('sip-amount-display').textContent = `₹${amount.toLocaleString('en-IN')}`;
+                document.getElementById('sip-rate-display').textContent = `${annualRate}%`;
+                document.getElementById('sip-years-display').textContent = `${years} Years`;
+
+                const computeAtYear = (y) => {
+                    const r = annualRate / 100;
+                    if (this.sipMode === 'sip') {
+                        const i = r / 12;
+                        const n = y * 12;
+                        const invested = amount * n;
+                        const total = i > 0 ? amount * ((Math.pow(1 + i, n) - 1) / i) * (1 + i) : invested;
+                        return { invested, total, gain: total - invested };
+                    } else {
+                        const invested = amount;
+                        const total = invested * Math.pow(1 + r, y);
+                        return { invested, total, gain: total - invested };
+                    }
+                };
+
+                const finalRes = computeAtYear(years);
+                const mult = finalRes.invested > 0 ? (finalRes.total / finalRes.invested).toFixed(2) : '1.00';
+                const pPct = finalRes.total > 0 ? Math.round((finalRes.invested / finalRes.total) * 100) : 100;
+                const gPct = 100 - pPct;
+
+                document.getElementById('sip-res-invested').textContent = `₹${Math.round(finalRes.invested).toLocaleString('en-IN')}`;
+                document.getElementById('sip-res-gain').textContent = `+₹${Math.round(finalRes.gain).toLocaleString('en-IN')}`;
+                document.getElementById('sip-res-total').textContent = `₹${Math.round(finalRes.total).toLocaleString('en-IN')}`;
+                document.getElementById('sip-multiplier-badge').textContent = `${mult}x Wealth`;
+                document.getElementById('sip-bar-principal-pct').textContent = `Principal: ${pPct}%`;
+                document.getElementById('sip-bar-gain-pct').textContent = `Returns: ${gPct}%`;
+                document.getElementById('sip-bar-principal').style.width = `${pPct}%`;
+
+                const tbody = document.getElementById('sip-milestones-tbody');
+                if (tbody) {
+                    const checkpoints = Array.from(new Set([1, 3, 5, 10, 15, 20, 25, 30].filter(y => y <= years).concat([years]))).sort((a, b) => a - b);
+                    tbody.innerHTML = checkpoints.map(y => {
+                        const m = computeAtYear(y);
+                        return `<tr>
+                            <td><strong>Year ${y}</strong></td>
+                            <td style="text-align:right; font-family:var(--font-mono);">₹${Math.round(m.invested).toLocaleString('en-IN')}</td>
+                            <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--brand-primary);">₹${Math.round(m.total).toLocaleString('en-IN')}</td>
+                            <td style="text-align:right; font-family:var(--font-mono); font-weight:700; color:var(--color-profit);">+₹${Math.round(m.gain).toLocaleString('en-IN')}</td>
+                        </tr>`;
+                    }).join('');
+                }
             },
 
             renderCalendar() {

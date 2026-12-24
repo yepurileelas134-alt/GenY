@@ -157,6 +157,50 @@
                                 </button>
                             </form>
                         </div>
+
+                        <!-- Risk-Reward & Stop-Loss / Target Planner -->
+                        <div class="card-box" style="margin-top:14px;">
+                            <div class="card-head">
+                                <div class="card-title-wrap">
+                                    <i class="fa-solid fa-calculator" style="color:var(--purple-primary); font-size:15px;"></i>
+                                    <div>
+                                        <h3>Risk-Reward &amp; Target Planner</h3>
+                                        <p>Plan Stop-Loss, Target &amp; 1:2+ R:R before ordering</p>
+                                    </div>
+                                </div>
+                                <span class="card-tag tag-ai" id="rr-ratio-badge">R:R 1 : 2.5</span>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                                <div>
+                                    <label style="font-size:10px; font-weight:700; color:var(--color-loss); text-transform:uppercase; display:block; margin-bottom:3px;">Stop-Loss Price</label>
+                                    <input type="number" id="rr-sl-price" class="form-input-dense" step="0.05" oninput="GenYSimulatorDesk.calculateRiskReward()">
+                                </div>
+                                <div>
+                                    <label style="font-size:10px; font-weight:700; color:var(--color-profit); text-transform:uppercase; display:block; margin-bottom:3px;">Target Price</label>
+                                    <input type="number" id="rr-target-price" class="form-input-dense" step="0.05" oninput="GenYSimulatorDesk.calculateRiskReward()">
+                                </div>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; background:var(--bg-surface); padding:9px 10px; border-radius:var(--radius-btn); border:1px solid var(--border-primary); margin-bottom:10px; text-align:center;">
+                                <div>
+                                    <span style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Max Risk</span>
+                                    <div style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:var(--color-loss);" id="rr-max-loss">₹0.00</div>
+                                </div>
+                                <div>
+                                    <span style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Est. Gain</span>
+                                    <div style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:var(--color-profit);" id="rr-est-gain">₹0.00</div>
+                                </div>
+                                <div>
+                                    <span style="font-size:9px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Safe 5% Qty</span>
+                                    <div style="font-family:var(--font-mono); font-size:12px; font-weight:800; color:var(--brand-primary);" id="rr-safe-qty">1</div>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn-secondary" style="width:100%; justify-content:center; font-size:11.5px;" onclick="GenYSimulatorDesk.applyRiskRewardToTicket()">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Apply Safe Qty &amp; Thesis to Ticket
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Right Column (7 Cols): Active Positions + Pending Orders + Trade History -->
@@ -194,6 +238,20 @@
                                 <div style="background:var(--bg-surface); padding:8px 10px; border-radius:var(--radius-btn); border:1px solid var(--border-primary);">
                                     <span style="font-size:9.5px; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Sector</span>
                                     <div style="font-size:11.5px; font-weight:700; color:var(--text-primary); margin-top:2px;" id="target-sector">Energy</div>
+                                </div>
+                            </div>
+
+                            <!-- Live Level 2 Market Depth (Bid / Ask Order Book) -->
+                            <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-primary);">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                    <span style="font-size:11px; font-weight:800; color:var(--text-primary); text-transform:uppercase; letter-spacing:0.4px;">
+                                        <i class="fa-solid fa-layer-group" style="color:var(--brand-primary); margin-right:5px;"></i>Level 2 Order Book (Simulated Depth)
+                                    </span>
+                                    <span style="font-size:10.5px; font-family:var(--font-mono); color:var(--text-muted);" id="depth-spread-label">Spread: ₹0.50 (0.02%)</span>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div id="depth-bids-list" style="display:flex; flex-direction:column; gap:3px;"></div>
+                                    <div id="depth-asks-list" style="display:flex; flex-direction:column; gap:3px;"></div>
                                 </div>
                             </div>
                         </div>
@@ -288,6 +346,7 @@
                 }
                 this.updateCashDisplay();
                 this.updateTargetStockInfo();
+                this.initRiskRewardDefaults();
                 this.calculateOrderTotals();
                 this.renderPendingOrders();
                 this.renderRecentTrades();
@@ -324,7 +383,58 @@
                     priceInput.value = stock.price.toFixed(2);
                 }
                 this.updateTargetStockInfo();
+                this.initRiskRewardDefaults();
                 this.calculateOrderTotals();
+            },
+
+            initRiskRewardDefaults() {
+                const stock = GenYSimulator.getStock(this.selectedSymbol);
+                if (!stock) return;
+                const slInput = document.getElementById('rr-sl-price');
+                const tpInput = document.getElementById('rr-target-price');
+                if (slInput) slInput.value = (stock.price * 0.98).toFixed(2);
+                if (tpInput) tpInput.value = (stock.price * 1.05).toFixed(2);
+                this.calculateRiskReward();
+            },
+
+            calculateRiskReward() {
+                const stock = GenYSimulator.getStock(this.selectedSymbol);
+                if (!stock) return;
+                const entry = parseFloat(document.getElementById('order-price').value) || stock.price;
+                const sl = parseFloat(document.getElementById('rr-sl-price').value) || (entry * 0.98);
+                const tp = parseFloat(document.getElementById('rr-target-price').value) || (entry * 1.05);
+                const qty = Math.max(1, parseInt(document.getElementById('order-qty').value, 10) || 1);
+                const curr = stock.currency === 'USD' ? '$' : '₹';
+
+                const riskPerShare = Math.abs(entry - sl);
+                const rewardPerShare = Math.abs(tp - entry);
+                const ratio = riskPerShare > 0 ? (rewardPerShare / riskPerShare) : 0;
+
+                const stats = GenYState.calculateTotalPortfolioValue(GenYSimulator.getPrices());
+                const safeQty = Math.max(1, Math.floor(stats.fivePercentLimit / (entry || 1)));
+
+                document.getElementById('rr-ratio-badge').textContent = `R:R 1 : ${ratio.toFixed(2)}`;
+                document.getElementById('rr-ratio-badge').style.color = ratio >= 2 ? 'var(--color-profit)' : 'var(--color-warning)';
+                document.getElementById('rr-max-loss').textContent = `${curr}${(riskPerShare * qty).toFixed(2)}`;
+                document.getElementById('rr-est-gain').textContent = `${curr}${(rewardPerShare * qty).toFixed(2)}`;
+                document.getElementById('rr-safe-qty').textContent = `${safeQty} sh`;
+            },
+
+            applyRiskRewardToTicket() {
+                const stock = GenYSimulator.getStock(this.selectedSymbol);
+                if (!stock) return;
+                const entry = parseFloat(document.getElementById('order-price').value) || stock.price;
+                const sl = parseFloat(document.getElementById('rr-sl-price').value) || (entry * 0.98);
+                const tp = parseFloat(document.getElementById('rr-target-price').value) || (entry * 1.05);
+                const stats = GenYState.calculateTotalPortfolioValue(GenYSimulator.getPrices());
+                const safeQty = Math.max(1, Math.floor(stats.fivePercentLimit / (entry || 1)));
+                const curr = stock.currency === 'USD' ? '$' : '₹';
+
+                document.getElementById('order-qty').value = safeQty;
+                document.getElementById('order-thesis').value = `Planned Entry ${curr}${entry.toFixed(2)} | SL ${curr}${sl.toFixed(2)} | Target ${curr}${tp.toFixed(2)} (5% Safe Qty)`;
+                this.calculateOrderTotals();
+                this.calculateRiskReward();
+                GenYNav.showToast(`✔ Applied ${safeQty} safe shares & R:R thesis to ticket.`, 'success');
             },
 
             setSide(side) {
@@ -419,6 +529,49 @@
                 if (document.getElementById('order-type').value === 'MARKET' || !priceInput.value) {
                     priceInput.value = stock.price.toFixed(2);
                 }
+                this.renderOrderBook(stock);
+            },
+
+            renderOrderBook(stock) {
+                const bidsEl = document.getElementById('depth-bids-list');
+                const asksEl = document.getElementById('depth-asks-list');
+                const spreadEl = document.getElementById('depth-spread-label');
+                if (!bidsEl || !asksEl || !stock) return;
+
+                const curr = stock.currency === 'USD' ? '$' : '₹';
+                const step = Math.max(0.05, parseFloat((stock.price * 0.0004).toFixed(2)));
+                const spread = (step * 2).toFixed(2);
+                const spreadPct = ((step * 2 / stock.price) * 100).toFixed(3);
+                if (spreadEl) spreadEl.textContent = `Spread: ${curr}${spread} (${spreadPct}%)`;
+
+                let bidsHtml = `<div style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:700; color:var(--text-muted); padding:0 4px;"><span>BID QTY</span><span>BID PRICE</span></div>`;
+                let asksHtml = `<div style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:700; color:var(--text-muted); padding:0 4px;"><span>ASK PRICE</span><span>ASK QTY</span></div>`;
+
+                for (let i = 1; i <= 5; i++) {
+                    const bidP = (stock.price - step * i).toFixed(2);
+                    const askP = (stock.price + step * i).toFixed(2);
+                    const bidQ = Math.floor(120 + ((stock.symbol.charCodeAt(0) * i * 37) % 480));
+                    const askQ = Math.floor(110 + ((stock.symbol.charCodeAt(1 % stock.symbol.length) * i * 41) % 460));
+                    const bidW = Math.min(100, Math.round((bidQ / 600) * 100));
+                    const askW = Math.min(100, Math.round((askQ / 600) * 100));
+
+                    bidsHtml += `
+                        <div style="position:relative; display:flex; justify-content:space-between; padding:3px 6px; border-radius:4px; font-size:11px; font-family:var(--font-mono); overflow:hidden; background:var(--bg-surface); cursor:pointer;"
+                             onclick="document.getElementById('order-type').value='LIMIT'; document.getElementById('order-price').disabled=false; document.getElementById('order-price').value='${bidP}'; GenYSimulatorDesk.calculateOrderTotals();">
+                            <div style="position:absolute; right:0; top:0; bottom:0; width:${bidW}%; background:rgba(22,163,74,0.12); pointer-events:none;"></div>
+                            <span style="position:relative; color:var(--text-secondary);">${bidQ}</span>
+                            <span style="position:relative; font-weight:700; color:var(--color-profit);">${curr}${bidP}</span>
+                        </div>`;
+                    asksHtml += `
+                        <div style="position:relative; display:flex; justify-content:space-between; padding:3px 6px; border-radius:4px; font-size:11px; font-family:var(--font-mono); overflow:hidden; background:var(--bg-surface); cursor:pointer;"
+                             onclick="document.getElementById('order-type').value='LIMIT'; document.getElementById('order-price').disabled=false; document.getElementById('order-price').value='${askP}'; GenYSimulatorDesk.calculateOrderTotals();">
+                            <div style="position:absolute; left:0; top:0; bottom:0; width:${askW}%; background:rgba(220,38,38,0.12); pointer-events:none;"></div>
+                            <span style="position:relative; font-weight:700; color:var(--color-loss);">${curr}${askP}</span>
+                            <span style="position:relative; color:var(--text-secondary);">${askQ}</span>
+                        </div>`;
+                }
+                bidsEl.innerHTML = bidsHtml;
+                asksEl.innerHTML = asksHtml;
             },
 
             calculateOrderTotals() {
